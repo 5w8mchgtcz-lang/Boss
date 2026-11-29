@@ -54,7 +54,7 @@ def main():
         if n not in todo: return
         img, clip = os.path.join(a.out, f"img_{n}_{name}.jpg"), os.path.join(a.out, f"clip_{n}_{name}.mp4")
         if not os.path.exists(img):
-            url = api.run(IMG_MODEL, {"prompt": img_p, "images_list": [photo, ref], "aspect_ratio": "9:16", "resolution": "2k"}, f"image {n} {name}")
+            url = api.run(IMG_MODEL, {"prompt": img_p, "images_list": [photo, ref], "aspect_ratio": "9:16", "resolution": "2k"}, f"image {n} {name}", retries=5, pause=45)
             with lock: download(url, img)
         if not os.path.exists(clip):
             with lock: iurl = api.upload(img)

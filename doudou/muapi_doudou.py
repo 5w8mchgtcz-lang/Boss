@@ -97,7 +97,7 @@ class Muapi:
         if not url: raise RuntimeError(f"réponse upload inattendue : {j}")
         return url
 
-    def run(self, endpoint, body, label, retries=3):
+    def run(self, endpoint, body, label, retries=3, pause=20):
         for attempt in range(1, retries + 1):
             if self.spent >= self.max_usd:
                 raise SystemExit(f"Arrêt : budget de {self.max_usd} $ atteint ({self.spent:.3f} $ dépensés).")
@@ -117,7 +117,7 @@ class Muapi:
                     return res["outputs"][0]
                 if st in ("failed", "cancelled"):                       # échec = remboursé côté Muapi ; on retente après une pause
                     print(f"  {label}: échec ({res.get('error')}), tentative {attempt}/{retries}", flush=True); break
-            time.sleep(20)
+            time.sleep(pause)
         raise SystemExit(f"{label}: échec après {retries} tentatives")
 
 
