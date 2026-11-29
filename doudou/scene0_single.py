@@ -15,10 +15,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muapi_doudou import Muapi, download, VID_MODEL
 
 MUSIC_T, DUR = 2.30, 4.40
-PROMPT = ("Locked-off static camera, absolutely no camera movement. Blocky Roblox-style world. The young man stands completely calm and relaxed, "
-          "just chilling, barely moving, only breathing and blinking, looking at the camera, while the small blocky townspeople walk calmly behind him. "
-          "After exactly three seconds he suddenly bursts into an energetic happy dance with a big smile, arms up, hips swinging, and keeps dancing until the end. "
-          "The townspeople keep walking calmly.")
+PROMPT = ("Locked-off static camera, absolutely no camera movement. Blocky Roblox-style world. The young man stands absolutely still like a statue, "
+          "with a serious stern face, mouth closed, no smile, no expression, eyes open looking straight at the camera, arms hanging at his sides; "
+          "only the small blocky townspeople walk calmly in the background. After exactly three seconds he suddenly bursts into an energetic happy dance "
+          "with a big smile, arms up, hips swinging, and keeps dancing until the end.")
 
 
 def motion_start(path):
