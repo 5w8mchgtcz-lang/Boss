@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from muapi_doudou import Muapi, download
 
 REAL = ("Ultra-realistic candid smartphone photo shot on an iPhone 15 Pro main camera, natural available light, real skin pores and fabric texture, "
-        "subtle sensor grain, no beauty filter, no retouching, no AI sheen, slightly imperfect handheld framing, vertical 9:16.")
+        "subtle sensor grain, no beauty filter, no retouching, no AI sheen, slightly imperfect handheld framing, vertical 9:16, full-bleed photo with no phone frame, no border, no UI, no text overlay.")
 PERSON = ("The man is exactly the same real person as in the reference photos: same face, same long black locs, same skin tone, short goatee, athletic muscular build, "
           "about 1m80 tall. He has perfectly straight upright posture, level shoulders and a straight spine: absolutely no scoliosis, no curved spine, no tilted or "
           "uneven shoulders, no leaning. He always wears gold jewelry: small gold stud earrings, a thick gold Cuban link bracelet and a thin gold chain. No tattoos.")
@@ -18,6 +18,8 @@ SCENES = {
     "cafe_face": "He sits at a café terrace on the Promenade des Anglais in Nice at golden hour, an espresso on the small table, relaxed, three-quarter view with his face visible, locs loose, black t-shirt.",
     "boxe_profil": "He punches a heavy bag in a raw, gritty boxing gym, side profile, black tank top, locs tied back in a low ponytail, a little sweat, mid-punch with a straight back.",
     "plage_dos": "He walks toward the turquoise sea on a quiet beach in Martinique, seen from behind, open white linen shirt, locs loose, bright afternoon sun, his face is not visible.",
+    "plage_torsenu": "He walks barefoot along the waterline of a quiet turquoise beach in Martinique, seen from behind and slightly from the side, shirtless, plain dark swim shorts, locs loose down his back, thin gold chain, gold bracelet, bright afternoon sun, his face is not visible.",
+    "plage_tee": "He walks along a beach on the French Riviera near Nice, three-quarter back view, fitted black t-shirt and dark shorts, locs loose, thin gold chain, gold bracelet, golden light, his face is barely visible.",
     "rooftop_haut": "High-angle shot from above: he sits on the edge of an infinity pool on a luxury hotel rooftop overlooking a big city skyline, shirtless, locs loose, face partly visible.",
 }
 MODELS = {
