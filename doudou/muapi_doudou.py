@@ -97,21 +97,28 @@ class Muapi:
         if not url: raise RuntimeError(f"réponse upload inattendue : {j}")
         return url
 
-    def run(self, endpoint, body, label):
-        if self.spent >= self.max_usd:
-            raise SystemExit(f"Arrêt : budget de {self.max_usd} $ atteint ({self.spent:.3f} $ dépensés).")
-        r = requests.post(f"{BASE}/{endpoint}", headers={**self.h, "Content-Type": "application/json"}, json=body, timeout=120)
-        if r.status_code >= 400: raise SystemExit(f"{label}: HTTP {r.status_code} {r.text[:300]}")
-        j = r.json(); self.spent += self._cost(j)
-        rid = j["request_id"]
-        while True:
-            time.sleep(4)
-            g = requests.get(f"{BASE}/predictions/{rid}/result", headers=self.h, timeout=60); g.raise_for_status(); res = g.json()
-            st = res.get("status")
-            if st == "completed":
-                print(f"  {label}: ok ({self._cost(j):.3f} $, total {self.spent:.3f} $)", flush=True)
-                return res["outputs"][0]
-            if st in ("failed", "cancelled"): raise SystemExit(f"{label}: {st} {res}")
+    def run(self, endpoint, body, label, retries=3):
+        for attempt in range(1, retries + 1):
+            if self.spent >= self.max_usd:
+                raise SystemExit(f"Arrêt : budget de {self.max_usd} $ atteint ({self.spent:.3f} $ dépensés).")
+            r = requests.post(f"{BASE}/{endpoint}", headers={**self.h, "Content-Type": "application/json"}, json=body, timeout=120)
+            if r.status_code >= 400: raise SystemExit(f"{label}: HTTP {r.status_code} {r.text[:300]}")
+            j = r.json(); charged = self._cost(j); rid = j["request_id"]
+            while True:
+                time.sleep(4)
+                g = requests.get(f"{BASE}/predictions/{rid}/result", headers=self.h, timeout=60)
+                try: res = g.json()
+                except ValueError: res = {}
+                res = res.get("detail", res) if isinstance(res.get("detail", None), dict) else res
+                st = res.get("status")
+                if st == "completed":
+                    self.spent += charged
+                    print(f"  {label}: ok ({charged:.3f} $, total {self.spent:.3f} $)", flush=True)
+                    return res["outputs"][0]
+                if st in ("failed", "cancelled"):                       # échec = remboursé côté Muapi ; on retente après une pause
+                    print(f"  {label}: échec ({res.get('error')}), tentative {attempt}/{retries}", flush=True); break
+            time.sleep(20)
+        raise SystemExit(f"{label}: échec après {retries} tentatives")
 
 
 def download(url, path):
