@@ -33,12 +33,12 @@ def dance_intervals():
     return iv
 
 
-def notes_overlay(path):
+def notes_overlay(path, intervals=None, total=20):
     """notes colorées qui montent et ondulent, UNIQUEMENT pendant les moments de danse."""
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 90)
     rnd = random.Random(7); cols = [(255, 255, 255), (255, 214, 0), (0, 220, 255), (255, 105, 180), (255, 150, 40)]
     notes = []
-    for a, b in dance_intervals():
+    for a, b in (intervals or dance_intervals()):
         t = a
         while t < b:
             notes.append(dict(t0=t, end=b, x=rnd.uniform(300, 780), y=rnd.uniform(1050, 1250), v=rnd.uniform(330, 450), ph=rnd.uniform(0, 6.28),
@@ -46,7 +46,7 @@ def notes_overlay(path):
             t += rnd.uniform(0.12, 0.22)
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-c:v", "qtrle", path], stdin=subprocess.PIPE)
-    for f in range(20 * FPS):
+    for f in range(int(total * FPS)):
         T = f / FPS; im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         for n in notes:
             a = T - n["t0"]
