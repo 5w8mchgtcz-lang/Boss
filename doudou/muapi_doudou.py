@@ -51,17 +51,18 @@ SCENES = [
         "the camera pushes toward the giant loudspeaker while he looks at it determined"),
 ]
 
+SUB_DELAY = 0.0   # décalage global éventuel (s)
 # sous-titres (début, fin, texte) : à ajuster librement
-SUBS = [
-    (0.00, 1.90, "DANS CETTE VILLE, QUAND ALLÔ DOUDOU PASSE"),
-    (1.90, 3.32, "TOUT LE MONDE DANSE"),
-    (4.30, 6.20, "LE CHAUFFEUR DE BUS"),
-    (6.60, 8.80, "LE GARDIEN PENDANT LE PÉNALTY"),
-    (9.20, 11.38, "LE LIVREUR DEVANT TA PORTE"),
-    (11.66, 13.98, "LE MAIRE EN PLEIN MARIAGE"),
-    (14.82, 15.66, "MÊME MAMIE"),
-    (16.28, 17.34, "MÊME LE CHIEN"),
-    (18.16, 20.00, "MAIS IL Y A UN DÉFI QUE PERSONNE N'A JAMAIS RÉ…"),
+SUBS = [   # calés sur le début de chaque scène, comme les légendes de l'original
+    (0.00, 3.00, "DANS CETTE VILLE, QUAND ALLÔ DOUDOU PASSE"),
+    (3.00, 5.20, "TOUT LE MONDE DANSE"),
+    (5.30, 7.20, "LE CHAUFFEUR DE BUS"),
+    (7.30, 9.80, "LE GARDIEN PENDANT LE PÉNALTY"),
+    (9.90, 12.20, "LE LIVREUR DEVANT TA PORTE"),
+    (12.30, 14.80, "LE MAIRE EN PLEIN MARIAGE"),
+    (14.90, 16.50, "MÊME MAMIE"),
+    (16.60, 18.30, "MÊME LE CHIEN"),
+    (18.40, 20.00, "MAIS IL Y A UN DÉFI QUE PERSONNE N'A JAMAIS RÉ…"),
 ]
 
 
@@ -118,7 +119,7 @@ def assemble(out, source):
     if not segs: raise SystemExit("aucun plan à assembler")
     with open(os.path.join(out, "list.txt"), "w") as f: f.write("".join(f"file '{os.path.basename(s)}'\n" for s in segs))
     with open(os.path.join(out, "subs.srt"), "w", encoding="utf-8") as f:
-        for i, (a, b, t) in enumerate(SUBS, 1): f.write(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n\n")
+        for i, (a, b, t) in enumerate(SUBS, 1): f.write(f"{i}\n{srt_time(min(a + SUB_DELAY, 19.95))} --> {srt_time(min(b + SUB_DELAY, 20.0))}\n{t}\n\n")
     style = "FontName=Arial,Bold=1,FontSize=13,PrimaryColour=&H00FFFFFF&,OutlineColour=&H00000000&,BorderStyle=1,Outline=1.6,Alignment=2,MarginV=55"   # repère ASS 384x288 => x6,7 en 1080x1920
     final = "doudou_20s.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "list.txt", "-ss", "0", "-t", "20", "-i", os.path.abspath(source),
