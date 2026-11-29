@@ -109,7 +109,19 @@ def srt_time(t): return f"{int(t//3600):02d}:{int(t%3600//60):02d}:{int(t%60):02
 
 def assemble(out, source):
     segs = []
+    SW = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
+    def zoom(z0, z1, d): return (f"scale=w='trunc(1080*({z0}+({z1}-{z0})*t/{d})/2)*2':h='trunc(1920*({z0}+({z1}-{z0})*t/{d})/2)*2':eval=frame,crop=1080:1920")
+    a0, b0 = os.path.join(out, "clip_0a.mp4"), os.path.join(out, "clip_0b.mp4")
+    if os.path.exists(a0) and os.path.exists(b0):
+        # scène 1 en deux plans, coupe pile sur le début de la musique (2,30 s = image 69 à 30 fps) + zoom continu
+        for name, src, frames, z in (("seg_0a.mp4", a0, 69, zoom(1.0, 1.10, 2.3)), ("seg_0b.mp4", b0, 45, zoom(1.10, 1.18, 1.5))):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-vf", f"fps=30,{SW},{z},setsar=1", "-frames:v", str(frames),
+                            "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", os.path.join(out, name)], check=True)
+        with open(os.path.join(out, "list0.txt"), "w") as f: f.write("file 'seg_0a.mp4'\nfile 'seg_0b.mp4'\n")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(out, "list0.txt"), "-c", "copy", os.path.join(out, "seg_0.mp4")], check=True)
+        segs.append(os.path.join(out, "seg_0.mp4"))
     for n, t0, t1, *_ in SCENES:
+        if n == 0 and segs: continue
         clip = os.path.join(out, f"clip_{n}.mp4")
         if not os.path.exists(clip): print(f"  plan {n} absent, ignoré"); continue
         seg = os.path.join(out, f"seg_{n}.mp4")
