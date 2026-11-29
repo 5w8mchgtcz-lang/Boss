@@ -1,0 +1,25 @@
+{
+  "projet": "Allô Doudou - 20 premières secondes, avec Lucas dans tous les rôles",
+  "source": "dc2aa4ac-v26044gc0000dc27sivog65shtke9ipg.mp4 (576x1024, 30 fps, 130 s)",
+  "sortie": {"duree_s": 20, "format": "1080x1920", "audio": "audio d'origine 0-20 s (voix + Allô Doudou)", "sous_titres": "comme l'original, MAJUSCULES"},
+  "higgsfield": {
+    "element_photo_lucas": "7e6397f8-21f1-48cd-b74d-e4b9ebe38dbe",
+    "note": "Référence faite à partir de la vraie photo. La Soul 'Lucas' (soul_2) donnait des personnages qui ne ressemblent pas : à ne plus utiliser.",
+    "modele_image": "nano_banana_2 (1,5 crédit / image)",
+    "modele_video": "seedance_2_0, mode fast, 480p, 4 s, sans audio (4 crédits / plan), start_image = image de la scène",
+    "limite": "Le 29/11 : 'daily generation limit for your grace period' après 4 images. Concurrence max 4 jobs."
+  },
+  "regles_personnage": "Même visage que la photo, longs locks noirs, petit bouc, boucle d'oreille dorée, chaîne en or, bracelet en or, quelques bagues en or (discret, pas excessif). Aucun texte lisible dans les décors.",
+  "scenes": [
+    {"n": 0, "t0": 0.0,  "t1": 3.8,  "voix": "Dans cette ville, quand Allô Doudou passe, tout le monde danse", "role": "danseur au milieu de la rue, foule de petits personnages derrière"},
+    {"n": 1, "t0": 3.8,  "t1": 5.3,  "voix": "(suite)", "role": "gros plan du danseur, t-shirt jaune"},
+    {"n": 2, "t0": 5.3,  "t1": 7.27, "voix": "Le chauffeur de bus", "role": "chauffeur de bus, casquette bleue, bus vert LIGNE 12"},
+    {"n": 3, "t0": 7.27, "t1": 9.87, "voix": "Le gardien pendant le penalty", "role": "gardien maillot orange, gants verts"},
+    {"n": 4, "t0": 9.87, "t1": 12.33,"voix": "Le livreur devant ta porte", "role": "livreur de pizza, tenue rouge, pile de cartons"},
+    {"n": 5, "t0": 12.33,"t1": 14.9, "voix": "Le maire en plein mariage", "role": "maire, costume noir, écharpe tricolore"},
+    {"n": 6, "t0": 14.9, "t1": 16.63,"voix": "Même mamie", "role": "mamie : cheveux gris en locks, lunettes, robe violette, déambulateur"},
+    {"n": 7, "t0": 16.63,"t1": 18.43,"voix": "Même le chien", "role": "t-shirt vert à côté d'un grand chien brun"},
+    {"n": 8, "t0": 18.43,"t1": 20.0, "voix": "Mais il y a un défi que personne n'a jamais ré...", "role": "place avec enceinte géante noire, guirlandes"}
+  ],
+  "etat": {"images_a_refaire": "toutes (les 4 faites avec la Soul ne ressemblent pas)", "videos": "aucune"}
+}
