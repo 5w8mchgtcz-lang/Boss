@@ -16,11 +16,12 @@ from muapi_doudou import write_ass, FONTSDIR
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
-CUT_F = [0, 132, 219, 297, 369, 447, 498, 554, 600]               # début des scènes (images), calés sur les légendes
+CUT_F = [0, 114, 159, 218, 296, 370, 447, 499, 553, 600]          # coupes = creux sonores de l'original (3,8 / 5,3 / 7,27 / 9,87 / 12,33 / 14,9 / 16,63 / 18,43 s)
 HIT = {0: 2.29, 1: 6.48, 2: 9.07, 3: 11.51, 4: 14.08, 5: 15.83, 6: 17.63, 7: 19.68}      # coups de musique (s)
 BURST_F = {n: int(t * FPS) + 1 for n, t in HIT.items()}            # 1re image de danse = 1re image après le coup
 NAMES = {1: "bus", 2: "gardien", 3: "livreur", 4: "maire", 5: "mamie", 6: "chien", 7: "place"}
-START = {1: 0.4, 2: 2.9, 3: 2.9, 4: 1.2, 5: 1.0, 6: 0.8, 7: 0.5}  # décalage (s) dans le plan de danse pour viser le gag
+START = {1: 0.4, 2: 1.7, 3: 2.9, 4: 1.2, 5: 1.0, 6: 0.8, 7: 0.5}
+CLIPFILE = {2: "clip_2b_gardien.mp4"}                               # gardien : la balle passe entre les jambes  # décalage (s) dans le plan de danse pour viser le gag
 
 
 def sh(*a, **k): subprocess.run(a, check=True, **k)
@@ -28,7 +29,7 @@ def sh(*a, **k): subprocess.run(a, check=True, **k)
 
 def dance_intervals():
     iv = [(BURST_F[0] / FPS, CUT_F[1] / FPS)]
-    for n in range(1, 8): iv.append((BURST_F[n] / FPS, CUT_F[n + 1] / FPS))
+    for n in range(1, 8): iv.append((BURST_F[n] / FPS, CUT_F[n + 2] / FPS))
     return iv
 
 
@@ -68,15 +69,19 @@ def main():
     enc = ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p"]
     segs = []
     seg0 = p("seg_0.mp4"); sh("ffmpeg", "-v", "error", "-y", "-i", a.scene0, "-an", "-vf", f"fps=30,{base}", "-frames:v", str(CUT_F[1]), *enc, seg0); segs.append(seg0)
+    # 3,8 -> 5,3 s : plan 'Le chauffeur' (cabine, calme) : l'image change pile sur le whoosh
+    nc = CUT_F[2] - CUT_F[1]; dc = nc / FPS; segc = p("seg_cab.mp4")
+    zc = f"scale=w='trunc(1080*(1+0.05*t/{dc:.3f})/2)*2':h='trunc(1920*(1+0.05*t/{dc:.3f})/2)*2':eval=frame,crop=1080:1920,setsar=1"
+    sh("ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-i", os.path.join(a.rest, "normal_1b_cabine.jpg"), "-vf", f"{base},{zc}", "-frames:v", str(nc), *enc, segc); segs.append(segc)
     for n in range(1, 8):
-        name = NAMES[n]; pre_f = BURST_F[n] - CUT_F[n]; dan_f = CUT_F[n + 1] - BURST_F[n]; dur = pre_f / FPS
+        name = NAMES[n]; pre_f = BURST_F[n] - CUT_F[n + 1]; dan_f = CUT_F[n + 2] - BURST_F[n]; dur = pre_f / FPS
         pre, dan = p(f"seg_{n}_pre.mp4"), p(f"seg_{n}_dance.mp4")
         # avant le coup de musique : image normale, très léger zoom (vie minimale, comme les plans quasi immobiles de l'original)
         zoom = f"scale=w='trunc(1080*(1+0.05*t/{dur:.3f})/2)*2':h='trunc(1920*(1+0.05*t/{dur:.3f})/2)*2':eval=frame,crop=1080:1920,setsar=1"
         sh("ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-i", os.path.join(a.rest, f"normal_{n}_{name}.jpg"),
            "-vf", f"{base},{zoom}", "-frames:v", str(pre_f), *enc, pre)
         # à partir du coup de musique : plan de danse (le gag arrive pendant la danse)
-        sh("ffmpeg", "-v", "error", "-y", "-ss", str(START[n]), "-i", os.path.join(a.rest, f"clip_{n}_{name}.mp4"), "-an",
+        sh("ffmpeg", "-v", "error", "-y", "-ss", str(START[n]), "-i", os.path.join(a.rest, CLIPFILE.get(n, f"clip_{n}_{name}.mp4")), "-an",
            "-vf", f"fps=30,{base}", "-frames:v", str(dan_f), *enc, dan)
         segs += [pre, dan]
     open(p("list.txt"), "w").write("".join(f"file '{os.path.basename(s)}'\n" for s in segs))
