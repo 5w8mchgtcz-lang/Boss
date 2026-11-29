@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muapi_doudou import Muapi, download, VID_MODEL
 
-IMG_MODEL = "nano-banana-pro-edit"
+IMG_MODEL = "nano-banana-2-1-edit"   # Nano Banana Pro était indisponible : 2.1 en 2k + image de style donne le même rendu
 LOOK = ("Roblox game screenshot look: blocky plastic characters with simplified boxy bodies, glossy toy materials, bright colors, clean low-poly town, "
         "vertical 9:16, no readable text or lettering anywhere")
 HERO = ("The main character is exactly the same Roblox blocky character as in the second reference image (same face, long black locs, light goatee, "
@@ -54,7 +54,7 @@ def main():
         if n not in todo: return
         img, clip = os.path.join(a.out, f"img_{n}_{name}.jpg"), os.path.join(a.out, f"clip_{n}_{name}.mp4")
         if not os.path.exists(img):
-            url = api.run(IMG_MODEL, {"prompt": img_p, "images_list": [photo, ref], "aspect_ratio": "9:16", "resolution": "2k"}, f"image {n} {name}", retries=5, pause=45)
+            url = api.run(IMG_MODEL, {"prompt": img_p, "images_list": [photo, ref], "aspect_ratio": "9:16", "resolution": "2k"}, f"image {n} {name}", retries=3, pause=20)
             with lock: download(url, img)
         if not os.path.exists(clip):
             with lock: iurl = api.upload(img)
