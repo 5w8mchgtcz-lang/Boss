@@ -31,25 +31,26 @@ STYLE = ("Semi-realistic 3D animated render, colorful toy town in the spirit of 
 
 # n, début s, fin s, décor/rôle (image), mouvement (vidéo)
 SCENES = [
-    (0, 0.00, 3.80, f"{PERSO}, dancing joyfully in the center foreground of a wide street lined with red, yellow and blue row houses, snowy mountains behind, a crowd of small blocky dancing characters behind him, wide low angle",
-        "he dances energetically, the crowd dances behind him, the camera slowly pushes in"),
+    (0, 0.00, 3.80, f"Aerial top-down bird's-eye view of a colorful toy town, rows of red, yellow and blue houses along a long main street, snowy mountains at the horizon; in the middle of the street one tiny figure: {PERSO}, standing still, seen from far above",
+        "the camera swoops down fast from high above the town toward the young man in the street; the moment it reaches him the music kicks in and he and the whole crowd burst into wild dancing"),
     (1, 3.80, 5.30, f"{PERSO}, close-up, wearing a bright yellow t-shirt, huge happy smile, mid-dance, colorful houses and a crowd blurred behind him",
-        "he dances with big arm movements and a huge smile, handheld energy"),
+        "he freezes for a beat then explodes into a crazy dance, eyes wide, the crowd goes wild behind him"),
     (2, 5.30, 7.27, f"{PERSO}, as a city bus driver wearing a blue cap with locs hanging out, sitting at the wheel of a green city bus, seen through the front windshield, smiling",
-        "he bounces to the music behind the wheel, taps the steering wheel, smiling"),
-    (3, 7.27, 9.87, f"{PERSO}, as a football goalkeeper in an orange jersey and green gloves, crouched ready in front of a goal net on a green pitch during a penalty, snowy mountains behind",
-        "he sways side to side then dives dramatically, slow motion"),
+        "the bus races in reverse backwards down the street, the driver steers with one hand and dances, other cars swerve and honk, wrong-way chaos"),
+    (3, 7.27, 9.87, f"{PERSO}, as a football goalkeeper in an orange jersey and green gloves, standing relaxed in front of a goal net during a penalty kick, a football resting on the penalty spot in the foreground, snowy mountains behind",
+        "the ball is kicked toward the goal; the goalkeeper calmly steps aside and politely lets the ball roll into the net, then shrugs and dances"),
     (4, 9.87, 12.33, f"{PERSO}, as a pizza delivery guy in a red uniform and red cap holding a tall stack of pizza boxes, standing in front of a red door of a yellow house",
-        "he dances in place holding the pizza boxes, then knocks on the red door"),
+        "he dances and the whole stack of pizza boxes slides off his hands, boxes open and pizzas fly and splat on the ground, he looks shocked then keeps dancing"),
     (5, 12.33, 14.90, f"{PERSO}, as a French mayor in a black suit with a blue-white-red tricolor sash, at an outdoor wedding, green tree and pastel balloons behind him",
-        "he dances proudly at the wedding, balloons floating behind him"),
+        "the mayor kicks off a breakdance on the wedding aisle, guests cheer, balloons burst into the air"),
     (6, 14.90, 16.63, f"{PERSO}, playfully dressed as a grandma: grey locs, round glasses, purple dress, leaning on a walker frame, in front of red and orange houses, happy",
-        "she/he rocks to the beat on the walker frame, funny and cheerful"),
+        "she spins the walker like a hoverboard and does a flip, cheerful and funny"),
     (7, 16.63, 18.43, f"{PERSO}, wearing a green t-shirt standing next to a large brown dog in front of a yellow house, looking at the camera",
-        "he dances beside the dog, the dog wags its tail and jumps"),
+        "the dog stands up on its hind legs and dances with him in sync"),
     (8, 18.43, 20.00, f"{PERSO}, wearing a green t-shirt in the foreground of a public square with a giant black loudspeaker on a wooden stage, festival bunting flags, a small crowd and colorful houses in the distance",
-        "the camera pushes toward the giant loudspeaker while he looks at it determined"),
+        "the giant loudspeaker starts pulsing and shaking with the bass, the camera pushes in toward it while he looks at it determined"),
 ]
+
 
 SUB_DELAY = 0.0   # décalage global éventuel (s)
 # sous-titres (début, fin, texte) : à ajuster librement
@@ -133,7 +134,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--photo"); ap.add_argument("--source", required=True); ap.add_argument("--out", default="out_doudou")
     ap.add_argument("--max-usd", type=float, default=3.0); ap.add_argument("--only", default="")
-    ap.add_argument("--images-only", action="store_true"); ap.add_argument("--assemble-only", action="store_true")
+    ap.add_argument("--res", default="480p", choices=["480p", "720p", "1080p"]); ap.add_argument("--images-only", action="store_true"); ap.add_argument("--assemble-only", action="store_true")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     if not a.assemble_only:
         key = os.environ.get("MUAPI_KEY") or sys.exit("Définissez la variable d'environnement MUAPI_KEY (clé Muapi).")
@@ -151,7 +152,7 @@ def main():
             if not os.path.exists(clip):
                 iurl = api.upload(img)
                 url = api.run(VID_MODEL, {"prompt": f"{motion}. Keep the same face, locs and gold jewelry.", "image_url": iurl,
-                                          "resolution": "480p", "duration": max(2, math.ceil(t1 - t0))}, f"vidéo {n}")
+                                          "resolution": a.res, "duration": max(2, math.ceil(t1 - t0))}, f"vidéo {n}")
                 download(url, clip)
         print(f"Dépensé : {api.spent:.3f} $")
     if not a.images_only: assemble(a.out, a.source)
