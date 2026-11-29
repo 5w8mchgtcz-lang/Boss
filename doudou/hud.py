@@ -69,16 +69,16 @@ def build_elements():
     E = []   # (t0, t1, image ou fonction(t)->image, centre (x, y), animation)
     E.append((22.24, 24.23, outlined("L'ENCEINTE", 92, YEL, 9), (540, 250), "pop"))
     E.append((22.24, 24.23, outlined("GÉANTE", 92, YEL, 9), (540, 360), "pop"))
-    E.append((24.23, 27.93, sign_card(), (540, 880), "pop"))
+    E.append((24.23, 27.93, sign_card(), (540, 690), "pop"))
     def tm(t):
         v = min(0.37 + 0.68 * (t - 28.0), 1.90) if t >= 28.0 else 0.0
         return timer(max(v, 0.0), t >= 30.3)
     E.append((27.93, 33.3, tm, (540, 170), "none"))
     E.append((30.5, 33.3, stamp("PERDU", 150), (540, 520), "pop"))
-    E.append((33.6, 37.9, pill("BERNARD", 52, (20, 20, 24), YEL + (255,)), (250, 1180), "pop"))
-    E.append((33.6, 37.9, pill("comptable", 32, (255, 255, 255), (20, 20, 24, 215), (18, 8)), (250, 1255), "pop"))
+    E.append((33.6, 37.9, pill("BERNARD", 52, (20, 20, 24), YEL + (255,)), (250, 1430), "pop"))
+    E.append((33.6, 37.9, pill("comptable", 32, (255, 255, 255), (20, 20, 24, 215), (18, 8)), (250, 1505), "pop"))
     for a, b, txt in ((38.1, 42.6, "L'ENTRETIEN"), (42.6, 46.0, "LE PERMIS"), (46.0, 51.53, "MON MARIAGE"), (55.23, 57.4, "CHAQUE MATIN"), (57.4, 59.6, "CHAQUE SOIR")):
-        im = pill(txt, 38); E.append((a, b, im, (40 + im.width // 2, 120), "pop"))
+        im = pill(txt, 46); E.append((a, b, im, (40 + im.width // 2, 130), "pop"))
     E.append((44.9, 46.0, stamp("RECALÉ", 150, RED, -14), (540, 700), "pop"))
     E.append((51.7, 53.3, plan_card(False, False), (540, 330), "pop"))
     E.append((53.3, 54.3, plan_card(True, False), (540, 330), "none"))

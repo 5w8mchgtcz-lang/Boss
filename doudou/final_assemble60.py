@@ -35,7 +35,7 @@ CAPS60 = [c for c in MU.CAPS if c[0] < 19.7] + [
     (51.67, 52.23, "ALORS"), (52.23, 52.40, "J'AI"), (52.40, 53.27, "FAIT UN PLAN."), (53.27, 53.57, "TRENTE"), (53.57, 54.30, "JOURS."),
     (54.30, 54.60, "ZÉRO"), (54.60, 55.20, "DANSE."),
     (55.40, 55.80, "CHAQUE"), (55.80, 56.25, "MATIN,"), (56.25, 56.65, "ALLÔ DOUDOU"), (56.65, 57.00, "DANS LE"), (57.00, 57.70, "CASQUE."),
-    (57.70, 57.85, "CHAQUE"), (57.85, 58.55, "SOIR,"), (58.55, 58.95, "LIGOTÉ"), (58.95, 59.70, "CHAISE."), (59.75, 60.00, "JOUR 1"),
+    (57.70, 57.85, "CHAQUE"), (57.85, 58.55, "SOIR,"), (58.55, 58.95, "LIGOTÉ"), (58.95, 59.70, "CHAISE."),
 ]
 
 
@@ -90,8 +90,7 @@ def main():
     iv += [(BURST["place"] / FPS, CUT["enceinte"] / FPS), (BURST["candidat"] / FPS, CUT["bernard"] / FPS), (BURST["bernard"] / FPS, CUT["entretien"] / FPS),
            (BURST["entretien"] / FPS, CUT["sueur"] / FPS), (BURST["permis"] / FPS, CUT["mariage"] / FPS), (BURST["mariage"] / FPS, CUT["plan"] / FPS),
            (CUT["matin"] / FPS, CUT["soir"] / FPS)]
-    if os.path.exists(p("notes60.mov")): os.remove(p("notes60.mov"))
-    FA.notes_overlay(p("notes60.mov"), iv, 60)
+    if not os.path.exists(p("notes60.mov")): FA.notes_overlay(p("notes60.mov"), iv, 60)
     if not os.path.exists(p("hud.mov")): hud.render(p("hud.mov"), 60.0)
     MU.CAPS[:] = CAPS60; MU.write_ass(p("subs.ass"))
     fd = f":fontsdir={MU.FONTSDIR}" if MU.FONTSDIR and os.path.isdir(MU.FONTSDIR) else ""
