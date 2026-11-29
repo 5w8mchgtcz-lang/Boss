@@ -52,19 +52,33 @@ SCENES = [
 ]
 
 
-SUB_DELAY = 0.0   # décalage global éventuel (s)
-# sous-titres (début, fin, texte) : à ajuster librement
-SUBS = [   # calés sur le début de chaque scène, comme les légendes de l'original
-    (0.00, 3.00, "DANS CETTE VILLE, QUAND ALLÔ DOUDOU PASSE"),
-    (3.00, 5.20, "TOUT LE MONDE DANSE"),
-    (5.30, 7.20, "LE CHAUFFEUR DE BUS"),
-    (7.30, 9.80, "LE GARDIEN PENDANT LE PÉNALTY"),
-    (9.90, 12.20, "LE LIVREUR DEVANT TA PORTE"),
-    (12.30, 14.80, "LE MAIRE EN PLEIN MARIAGE"),
-    (14.90, 16.50, "MÊME MAMIE"),
-    (16.60, 18.30, "MÊME LE CHIEN"),
-    (18.40, 20.00, "MAIS IL Y A UN DÉFI QUE PERSONNE N'A JAMAIS RÉ…"),
+FONT, FONTSDIR = "Inter ExtraBold", "/usr/share/fonts/opentype/inter"   # sur Windows : "Arial Black" et FONTSDIR=None
+# Légendes : UNE SEULE LIGNE, 1 à 3 mots, timings mesurés sur les sous-titres incrustés de la vidéo d'origine
+CAPS = [
+    (0.10, 0.50, "DANS CETTE"), (0.50, 0.95, "VILLE,"), (0.95, 1.40, "QUAND ALLÔ"), (1.40, 1.70, "DOUDOU"), (1.70, 2.47, "PASSE,"),
+    (2.47, 2.67, "TOUT LE"), (2.67, 3.00, "MONDE"), (3.00, 3.80, "DANSE."),
+    (4.40, 5.45, "LE CHAUFFEUR"), (5.45, 6.80, "DE BUS."),
+    (7.37, 8.13, "LE GARDIEN"), (8.13, 8.37, "PENDANT LE"), (8.37, 9.40, "PÉNALTY."),
+    (9.97, 10.77, "LE LIVREUR"), (10.77, 11.17, "DEVANT TA"), (11.17, 11.87, "PORTE."),
+    (12.40, 13.03, "LE MAIRE"), (13.03, 13.50, "EN PLEIN"), (13.50, 14.43, "MARIAGE."),
+    (14.97, 16.17, "MÊME MAMIE."), (16.73, 17.03, "MÊME LE"), (17.03, 17.97, "CHIEN."),
+    (18.53, 19.10, "MAIS IL Y A"), (19.10, 19.70, "UN DÉFI"), (19.70, 20.00, "QUE PERSONNE"),
 ]
+
+
+def ass_time(t): return f"{int(t//3600)}:{int(t%3600//60):02d}:{int(t%60):02d}.{int(round(t%1*100)):02d}"
+
+
+def write_ass(path):
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n[V4+ Styles]\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
+            "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+            f"Style: Cap,{FONT},86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,8,3,2,40,40,640,1\n\n"
+            "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(head)
+        for a, b, t in CAPS:
+            f.write(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Cap,,0,0,0,,{{\\fscx116\\fscy116\\t(0,90,\\fscx100\\fscy100)}}{t}\n")
 
 
 class Muapi:
@@ -131,12 +145,10 @@ def assemble(out, source):
         segs.append(seg)
     if not segs: raise SystemExit("aucun plan à assembler")
     with open(os.path.join(out, "list.txt"), "w") as f: f.write("".join(f"file '{os.path.basename(s)}'\n" for s in segs))
-    with open(os.path.join(out, "subs.srt"), "w", encoding="utf-8") as f:
-        for i, (a, b, t) in enumerate(SUBS, 1): f.write(f"{i}\n{srt_time(min(a + SUB_DELAY, 19.95))} --> {srt_time(min(b + SUB_DELAY, 20.0))}\n{t}\n\n")
-    style = "FontName=Arial,Bold=1,FontSize=13,PrimaryColour=&H00FFFFFF&,OutlineColour=&H00000000&,BorderStyle=1,Outline=1.6,Alignment=2,MarginV=55"   # repère ASS 384x288 => x6,7 en 1080x1920
+    write_ass(os.path.join(out, "subs.ass"))
     final = "doudou_20s.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "list.txt", "-ss", "0", "-t", "20", "-i", os.path.abspath(source),
-                    "-map", "0:v", "-map", "1:a", "-vf", f"subtitles=subs.srt:force_style='{style}'",
+                    "-map", "0:v", "-map", "1:a", "-vf", "ass=subs.ass" + (f":fontsdir={FONTSDIR}" if FONTSDIR and os.path.isdir(FONTSDIR) else ""),
                     "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", "20",
                     "-movflags", "+faststart", final], check=True, cwd=out)
     print("Terminé :", os.path.join(out, final))
