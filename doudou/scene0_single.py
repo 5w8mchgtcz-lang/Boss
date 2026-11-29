@@ -19,6 +19,11 @@ PROMPT = ("Locked-off static camera, absolutely no camera movement. Blocky Roblo
           "with a serious stern face, mouth closed, no smile, no expression, eyes open looking straight at the camera, arms hanging at his sides; "
           "only the small blocky townspeople walk calmly in the background. After exactly three seconds he suddenly bursts into an energetic happy dance "
           "with a big smile, arms up, hips swinging, and keeps dancing until the end.")
+# Variante : au même instant, TOUS les habitants se mettent aussi à danser ("tout le monde danse")
+PROMPT_CROWD = ("Locked-off static camera, absolutely no camera movement. Blocky Roblox-style world. The young man stands absolutely still like a statue, "
+                "with a serious stern face, mouth closed, no smile, no expression, eyes open looking straight at the camera, arms hanging at his sides; "
+                "the small blocky townspeople walk calmly in the background. After exactly three seconds, at the same instant, the young man AND ALL the townspeople "
+                "behind him suddenly stop walking and burst into an energetic happy dance together, arms up, hips swinging, everybody dancing, and they keep dancing until the end.")
 
 
 def motion_start(path):
@@ -47,12 +52,12 @@ def compose(clip, t_tr, out):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--start-image", required=True); ap.add_argument("--tag", required=True)
-    ap.add_argument("--out", default="out_doudou"); ap.add_argument("--source"); ap.add_argument("--res", default="720p"); ap.add_argument("--max-usd", type=float, default=0.5)
+    ap.add_argument("--out", default="out_doudou"); ap.add_argument("--source"); ap.add_argument("--res", default="720p"); ap.add_argument("--max-usd", type=float, default=0.5); ap.add_argument("--crowd", action="store_true")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); p = lambda n: os.path.join(a.out, n)
     raw = p(f"single_{a.tag}.mp4")
     if not os.path.exists(raw):
         api = Muapi(os.environ.get("MUAPI_KEY") or sys.exit("MUAPI_KEY manquante"), a.max_usd)
-        download(api.run(VID_MODEL, {"prompt": PROMPT, "image_url": api.upload(a.start_image), "resolution": a.res, "duration": 8}, f"plan continu {a.tag}"), raw)
+        download(api.run(VID_MODEL, {"prompt": PROMPT_CROWD if a.crowd else PROMPT, "image_url": api.upload(a.start_image), "resolution": a.res, "duration": 8}, f"plan continu {a.tag}"), raw)
         print(f"Dépensé : {api.spent:.3f} $")
     t = motion_start(raw); print(f"[{a.tag}] début de la danse mesuré à {t} s")
     if t is None: sys.exit("aucun démarrage de mouvement détecté : refaire une prise")

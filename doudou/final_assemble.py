@@ -20,7 +20,7 @@ CUT_F = [0, 132, 219, 297, 369, 447, 498, 554, 600]               # début des s
 HIT = {0: 2.29, 1: 6.48, 2: 9.07, 3: 11.51, 4: 14.08, 5: 15.83, 6: 17.63, 7: 19.68}      # coups de musique (s)
 BURST_F = {n: int(t * FPS) + 1 for n, t in HIT.items()}            # 1re image de danse = 1re image après le coup
 NAMES = {1: "bus", 2: "gardien", 3: "livreur", 4: "maire", 5: "mamie", 6: "chien", 7: "place"}
-START = {1: 1.5, 2: 2.9, 3: 2.4, 4: 1.2, 5: 1.0, 6: 1.2, 7: 0.5}  # décalage (s) dans le plan de danse pour viser le gag
+START = {1: 0.4, 2: 2.9, 3: 2.9, 4: 1.2, 5: 1.0, 6: 0.8, 7: 0.5}  # décalage (s) dans le plan de danse pour viser le gag
 
 
 def sh(*a, **k): subprocess.run(a, check=True, **k)
