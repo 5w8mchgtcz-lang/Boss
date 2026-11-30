@@ -209,6 +209,8 @@ function camAt(t) {
   cam.position.x += Math.sin(t * 1.7) * 0.05; cam.position.y += Math.sin(t * 1.3 + 1) * 0.04;
 }
 window.renderAt = t => { drawScreen(t); updateFloaters(t); camAt(t); renderer.render(scene, cam); return true; };
+window.flatFrame = t => { drawScreen(t); return sCanvas.toDataURL('image/png').split(',')[1]; };
+window.cardPNG = k => cardDark[ARR.length - 1 - k].toDataURL('image/png').split(',')[1];
 window.frameJPEG = (q = 0.93) => renderer.domElement.toDataURL('image/jpeg', q).split(',')[1];
 document.fonts.load('800 100px Inter').then(() => document.fonts.load('500 20px Inter')).then(() => { window.READY = true; });
 </script></body></html>
