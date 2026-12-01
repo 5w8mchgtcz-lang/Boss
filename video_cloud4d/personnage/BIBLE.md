@@ -17,6 +17,14 @@ Phrase de réalisme à ajouter à chaque prompt : voir `REAL` dans `prompts_cast
   hautes fenêtres à voilages, radiateur en fonte, plantes, bibliothèque, baskets blanches usées par terre. Angles : D1, D1_canape, D1_fenetre, D1_sol.
 - **D2 – entrée** du même appartement : banc en bois, étagère à chaussures, patère avec tote bag, moulures, tache de soleil sur le parquet.
 
+## Poses (règle n°1 : jamais posé)
+Toujours un moment pris sur le vif : action en cours, corps asymétrique et détendu (avachi, jambe repliée, poids sur une jambe),
+regard ailleurs que l'objectif sauf pour les plans « story », léger flou de mouvement sur la main qui bouge, cadrage décentré.
+Ajouter `CAND` (dans `prompts_naturel.json`) à chaque prompt, en plus de `REAL`.
+À éviter : debout droit au centre face caméra, bras le long du corps, sourire figé.
+Références « naturelles » validées : *_affale, *_marche, *_chaussure, *_story, *_produit (fiche_naturel.jpg).
+Pour Veo : décrire un geste précis et lent (« shifts weight, scratches neck, glances at phone, exhales »), garder la caméra à la main, jamais de mouvement de pantin.
+
 ## Méthode
 1. Image de départ : `nano-banana-2-1-edit` (MuAPI, 2k, 9:16, ~0,06 $) avec `images_list` = [image du personnage, image du décor (+ photo produit)],
    et dans le prompt : « the same woman/man as in @image1 … wearing exactly the same outfit … in the living room shown in @image2 ».

@@ -12,10 +12,18 @@
  "D1_fenetre": "https://cdn.muapi.ai/outputs/generated/dd8a0645-6f85-4082-933f-62312b0954f2_767f2df6.jpg",
  "M1_pov": "https://cdn.muapi.ai/outputs/generated/23e522c5-792a-455e-8adc-3a3369f965e0_a79b3ea7.jpg",
  "F2_pov": "https://cdn.muapi.ai/outputs/generated/aa16e687-1f53-4434-b31c-74340d58de63_65d0ae5a.jpg",
- "F2_produit": "https://cdn.muapi.ai/outputs/generated/67017976-d878-4754-8233-0902e2e9cfe4_bf3ded3e.jpg",
+ "F2_produit": "https://cdn.muapi.ai/outputs/generated/9cb9def3-c29c-46d2-8536-86ef9ed92340_6f2e508b.jpg",
  "M1_pied": "https://cdn.muapi.ai/outputs/generated/7d695fc5-605a-4dfb-9b01-fe1600b25102_cfaf3106.jpg",
- "M1_produit": "https://cdn.muapi.ai/outputs/generated/c93ed624-0e5b-4ba2-b931-9e833adcd556_0d03b75b.jpg",
+ "M1_produit": "https://cdn.muapi.ai/outputs/generated/c8ee8088-4f6b-453c-b46d-0d48e80f2677_85cfb796.jpg",
  "F2_face": "https://cdn.muapi.ai/outputs/generated/ac134a79-94f3-4ca9-bc1e-b49b7b42c8d3_a3539995.jpg",
  "M1_face": "https://cdn.muapi.ai/outputs/generated/b448b66d-788b-4c4e-b3ef-850e97cdcf54_ad2d3f0d.jpg",
- "F2_34": "https://cdn.muapi.ai/outputs/generated/b7190cba-396a-4080-8def-c2414b35f19d_3f4e6c0a.jpg"
+ "F2_34": "https://cdn.muapi.ai/outputs/generated/b7190cba-396a-4080-8def-c2414b35f19d_3f4e6c0a.jpg",
+ "F2_affale": "https://cdn.muapi.ai/outputs/generated/7465bfbf-d03b-4827-b3fe-b34f76462451_5b51842d.jpg",
+ "M1_affale": "https://cdn.muapi.ai/outputs/generated/98b02c5a-ebb8-46b3-b898-6b4e9f358259_22dae6b1.jpg",
+ "F2_chaussure": "https://cdn.muapi.ai/outputs/generated/2e667811-e0c9-46ab-9b9e-3b88df826c12_0dd50c38.jpg",
+ "M1_chaussure": "https://cdn.muapi.ai/outputs/generated/90faa178-fa27-4783-8f23-3ec21823e1c5_28c042b6.jpg",
+ "F2_marche": "https://cdn.muapi.ai/outputs/generated/03d661b8-a5a4-49c6-8200-ba7589a36239_83b4d053.jpg",
+ "F2_story": "https://cdn.muapi.ai/outputs/generated/6b69cfc9-52c7-4919-92b2-38c69b81ba80_1a9ddcf6.jpg",
+ "M1_marche": "https://cdn.muapi.ai/outputs/generated/e5fc663a-bcc1-4357-8577-80ff89a626bc_1090b458.jpg",
+ "M1_story": "https://cdn.muapi.ai/outputs/generated/b6f5da63-5fb1-435c-a58d-feda8246fc4f_bbad9121.jpg"
 }
