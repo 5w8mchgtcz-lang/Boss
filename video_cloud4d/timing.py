@@ -93,38 +93,40 @@ for k, c in enumerate(chunks):
     t0 = max(0, T[c[0]][0] - .04); t1 = T[chunks[k + 1][0]][0] - .04 if k + 1 < len(chunks) else T[c[-1]][1] + .5
     CH.append(dict(t0=round(t0, 3), t1=round(t1, 3), words=words))
 # ---------- 4. plans (clip, point d'entrée) calés sur les mots ; aucun plan > ~2 s
-H = "hf/"; MU = "mu/"
-P = [  # (début = mot, clip, entrée en s, zoom de départ, zoom de fin)
-    (0.0, MU + "S1_debout", 0.2, 1.00, 1.12),
-    (("moi.",), H + "s_hook", 0.3, 1.15, 1.00),
-    (("journées",), MU + "S1_debout", 1.8, 1.20, 1.08),
-    (("sur",), MU + "G1_plie", 0.0, 1.00, 1.10),
-    (("Zéro",), MU + "G2_talon", 0.0, 1.00, 1.12),
-    (("zéro",), MU + "G2_talon", 2.0, 1.25, 1.15),
-    (("Normal",), MU + "S2_massage", 0.0, 1.00, 1.10),
-    (("pieds",), MU + "S2_massage", 2.0, 1.20, 1.10),
-    (("J'en",), H + "g_pair", 0.0, 1.00, 1.10),
-    (("littéralement",), MU + "S3_nuage", 0.0, 1.00, 1.08),
-    (("Mousse",), MU + "G3_mousse", 0.0, 1.00, 1.12),
-    (("des",), H + "s_hook", 1.6, 1.10, 1.00),
-    (("chaque",), MU + "G3_mousse", 2.2, 1.25, 1.10),
-    (("Et",), MU + "G4_maille", 0.0, 1.00, 1.12),
-    (("fini",), MU + "G4_maille", 2.0, 1.20, 1.10),
-    (("Tu",), MU + "S4_ciseaux", 0.0, 1.00, 1.10),
-    (("du",), MU + "S4_ciseaux", 2.0, 1.15, 1.05),
-    (("Je",), H + "s_insert", 0.0, 1.00, 1.10),
-    (("et", 2), MU + "S6_marche_travail", 0.0, 1.00, 1.06),
-    (("sans",), MU + "S5_marche_ville", 0.0, 1.00, 1.06),
-    (("J'en", 2), MU + "G5_lot3", 1.5, 1.10, 1.00),
-    (("10",), MU + "S5_marche_ville", 2.0, 1.10, 1.00),
-    (("livraison",), H + "g_shoe", 0.8, 1.00, 1.10),
-    (("Le",), MU + "S3_nuage", 2.0, 1.10, 1.00),
+H = "hf/"; MU = "mu/"; U = "ugc/"; IL = "il/"
+# (début = mot, clip, entrée en s, zoom de départ, zoom de fin[, options : spd = vitesse, fit = image entière sur fond flou])
+P = [
+    (0.0, U + "U1_hook", 0.0, 1.00, 1.10, dict(spd=1.6)),
+    (("moi.",), U + "U5_pied", 0.0, 1.12, 1.00),
+    (("journées",), U + "U1_hook", 3.0, 1.10, 1.00),
+    (("sur",), U + "U2_carton", 0.3, 1.00, 1.10, dict(spd=1.3)),
+    (("Zéro",), IL + "compar", 0, 1.00, 1.06, dict(fit=1)),
+    (("zéro",), IL + "x624", 0, 1.05, 1.15),
+    (("Normal",), U + "U3_massage", 0.5, 1.00, 1.10),
+    (("pieds",), U + "U3_massage", 4.5, 1.15, 1.05),
+    (("J'en",), IL + "paire", 0, 1.00, 1.10),
+    (("littéralement",), U + "U5_pied", 3.0, 1.00, 1.10),
+    (("Mousse",), U + "U4_mousse", 0.5, 1.00, 1.10),
+    (("des",), IL + "mousse", 0, 1.00, 1.15),
+    (("chaque",), U + "U4_mousse", 5.0, 1.15, 1.05),
+    (("Et",), IL + "hero1", 0, 1.00, 1.06, dict(fit=1)),
+    (("fini",), IL + "paire", 0, 1.20, 1.08),
+    (("Tu",), IL + "x7da", 0, 1.00, 1.12),
+    (("du",), IL + "x954", 0, 1.05, 1.15),
+    (("Je",), U + "U6_basket", 0.0, 1.00, 1.08, dict(spd=1.3)),
+    (("et", 2), U + "U7_marche", 0.0, 1.00, 1.05),
+    (("sans",), IL + "ville", 0, 1.00, 1.10),
+    (("J'en", 2), IL + "lot3", 0, 1.00, 1.12),
+    (("10",), U + "U7_marche", 3.5, 1.05, 1.00),
+    (("livraison",), IL + "hero2", 0, 1.00, 1.06, dict(fit=1)),
+    (("Le",), U + "U5_pied", 5.0, 1.08, 1.00),
 ]
 starts = [0.0 if isinstance(p[0], float) else max(0.0, at(*p[0]) - .06) for p in P]
 SH = []
 for k, p in enumerate(P):
     a = starts[k]; b = starts[k + 1] if k + 1 < len(P) else TOTAL
-    SH.append(dict(t0=round(a, 3), t1=round(b, 3), clip=p[1], cin=p[2], z0=p[3], z1=p[4]))
+    o = p[5] if len(p) > 5 else {}
+    SH.append(dict(t0=round(a, 3), t1=round(b, 3), clip=p[1], cin=p[2], z0=p[3], z1=p[4], spd=o.get("spd", 1.0), fit=o.get("fit", 0)))
 # ---------- 5. événements sur mots clés
 EV = []
 def add(kind, t, **kw): EV.append(dict(kind=kind, t=round(t, 3), **kw))
@@ -135,6 +137,8 @@ add("check", at("respire"), label="RESPIRANT", n=1)
 add("check", at("35"), label="DU 35 AU 46", n=2)
 add("check", at("livraison"), label="LIVRAISON OFFERTE", n=3)
 add("cta", at("Le", 1) - .1)
+add("label", 0.0, t1=at("moi.") - .06, text="toi après 10 h debout")
+add("label", at("moi.") - .06, t1=at("journées") - .06, text="moi")
 add("zoompunch", at("Zéro")); add("zoompunch", at("feu"))
 add("snip", at("découpes")); add("paper", at("bout") + .05)
 cuts = sorted(set(s["t0"] for s in SH[1:]))

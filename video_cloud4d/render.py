@@ -21,6 +21,21 @@ def fit(text, maxw, sz, minsz=40, f=FB):
     return sz
 # ---------------- lecture des plans
 CAPS = {}
+IMGS = {}
+def cover(f):
+    h, w = f.shape[:2]; s = max(W / w, H / h)
+    f = cv2.resize(f, (int(w * s + .5), int(h * s + .5)), interpolation=cv2.INTER_AREA)
+    y0, x0 = (f.shape[0] - H) // 2, (f.shape[1] - W) // 2
+    return f[y0:y0 + H, x0:x0 + W].astype(np.float32)
+def contain(f):
+    bg = cv2.GaussianBlur(cover(f), (0, 0), 30) * .75
+    h, w = f.shape[:2]; s = min(900 / w, 1130 / h)                     # image entière en haut, sous-titres libres en bas
+    g = cv2.resize(f, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA).astype(np.float32)
+    y0, x0 = 170, (W - g.shape[1]) // 2; bg[y0:y0 + g.shape[0], x0:x0 + g.shape[1]] = g; return bg
+def still(name, fit):
+    k = (name, fit)
+    if k not in IMGS: f = cv2.imread(f"{CD}/{name}.png"); IMGS[k] = contain(f) if fit else cover(f)
+    return IMGS[k]
 def clip_frame(name, tl):
     path = f"{CD}/{name}.mp4"
     if name not in CAPS:
@@ -55,7 +70,8 @@ def shot_frame(t):
     for s in SH:
         if s["t0"] <= t < s["t1"] or s is SH[-1]:
             u = (t - s["t0"]) / max(1e-3, s["t1"] - s["t0"]); z = s["z0"] + (s["z1"] - s["z0"]) * (u * u * (3 - 2 * u))
-            f = clip_frame(s["clip"], s["cin"] + (t - s["t0"]))
+            if s["clip"].startswith("il/"): f = still(s["clip"], s.get("fit", 0))
+            else: f = clip_frame(s["clip"], s["cin"] + (t - s["t0"]) * s.get("spd", 1.0))
             f = np.clip((f - 128) * 1.06 + 128 + 2, 0, 255)                     # léger punch
             return zoom(f, z)
 # ---------------- textes
@@ -110,6 +126,13 @@ def check_card(img, label, a):
     if s != 1.0: arr = cv2.resize(arr, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
     if a < .08: arr = arr.copy(); arr[..., 3] = (arr[..., 3] * (a / .08)).astype(np.uint8)
     return paste_rgba(img, arr, W // 2, 300)
+LAB = {}
+def label_img(text):
+    if text in LAB: return LAB[text]
+    f = font(78, FM); tw = f.getlength(text); w, h = int(tw + 80), 124
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 22, fill=(255, 255, 255, 250)); d.text((w // 2, h // 2 + 2), text, font=f, fill=(10, 10, 10, 255), anchor="mm")
+    LAB[text] = np.array(lay); return LAB[text]
 CTA = None
 def cta_img():
     global CTA
@@ -154,6 +177,8 @@ def render(fi):
     for e in EV:
         a = t - e["t"]
         if e["kind"] == "check" and 0 <= a < 1.15: img = check_card(img, e["label"], a)
+    for e in EV:
+        if e["kind"] == "label" and e["t"] <= t < e["t1"]: img = paste_rgba(img, label_img(e["text"]), W // 2, 330)
     cta = [e for e in EV if e["kind"] == "cta"]
     if cta and t >= cta[0]["t"]:
         a = t - cta[0]["t"]; arr = cta_img(); s = 1 + .25 * (1 - ease_out(a / .25)) if a < .25 else 1 + .015 * math.sin(a * 7)
