@@ -31,3 +31,14 @@ Pour Veo : décrire un geste précis et lent (« shifts weight, scratches neck, 
 2. Animation : `veo3.1-lite-image-to-video` (MuAPI, 8 s, 9:16, 0,30 $), prompt « handheld smartphone footage … natural slight camera shake ».
 3. Pour un test A/B de voix, utiliser des plans **sans visage** (POV mains/pieds) : une seule génération, deux voix off.
 4. Photo produit de référence (paire) : Shopify `…8bad1e48…png`. Vérifier que la semelle reste épaisse, dessous nuage blanc/bleuté, dessus maille grise.
+
+## Économiser les crédits (règles fixes)
+1. Budget par vidéo fixé AVANT de commencer (`python3 -I muapi.py budget 1.00`) ; `muapi.py lancer` refuse tout ce qui dépasse.
+2. Toujours un devis (`muapi.py devis`) annoncé à Lucas avant de dépenser.
+3. Réutiliser avant de générer : personnages, décor, clips UGC et images produit déjà payés (`clips/`, `personnage/`, images Artlist de la boutique).
+4. Un clip Veo de 8 s = 3 à 4 plans de 2 s (points d'entrée différents + zoom) : ne jamais payer un clip par plan.
+5. Images fixes animées au montage (zoom lent, gratuit) pour les plans produit et illustrations.
+6. Images de départ en 1k (0,04 $) ou Nano Banana lite (0,03 $) ; la 2k (0,06 $) seulement pour les références de personnage.
+7. Vidéo : Veo 3.1 Lite 8 s à 0,30 $ (le moins cher à la seconde) ; brouillon à 0,06 $ (Grok Lite / Seedance Lite 3 s 480p) pour valider un mouvement douteux avant la version finale.
+8. Un seul plan test avant un lot ; jamais de relance automatique d'un lot en échec.
+9. Montage, sous-titres, son, A/B de voix : faits en local, gratuits.
