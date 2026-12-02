@@ -28,6 +28,202 @@
    "ep": "veo3.1-lite-image-to-video",
    "cout": 0.0,
    "req": "69e2af6b-4425-488b-9e78-9ffde13faebb"
+  },
+  {
+   "date": "2026-12-02T01:07:47",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "40de8b38-0895-4aa7-95db-a0e11e725f6a"
+  },
+  {
+   "date": "2026-12-02T01:07:47",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "95c4c2ed-f69c-47c5-b999-c6dc020e7507"
+  },
+  {
+   "date": "2026-12-02T01:07:48",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "b494d342-87b6-477d-922d-21f2d1a18128"
+  },
+  {
+   "date": "2026-12-02T01:13:22",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "c374647a-880d-42c8-a8b2-8c45c23b4fad"
+  },
+  {
+   "date": "2026-12-02T01:13:23",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "b6a68e1c-f4ce-46d2-b38e-269eaf12d34e"
+  },
+  {
+   "date": "2026-12-02T01:13:23",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "ab59c214-9c32-4647-9955-7efa972f1523"
+  },
+  {
+   "date": "2026-12-02T01:18:58",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "124e4c4d-5fc1-4097-b98b-ad5b33550afa"
+  },
+  {
+   "date": "2026-12-02T01:18:58",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "52363732-60ab-46a4-baa6-f8fd40741718"
+  },
+  {
+   "date": "2026-12-02T01:18:58",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "d43ecd21-c450-4ab3-91aa-58e83e89dc75"
+  },
+  {
+   "date": "2026-12-02T01:24:34",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "7949ced8-3383-41bd-8f4c-0df1487c0961"
+  },
+  {
+   "date": "2026-12-02T01:24:34",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "8efec83f-78cd-4e3a-9b0a-b8aa4d75e1d5"
+  },
+  {
+   "date": "2026-12-02T01:24:34",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "1f23a4f4-ee2b-4481-8597-6d7df97428fc"
+  },
+  {
+   "date": "2026-12-02T01:30:27",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "d8d937f4-06ec-49e1-810f-90bef4e1de9a"
+  },
+  {
+   "date": "2026-12-02T01:30:27",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "cd811869-698c-44b0-9f5f-775099ca4fda"
+  },
+  {
+   "date": "2026-12-02T01:30:27",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "c1a042a8-ee8c-43c9-9d20-30d38e44e845"
+  },
+  {
+   "date": "2026-12-02T01:36:12",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "e9d5ed72-106e-42b9-bc7a-5314fe1bb084"
+  },
+  {
+   "date": "2026-12-02T01:36:12",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "0036fd06-96bc-40fc-be98-672f9b87ecb5"
+  },
+  {
+   "date": "2026-12-02T01:36:12",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "c7a13d32-1daa-4f84-a5fd-54f14616ae4f"
+  },
+  {
+   "date": "2026-12-02T01:41:49",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "c763ff7a-0045-472a-a79f-30902f318588"
+  },
+  {
+   "date": "2026-12-02T01:41:49",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "261cfb03-1a03-4e37-b1d9-6595428d331d"
+  },
+  {
+   "date": "2026-12-02T01:41:49",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "7b20b47d-35d3-4b3c-84f1-919ec7d84f21"
+  },
+  {
+   "date": "2026-12-02T01:47:26",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "36c3d5ae-ed18-4cbd-bd66-5c207fa88ea6"
+  },
+  {
+   "date": "2026-12-02T01:47:26",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "039487d4-1efc-4f1e-83f3-c30085f3de7d"
+  },
+  {
+   "date": "2026-12-02T01:47:26",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "4282a042-6238-48b1-bf07-8e6ccbd75449"
+  },
+  {
+   "date": "2026-12-02T01:48:17",
+   "id": "V1_chaussure",
+   "ep": "grok-imagine-video-1-5-lite-image-to-video",
+   "cout": 0.0,
+   "req": "c10cd377-c17f-44ec-9e10-35e19df390c1"
+  },
+  {
+   "date": "2026-12-02T01:48:43",
+   "id": "V1_chaussure",
+   "ep": "seedance-lite-i2v",
+   "cout": 0.18,
+   "req": "d899cc55-db3c-4d44-8734-39a181f6c5af"
+  },
+  {
+   "date": "2026-12-02T01:52:32",
+   "id": "V2_produit",
+   "ep": "seedance-lite-i2v",
+   "cout": 0.18,
+   "req": "c821928c-a279-4a4f-a222-4d830852e4f1"
+  },
+  {
+   "date": "2026-12-02T01:52:32",
+   "id": "V3_affale",
+   "ep": "seedance-lite-i2v",
+   "cout": 0.18,
+   "req": "2869f0c7-ac33-4fe6-b08e-807cb51df8b3"
   }
  ],
  "archives": [

@@ -123,15 +123,15 @@ P = [
 ]
 # variante « f2 » : le personnage fixe F2 (personnage/) remplace certains plans ; choisie par le 4e argument
 V3 = "v3/"
-F2 = {0: (0.0, V3 + "V1_chaussure", 0.0, 1.00, 1.08, dict(spd=1.3)),
-      2: (("journées",), V3 + "V1_chaussure", 4.8, 1.12, 1.02),
-      7: (("pieds",), V3 + "V1_chaussure", 6.2, 1.15, 1.05),
-      8: (("J'en",), V3 + "V2_produit", 0.0, 1.00, 1.08),
-      10: (("Mousse",), V3 + "V2_produit", 2.5, 1.10, 1.00),
-      19: (("sans",), V3 + "V3_affale", 0.0, 1.00, 1.08),
-      21: (("10",), V3 + "V3_affale", 4.0, 1.08, 1.00)}
+F2 = {0: (0.0, V3 + "V1_chaussure", 0.0, 1.15, 1.30),
+      2: (("journées",), V3 + "V1_chaussure", 2.4, 1.45, 1.30),
+      7: (("pieds",), V3 + "V1_chaussure", 3.6, 1.55, 1.40),
+      8: (("J'en",), V3 + "V2_produit", 0.0, 1.40, 1.55),
+      10: (("Mousse",), V3 + "V2_produit", 2.5, 1.70, 1.55),
+      19: (("sans",), V3 + "V3_affale", 0.0, 1.30, 1.45),
+      21: (("10",), V3 + "V3_affale", 2.5, 1.50, 1.35)}
 if len(sys.argv) > 4 and sys.argv[4] == "f2":
-    for k, v in F2.items(): P[k] = v
+    for k, x in F2.items(): P[k] = x
 starts = [0.0 if isinstance(p[0], float) else max(0.0, at(*p[0]) - .06) for p in P]
 SH = []
 for k, p in enumerate(P):
