@@ -103,7 +103,7 @@ def shopify_icon(d, x, y, s):
 def card_texture(i, wd, hh):
     """carte de notification Shopify (format iPhone) en verre bleu : texture RGB prémultiplié + alpha."""
     w, h = wd * S, hh * S; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); u = S
-    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, fill=(0, 0, 0, 8))
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, fill=(0, 0, 0, 5))
     for r in range(int(h * .5)):
         d.line([(10 * u, 2 + r), (w - 10 * u, 2 + r)], fill=(255, 255, 255, int(16 * (1 - r / (h * .5)) ** 1.6)))                       # reflet du haut
     d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, outline=(225, 232, 245, 120), width=int(1.5 * u))
@@ -113,6 +113,18 @@ def card_texture(i, wd, hh):
     d.text((72 * u, 60 * u), "• Cocoon & Cie", font=F(13 * u), fill=(205, 210, 220, 235), anchor="lm")
     a = np.array(im).astype(np.float32); al = a[..., 3:4] / 255.0
     return cv2.resize(np.concatenate([a[..., :3] * al, al], axis=2), (wd, hh), interpolation=cv2.INTER_AREA)
+
+
+def card_geom(cx, cy, wd, hh, ax=32.0, ay=-16.0, T=15.0, f=950.0, z0=0.0):
+    """dalle de verre en 3D : 4 coins de la face avant et de la face arrière (épaisseur T), tournées puis projetées en perspective."""
+    a, b = math.radians(ax), math.radians(ay); out = []
+    for Z in (0.0, T):
+        pts = []
+        for X, Y in ((-wd / 2, -hh / 2), (wd / 2, -hh / 2), (wd / 2, hh / 2), (-wd / 2, hh / 2)):
+            y1, z1 = Y * math.cos(a) - Z * math.sin(a), Y * math.sin(a) + Z * math.cos(a); x2, z2 = X * math.cos(b) + z1 * math.sin(b), -X * math.sin(b) + z1 * math.cos(b); k = f / (f + z2 + z0)
+            pts.append((cx + x2 * k, cy + y1 * k))
+        out.append(np.float32(pts))
+    return out[0], out[1]
 
 
 def card_quad(cx, cy, wd, hh, ax=-30.0, ay=14.0, f=950.0):
@@ -156,20 +168,23 @@ def build(orig, ex, ey, t):
     nA = np.zeros((H, W, 1), np.float32); nC = np.zeros((H, W, 3), np.float32); wd, hh = 470, 78
     for kcard, yc, fade in sorted(cards3d, key=lambda c: c[1]):                                                           # du plus lointain (haut) au plus proche
         rec = clamp((topc[1] - yc) / 700.0); sc = 1.0 - 0.16 * rec; tex = card_texture(kcard, wd, hh)
-        q = card_quad(topc[0] + 20 * rec, yc, wd * sc, hh * sc)
-        for (qq, col, al) in ((q + np.float32([0, 9 * sc]), (0.04, 0.05, 0.07), 0.16), (q + np.float32([0, 4 * sc]), (0.09, 0.10, 0.14), 0.22)):                # épaisseur du verre (tranche)
-            m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, qq.astype(np.int32), 255, cv2.LINE_AA); mm = (m.astype(np.float32) / 255.0 * al * fade)[..., None]
-            nC = nC * (1 - mm) + np.float32(col)[::-1] * 255 * mm; nA = nA * (1 - mm) + mm
+        q, qb = card_geom(topc[0] + 20 * rec, yc, wd * sc, hh * sc, z0=60.0 * rec)
+        def over(poly, col, al):                                                                                       # polygone translucide posé « par-dessus » (alpha prémultiplié)
+            m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, poly.astype(np.int32), 255, cv2.LINE_AA); return (m.astype(np.float32) / 255.0 * al * fade)[..., None], np.float32(col)[::-1]
+        faces = [(qb, (150, 158, 172), 0.10)]                                                                           # face arrière (très discrète)
+        sides = [((q[0], q[1], qb[1], qb[0]), (240, 244, 252), 0.55), ((q[1], q[2], qb[2], qb[1]), (205, 212, 226), 0.28), ((q[2], q[3], qb[3], qb[2]), (150, 156, 170), 0.30), ((q[3], q[0], qb[0], qb[3]), (215, 222, 236), 0.24)]
+        for poly, col, al in [(qb, (150, 158, 172), 0.10)] + [(np.float32(p), c, a_) for p, c, a_ in sides]:
+            mm, cc_ = over(np.float32(poly), col, al); nC = nC * (1 - mm) + cc_ * mm; nA = nA * (1 - mm) + mm
         M3 = cv2.getPerspectiveTransform(np.float32([(0, 0), (wd, 0), (wd, hh), (0, hh)]), q.astype(np.float32)); wp3 = cv2.warpPerspective(tex, M3, (W, H), flags=cv2.INTER_LINEAR)
         wa = wp3[..., 3:4] * fade; nC = nC * (1 - wa) + wp3[..., :3][..., ::-1] * fade; nA = nA * (1 - wa) + wa
-        cv2.line(C, tuple(q[3].astype(int)), tuple(q[2].astype(int)), tuple(int(v_ * fade) for v_ in (120, 130, 150)), 2, cv2.LINE_AA)                                    # arête lumineuse du bas
+        cv2.line(C, tuple(q[0].astype(int)), tuple(q[1].astype(int)), tuple(int(v_ * fade) for v_ in (205, 215, 235)), 2, cv2.LINE_AA)                          # arête lumineuse du haut
     for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 3.0) / 0.6)) for v in CY), 4, cv2.LINE_AA)
     Cf = np.maximum(C.astype(np.float32)[..., ::-1], 0)
     # voile sombre diffus derrière l'ensemble (lisibilité), puis écran d'iPhone (fond/côtés 20 %, interface 100 %)
     far = np.float32([(cA[0] - 440, cA[1] - 500), (cA[0] - 440, cA[1] + 200), (topc[0] - 250, topc[1] - 520), (topc[0] + 250, topc[1] - 520)]); far = E + (far - E) * e                  # le voile grandit avec l'écran
     hull_pts = np.vstack([qA, [(ex - 20, ey - 60)], far]).astype(np.float32)
     vm = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(vm, cv2.convexHull(hull_pts).astype(np.int32), 255); vm = cv2.GaussianBlur(vm.astype(np.float32) / 255.0, (0, 0), 70) * clamp(e * 2)
-    halo = np.clip(np.maximum(vm * 0.6, np.maximum(cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4, cv2.GaussianBlur(nA[..., 0], (0, 0), 14) * 0.8)), 0, 0.85); out = base * (1 - halo[..., None])
+    halo = np.clip(np.maximum(vm * 0.5, np.maximum(cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4, cv2.GaussianBlur(nA[..., 0], (0, 0), 14) * 0.30)), 0, 0.85); out = base * (1 - halo[..., None])
     tex = make_screen("claude", max(0.0, t - 0.8), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
     scan = (0.90 + 0.10 * np.sin(np.arange(ph, dtype=np.float32) * 0.9 - t * 14))[:, None, None]; flick = 0.94 + 0.06 * math.sin(t * 37)                     # lignes de balayage + léger scintillement
     tex = tex * ramp * scan * flick; tex = tex * clamp(e * 2.5); tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
