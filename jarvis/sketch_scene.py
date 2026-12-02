@@ -3,7 +3,8 @@
 fond d'écran et côtés de l'iPhone à 20 % d'opacité, interface à 100 % (on devine l'écran sans bord dur) -> montants verts avec étincelles collées. Pas de vagues.
 Images fixes d'abord : python sketch_scene.py --orig clip.mp4 --anchor anchor.npy --start 3.0 --t 5.0 --out img.jpg
 """
-import argparse, math
+import argparse, math, os
+RELIGHT = float(os.environ.get('RELIGHT', '1.0'))                                                                   # intensité de la lumière bleue qui éclaire la pièce (0 = désactivée)
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -185,7 +186,14 @@ def build(orig, ex, ey, t):
     far = np.float32([(cA[0] - 440, cA[1] - 500), (cA[0] - 440, cA[1] + 200), (topc[0] - 250, topc[1] - 520), (topc[0] + 250, topc[1] - 520)]); far = E + (far - E) * e                  # le voile grandit avec l'écran
     hull_pts = np.vstack([qA, [(ex - 20, ey - 60)], far]).astype(np.float32)
     vm = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(vm, cv2.convexHull(hull_pts).astype(np.int32), 255); vm = cv2.GaussianBlur(vm.astype(np.float32) / 255.0, (0, 0), 70) * clamp(e * 2)
-    halo = np.clip(np.maximum(vm * 0.5, np.maximum(cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4, cv2.GaussianBlur(nA[..., 0], (0, 0), 14) * 0.30)), 0, 0.85); out = base * (1 - halo[..., None])
+    halo = np.clip(np.maximum(vm * 0.5, np.maximum(cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4, cv2.GaussianBlur(nA[..., 0], (0, 0), 14) * 0.30)), 0, 0.85)
+    if RELIGHT > 0:                                                                                                  # LUMIÈRE BLEUE DE L'HOLOGRAMME : elle éclaire la main, le visage, le mur et la fenêtre
+        yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
+        def rad(cx_, cy_, rx_, ry_): return np.exp(-(((xx_ - cx_) / rx_) ** 2 + ((yy_ - cy_) / ry_) ** 2))
+        ra = clamp(e * 2.2); Lf = 1.15 * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
+        Lf = Lf * (0.93 + 0.07 * math.sin(t * 23.0)) * RELIGHT; Lf3 = Lf[..., None]
+        base = np.clip(base * (1 + Lf3 * np.float32([1.5, 0.95, 0.20])) + Lf3 * np.float32([70, 44, 10]), 0, 255)   # BGR : le bleu éclaire, le rouge s'éteint
+    out = base * (1 - halo[..., None])
     tex = make_screen("claude", max(0.0, t - 0.8), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
     scan = (0.90 + 0.10 * np.sin(np.arange(ph, dtype=np.float32) * 0.9 - t * 14))[:, None, None]; flick = 0.94 + 0.06 * math.sin(t * 37)                     # lignes de balayage + léger scintillement
     tex = tex * ramp * scan * flick; tex = tex * clamp(e * 2.5); tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
