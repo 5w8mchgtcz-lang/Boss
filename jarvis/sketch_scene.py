@@ -72,6 +72,15 @@ def sparkle(c, x, y, r, col, n=7, seed=0):
         a = rng.uniform(0, 2 * math.pi); r0, r1 = r * rng.uniform(.9, 1.2), r * rng.uniform(1.5, 2.1); cv2.line(c, (int(x + r0 * math.cos(a)), int(y + r0 * math.sin(a))), (int(x + r1 * math.cos(a)), int(y + r1 * math.sin(a))), col, 2, cv2.LINE_AA)
 
 
+def sparkle_box(c, x, y, tw, th, col, n=12, seed=0):
+    """étincelles COLLÉES au chiffre : petits traits qui rayonnent juste autour du texte."""
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        a = 2 * math.pi * i / n + rng.uniform(-.15, .15); rx, ry = tw / 2 + 10, th / 2 + 8; px, py = x + rx * math.cos(a), y + ry * math.sin(a); L1 = rng.uniform(10, 18)
+        cv2.line(c, (int(px), int(py)), (int(px + L1 * math.cos(a)), int(py + L1 * math.sin(a))), col, 2, cv2.LINE_AA)
+    for i in range(4): cv2.circle(c, (int(x + rng.uniform(-tw / 2 - 14, tw / 2 + 14)), int(y + rng.uniform(-th / 2 - 12, th / 2 + 12))), 2, col, -1, cv2.LINE_AA)
+
+
 def build(orig, ai, ex, ey, t, anim=1.0):
     base = orig.astype(np.float32)
     base = 255 * (base / 255.0) ** 2.2 * np.float32([1.12, 1.0, 0.86]) * 0.95                                           # étalonnage : image plus sombre et froide pour que la lumière ressorte
@@ -86,35 +95,42 @@ def build(orig, ai, ex, ey, t, anim=1.0):
     C = np.zeros((H, W, 3), np.uint8)
     helix(C, (ex, ey - 10), BL + np.float32([6, -2]), t);
     wavy(C, BL, TL, 15, 7, "loop", CY, 3, 0.95, t * 1.5); wavy(C, BR, TR, 13, 12, "zig", CY, 3, 0.95, -t * 2)
-    for a, b in ((TL, TR), (TR, BR), (BR, BL), (BL, TL)): cv2.line(C, tuple(a.astype(int)), tuple(b.astype(int)), tuple(int(v * .5) for v in CY), 2, cv2.LINE_AA)
     # pile de notifications (au-dessus de l'écran) : cartes en verre qui s'estompent en montant
     im = Image.fromarray(C); d = ImageDraw.Draw(im, "RGBA"); upv = np.float32([TR - BR]) / np.linalg.norm(TR - BR); up = (TL - BL) / np.linalg.norm(TL - BL); ctop = (TL + TR) / 2
     notifs = [("Nouvelle commande · 14,90 €", 1.0), ("Nouvelle commande · 32,90 €", 0.72), ("Nouvelle commande · 14,90 €", 0.48), ("Nouvelle commande · 49,90 €", 0.28)]
     for k, (s, al) in enumerate(notifs):
-        wd = 470 - k * 34; hh = 70 - k * 4; cc = ctop + up * (60 + k * 92) + np.float32([-8 * k, 0]); x0, y0 = cc[0] - wd / 2, cc[1] - hh / 2
-        d.rounded_rectangle([x0, y0, x0 + wd, y0 + hh], 24, fill=(235, 245, 250, int(46 * al)), outline=(255, 255, 255, int(150 * al)), width=2)
+        wd = 470 - k * 34; hh = 70 - k * 4; cc = ctop + up * (150 + k * 92) + np.float32([-8 * k, 0]); x0, y0 = cc[0] - wd / 2, cc[1] - hh / 2
+        d.rounded_rectangle([x0, y0, x0 + wd, y0 + hh], 24, fill=(225, 240, 250, int(64 * al)))
         d.rounded_rectangle([x0 + 16, y0 + hh / 2 - 19, x0 + 54, y0 + hh / 2 + 19], 10, fill=(150, 191, 71, int(255 * al))); d.text((x0 + 35, y0 + hh / 2), "S", font=F(24, "ExtraBold"), fill=(255, 255, 255, int(255 * al)), anchor="mm")
         d.text((x0 + 72, y0 + hh / 2 - 12), "Shopify · maintenant", font=F(15 - k, "Medium"), fill=(210, 235, 245, int(230 * al)), anchor="lm"); d.text((x0 + 72, y0 + hh / 2 + 12), s, font=F(21 - k, "SemiBold"), fill=(255, 255, 255, int(255 * al)), anchor="lm")
     C = np.array(im)
-    top = ctop + up * (60 + 3 * 92 + 70)
+    top = ctop + up * (150 + 3 * 92 + 70)
     for k in range(2): cv2.polylines(C, [np.int32([(top[0] + 280 + k * 0 - 22, top[1] + 90 + k * 34), (top[0] + 280, top[1] + 66 + k * 34), (top[0] + 280 + 22, top[1] + 90 + k * 34)])], False, CY, 4, cv2.LINE_AA)  # ↑↑
-    wavy(C, TL + up * 8, TL + up * 440 + np.float32([-30, 0]), 10, 9, "loop", CY, 2, 0.8, t); wavy(C, TR + up * 8, TR + up * 440 + np.float32([30, 0]), 10, 10, "zig", CY, 2, 0.8, -t)
+    wavy(C, TL + up * 120, TL + up * 560 + np.float32([-30, 0]), 10, 9, "loop", CY, 2, 0.8, t); wavy(C, TR + up * 120, TR + up * 560 + np.float32([30, 0]), 10, 10, "zig", CY, 2, 0.8, -t)
     # montants (€) qui jaillissent, avec étincelles
     im = Image.fromarray(C); d = ImageDraw.Draw(im)
     pops = [("+14,90 €", (cx - 340, cy - 250), 0), ("+32,90 €", (cx - 330, cy - 560), 1), ("+49,90 €", (cx - 350, cy + 90), 2), ("+116 €", (cx + 385, cy - 300), 3)]
-    for s, (x, y), sd in pops: d.text((x, y), s, font=F(46, "SemiBold"), fill=(255, 255, 255), anchor="mm")
+    GRN = (110, 255, 150); boxes = []; PM = Image.new('L', (W, H), 0); pd = ImageDraw.Draw(PM)
+    for s, (x, y), sd in pops: d.text((x, y), s, font=F(46, "SemiBold"), fill=GRN, anchor="mm"); pd.text((x, y), s, font=F(46, "SemiBold"), fill=255, anchor="mm", stroke_width=6); boxes.append((x, y, d.textlength(s, font=F(46, "SemiBold")), 46, sd))
+    PMk = np.array(PM).astype(np.float32) / 255.0
     C = np.array(im)
-    for s, (x, y), sd in pops: sparkle(C, x, y, 58, CY, 8, sd)
+    for x, y, tw, th, sd in boxes: sparkle_box(C, x, y, tw, th, GRN, 12, sd)
     # panneau : conversation Claude, thème sombre, clé de luminance -> seule l'interface apparaît (pas de fond ni de bords)
     cont = claude_content(t * anim + 5.0); lum = (cont.astype(np.float32) / 255) @ np.float32([0.114, 0.587, 0.299]); kk = np.clip((lum - 0.17) / 0.30, 0, 1); kk = kk * kk * (3 - 2 * kk)
-    pm = cv2.resize(kk.astype(np.float32), (pw, ph)); ui = cv2.resize(cont.astype(np.float32), (pw, ph)) * pm[..., None]
+    yv = np.linspace(0, 1, ph, dtype=np.float32)[:, None]; xv = np.arange(pw, dtype=np.float32)[None, :]
+    feather = np.clip(np.minimum(xv, pw - 1 - xv) / 52.0, 0, 1) * np.clip(yv * ph / 52.0, 0, 1) * np.clip((1 - yv) / 0.28, 0, 1) ** 1.2                         # bords flous, fondu en bas : pas de bord
+    scan = 0.86 + 0.14 * np.sin(np.arange(ph, dtype=np.float32)[:, None] * 1.1)
+    pm = cv2.resize(kk.astype(np.float32), (pw, ph)) * feather; ui = cv2.resize(cont.astype(np.float32), (pw, ph)) * pm[..., None]
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), quad.astype(np.float32))
     uw = cv2.warpPerspective(ui, M, (W, H), flags=cv2.INTER_LINEAR); kw = cv2.warpPerspective(pm.astype(np.float32), M, (W, H), flags=cv2.INTER_LINEAR)
     Cf = C.astype(np.float32)[..., ::-1]                                              # RGB -> BGR
     hull_pts = np.vstack([quad, [(cx - 440, cy - 380), (cx + 400, cy - 470), (cx - 440, cy + 120), (ex + 20, ey - 80), (cx - 90, cy - 720), (cx + 330, cy - 700)]]).astype(np.float32)
     vm = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(vm, cv2.convexHull(hull_pts).astype(np.int32), 255); vm = cv2.GaussianBlur(vm.astype(np.float32) / 255.0, (0, 0), 70)      # voile sombre très diffus derrière toute la composition
     halo = np.clip(np.maximum(cv2.GaussianBlur(np.maximum(kw, Cf.max(axis=2) / 255.0 * 0.9), (0, 0), 22) * 1.2, vm * 0.72), 0, 0.82)
-    out = base * (1 - halo[..., None]); A = np.clip(kw * 0.97, 0, 1)[..., None]; out = out * (1 - A) + uw
+    fw = cv2.warpPerspective((feather * scan).astype(np.float32), M, (W, H), flags=cv2.INTER_LINEAR)[..., None]
+    halo = np.clip(np.maximum(halo, cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4), 0, 0.85)                                                 # voile sombre local derrière les montants verts
+    out = base * (1 - halo[..., None]); out = out * (1 - 0.18 * fw) + fw * np.float32([255, 215, 110]) * 0.10                                 # voile bleuté translucide (verre holographique)
+    A = np.clip(kw * 0.97, 0, 1)[..., None]; out = out * (1 - A) + uw
     lineA = np.clip(Cf.max(axis=2) / 255.0 * 1.25, 0, 1)[..., None]
     out = out * (1 - lineA) + Cf * 1.0                                                                           # les lignes et textes sont posés « par-dessus » (visibles aussi sur fond clair)
     wm_ = np.clip((Cf.min(axis=2) - 90) / 100.0, 0, 1)[..., None]                                                  # texte / cartes blanches : pas de halo (restent nets)
