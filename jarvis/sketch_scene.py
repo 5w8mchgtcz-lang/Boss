@@ -103,10 +103,10 @@ def shopify_icon(d, x, y, s):
 def card_texture(i, wd, hh):
     """carte de notification Shopify (format iPhone) en verre bleu : texture RGB prémultiplié + alpha."""
     w, h = wd * S, hh * S; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); u = S
-    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, fill=(10, 12, 16, 150))
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, fill=(0, 0, 0, 8))
     for r in range(int(h * .5)):
-        d.line([(10 * u, 2 + r), (w - 10 * u, 2 + r)], fill=(255, 255, 255, int(34 * (1 - r / (h * .5)) ** 1.6)))                       # reflet du haut
-    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, outline=(215, 225, 240, 95), width=int(1.4 * u))
+        d.line([(10 * u, 2 + r), (w - 10 * u, 2 + r)], fill=(255, 255, 255, int(16 * (1 - r / (h * .5)) ** 1.6)))                       # reflet du haut
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, outline=(225, 232, 245, 120), width=int(1.5 * u))
     shopify_icon(d, 14 * u, 16 * u, 46 * u)
     d.text((72 * u, 16 * u), f"Commande #{2161 + i}", font=F(17 * u, "Bold"), fill=(255, 255, 255, 255), anchor="lm"); d.text((w - 18 * u, 16 * u), "maintenant", font=F(12 * u), fill=(200, 205, 215, 230), anchor="rm")
     amt = [40.89, 77.88, 43.95, 40.89, 116.00, 32.90, 49.90, 14.90, 40.89][i % 9]; d.text((72 * u, 39 * u), f"€{amt:.2f}".replace(".", ",") + ", 1 article de Online Store", font=F(14 * u, "SemiBold"), fill=(255, 255, 255, 255), anchor="lm")
@@ -157,7 +157,7 @@ def build(orig, ex, ey, t):
     for kcard, yc, fade in sorted(cards3d, key=lambda c: c[1]):                                                           # du plus lointain (haut) au plus proche
         rec = clamp((topc[1] - yc) / 700.0); sc = 1.0 - 0.16 * rec; tex = card_texture(kcard, wd, hh)
         q = card_quad(topc[0] + 20 * rec, yc, wd * sc, hh * sc)
-        for (qq, col, al) in ((q + np.float32([0, 9 * sc]), (0.04, 0.05, 0.07), 0.55), (q + np.float32([0, 4 * sc]), (0.09, 0.10, 0.14), 0.7)):                # épaisseur du verre (tranche)
+        for (qq, col, al) in ((q + np.float32([0, 9 * sc]), (0.04, 0.05, 0.07), 0.16), (q + np.float32([0, 4 * sc]), (0.09, 0.10, 0.14), 0.22)):                # épaisseur du verre (tranche)
             m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, qq.astype(np.int32), 255, cv2.LINE_AA); mm = (m.astype(np.float32) / 255.0 * al * fade)[..., None]
             nC = nC * (1 - mm) + np.float32(col)[::-1] * 255 * mm; nA = nA * (1 - mm) + mm
         M3 = cv2.getPerspectiveTransform(np.float32([(0, 0), (wd, 0), (wd, hh), (0, hh)]), q.astype(np.float32)); wp3 = cv2.warpPerspective(tex, M3, (W, H), flags=cv2.INTER_LINEAR)
