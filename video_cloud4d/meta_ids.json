@@ -12,5 +12,16 @@
   "v2_femme": "29991818773734883",
   "v2_homme": "4136322180003821"
  },
- "livraison": "Standard 7,99 € ; « Livraison offerte » 0 € (description « Avec le pack 3 paires ») dès 29 € : pack 3 paires 32,90 €, ou 29,61 € avec BIENVENUE10 -> toujours offerte ; pack 2 (24,90 €) payant"
+ "livraison": "Standard 7,99 € ; « Livraison offerte » 0 € (description « Avec le pack 3 paires ») dès 29 € : pack 3 paires 32,90 €, ou 29,61 € avec BIENVENUE10 -> toujours offerte ; pack 2 (24,90 €) payant",
+ "campagne_active": {
+  "campagne": "120251625121530167 (Nouvelle campagne de Ventes, Advantage+ ventes, 20 €/jour)",
+  "ensemble": "120251625121540167 (FR, 30-55 ans, Advantage+ audience désactivée, achat, pixel 1885252595805313)",
+  "publicites": {
+   "v3_F2": "120251628174650167",
+   "v2_femme": "120251628178570167",
+   "v2_homme": "120251628192190167"
+  },
+  "active_le": "2026-12-02 16:11 (Paris)",
+  "regle": "Ne pas toucher pendant 2-3 jours ; point résultats ensuite"
+ }
 }
