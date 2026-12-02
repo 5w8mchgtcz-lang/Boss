@@ -84,8 +84,8 @@ def sparkle_box(c, x, y, tw, th, col, n=10, seed=0):
     for r, (dx, dy) in zip((15, 11, 9, 13, 8), ((-tw / 2 - 18, -th / 2 - 4), (tw / 2 + 20, -th / 2 - 8), (tw / 2 + 8, th / 2 + 12), (-tw / 2 + 24, th / 2 + 18), (tw / 4, -th / 2 - 22))): cross_star(c, x + dx, y + dy, r, col)
 
 
-def quad_of(cx, cy, pw, ph, roll, sc=1.0):
-    R = np.float32([[math.cos(roll), -math.sin(roll)], [math.sin(roll), math.cos(roll)]]); sq = 0.965
+def quad_of(cx, cy, pw, ph, roll, sc=1.0, sq=1.0):
+    R = np.float32([[math.cos(roll), -math.sin(roll)], [math.sin(roll), math.cos(roll)]])                                # sq = 1 : rectangle PARFAITEMENT de face (pas de trapèze)
     return np.float32([(-pw / 2 * sq * sc, -ph / 2 * sc), (pw / 2 * sq * sc, -ph / 2 * sc), (pw / 2 * sc, ph / 2 * sc), (-pw / 2 * sc, ph / 2 * sc)]) @ R.T + np.float32([cx, cy])
 
 
@@ -145,7 +145,7 @@ def build(orig, ex, ey, t):
     pw, ph = 330, 715; E = np.float32([ex, ey - 20])
     u_ = clamp((t - 2.0) / 1.4); s0_ = 0.035; sc_scr = s0_ ** (1.0 - u_)                                                  # croissance EXPONENTIELLE : taille = s0^(1-u), de 3,5 % à 100 %
     e = (sc_scr - s0_) / (1.0 - s0_) if u_ > 0 else 0.0; el = sm_(u_ * 1.6)                                              # e : avancement géométrique (suit la taille) ; el : allumage des lumières
-    cA = np.float32([ex + 235, ey - 420]); r0 = math.radians(8); roll_ = r0 * min(1.0, e * 2.0)
+    cA = np.float32([ex + 235, ey - 420]); r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
     Bf = cA + np.float32([-math.sin(r0) * ph / 2, math.cos(r0) * ph / 2]); Bp = E + (Bf - E) * e                         # le BAS de l'écran reste attaché au téléphone (point d'émission) et monte avec la taille
     cc = Bp - np.float32([-math.sin(roll_) * ph * sc_scr / 2, math.cos(roll_) * ph * sc_scr / 2])
     qA = quad_of(cc[0], cc[1], pw, ph, roll_, sc_scr)
@@ -199,6 +199,10 @@ def build(orig, ex, ey, t):
     tex = tex * ramp * scan * flick; bootf = 1.0 - 0.5 * (1 - u_) * float(np.random.default_rng(int(t * 30) + 31).random() > 0.5)                                  # scintillement pendant l'allumage
     tex = tex * sm_(u_ * 3.0) * bootf; tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qA.astype(np.float32)); wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR)
+    for k_, (sk_, ak_) in enumerate(((0.955, 0.34), (0.91, 0.20), (0.865, 0.11))):                                     # couches de PROFONDEUR derrière l'écran (volume holographique, l'écran reste de face)
+        qk = quad_of(cc[0] + 9 * (k_ + 1) * sc_scr, cc[1] - 12 * (k_ + 1) * sc_scr, pw, ph, roll_, sc_scr * sk_)
+        Mk = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qk.astype(np.float32)); ga = cv2.warpPerspective(np.ascontiguousarray(tex[..., 3]), Mk, (W, H), flags=cv2.INTER_LINEAR)
+        out = out + ga[..., None] * np.float32([255, 215, 110]) * ak_ * 0.55
     out = out * (1 - wp[..., 3:4]) + wp[..., :3][..., ::-1]
     out = out * (1 - nA) + nC                                                                                                                                  # cartes de notification
     out = out + Cf0                                                                                                                                            # lumière de projection (additive)
