@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Sound design de l'hologramme : montée d'énergie, allumage du faisceau, ouverture du panneau, bips numériques à chaque commande. usage: python holo_audio.py out.wav [durée]"""
 import sys, numpy as np, scipy.io.wavfile as w
-SR = 44100; DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 8.0; DENSE = len(sys.argv) > 3 and sys.argv[3] == 'dense'
-ARR = [1.0 + 0.27 * i for i in range(30)] if DENSE else [2.6 + 0.62 * i for i in range(6)]
+SR = 44100; DUR = float(sys.argv[2]) if len(sys.argv) > 2 else 8.0; DENSE = len(sys.argv) > 3 and sys.argv[3] == 'dense'; CLEAN = len(sys.argv) > 3 and sys.argv[3] == 'clean'
+ARR = [] if CLEAN else ([1.0 + 0.27 * i for i in range(30)] if DENSE else [2.6 + 0.62 * i for i in range(6)])
 out = np.zeros(int(SR * DUR)); rng = np.random.default_rng(5)
 def add(t, x, g=1.0):
     i = int(t * SR); n = min(len(x), len(out) - i)
