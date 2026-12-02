@@ -22,6 +22,7 @@ def fit(text, maxw, sz, minsz=40, f=FB):
 # ---------------- lecture des plans
 CAPS = {}
 IMGS = {}
+CROPB = {"compar": .12, "hero1": .12, "hero2": .12}                 # visuels boutique : bandeau « Livraison offerte · Retours » retiré
 def cover(f):
     h, w = f.shape[:2]; s = max(W / w, H / h)
     f = cv2.resize(f, (int(w * s + .5), int(h * s + .5)), interpolation=cv2.INTER_AREA)
@@ -34,7 +35,10 @@ def contain(f):
     y0, x0 = 170, (W - g.shape[1]) // 2; bg[y0:y0 + g.shape[0], x0:x0 + g.shape[1]] = g; return bg
 def still(name, fit):
     k = (name, fit)
-    if k not in IMGS: f = cv2.imread(f"{CD}/{name}.png"); IMGS[k] = contain(f) if fit else cover(f)
+    if k not in IMGS:
+        f = cv2.imread(f"{CD}/{name}.png")
+        if name.split("/")[-1] in CROPB: f = f[: int(f.shape[0] * (1 - CROPB[name.split("/")[-1]]))]   # retire le bandeau texte du bas
+        IMGS[k] = contain(f) if fit else cover(f)
     return IMGS[k]
 def clip_frame(name, tl):
     path = f"{CD}/{name}.mp4"
@@ -139,7 +143,7 @@ def cta_img():
     if CTA is not None: return CTA
     lay = Image.new("RGBA", (980, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.rounded_rectangle([40, 30, 940, 330], 56, fill=(255, 255, 255, 248))
-    L2 = "Dès 10,97 €/paire · Livraison offerte dès 3 paires"
+    L2 = "Pack 3 paires : 10,97 €/paire + livraison offerte"
     f1 = font(fit("-10 % avec BIENVENUE10", 800, 84)); f2 = font(fit(L2, 840, 46, 30, FM), FM)
     d.text((490, 125), "-10 % avec BIENVENUE10", font=f1, fill=(15, 15, 15, 255), anchor="mm")
     d.text((490, 235), L2, font=f2, fill=(90, 90, 90, 255), anchor="mm")
