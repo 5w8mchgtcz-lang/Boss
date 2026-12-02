@@ -146,7 +146,7 @@ add("full", at("nuage."), dur=min(1.0, at("Mousse") - at("nuage.") - .02), text=
 add("check", at("Mousse"), label="MÉMOIRE DE FORME", n=0)
 add("check", at("respire"), label="RESPIRANT", n=1)
 add("check", at("35"), label="DU 35 AU 46", n=2)
-add("check", at("livraison"), label="LIVRAISON OFFERTE", n=3)
+add("check", at("livraison"), label="LIVRAISON OFFERTE DÈS 3", n=3)
 add("cta", at("Le", 1) - .1)
 add("label", 0.0, t1=at("moi.") - .06, text="toi après 10 h debout")
 add("label", at("moi.") - .06, t1=at("journées") - .06, text="moi")
