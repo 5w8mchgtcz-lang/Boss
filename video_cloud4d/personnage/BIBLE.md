@@ -33,7 +33,7 @@ Pour Veo : décrire un geste précis et lent (« shifts weight, scratches neck, 
 4. Photo produit de référence (paire) : Shopify `…8bad1e48…png`. Vérifier que la semelle reste épaisse, dessous nuage blanc/bleuté, dessus maille grise.
 
 ## Économiser les crédits (règles fixes)
-1. Budget par vidéo fixé AVANT de commencer (`python3 -I muapi.py budget 1.00`) ; `muapi.py lancer` refuse tout ce qui dépasse.
+1. **Budget : 1 $ maximum par vidéo** (validé par Lucas), fixé AVANT de commencer (`python3 -I muapi.py nouvelle <nom>`) ; `muapi.py lancer` refuse tout ce qui dépasse.
 2. Toujours un devis (`muapi.py devis`) annoncé à Lucas avant de dépenser.
 3. Réutiliser avant de générer : personnages, décor, clips UGC et images produit déjà payés (`clips/`, `personnage/`, images Artlist de la boutique).
 4. Un clip Veo de 8 s = 3 à 4 plans de 2 s (points d'entrée différents + zoom) : ne jamais payer un clip par plan.

@@ -1,12 +1,21 @@
 {
- "budget": 0.1,
- "lignes": [
+ "budget": 1.0,
+ "lignes": [],
+ "archives": [
   {
-   "date": "2026-12-01T23:09:43",
-   "id": "F2_affale_fix",
-   "ep": "nano-banana-2-1-edit",
-   "cout": 0.04,
-   "req": "a3b5dc14-6b5e-42a7-acb3-47e5df8d116b"
+   "nom": "?",
+   "budget": 0.1,
+   "depense": 0.04,
+   "lignes": [
+    {
+     "date": "2026-12-01T23:09:43",
+     "id": "F2_affale_fix",
+     "ep": "nano-banana-2-1-edit",
+     "cout": 0.04,
+     "req": "a3b5dc14-6b5e-42a7-acb3-47e5df8d116b"
+    }
+   ]
   }
- ]
+ ],
+ "nom": "prochaine-video"
 }

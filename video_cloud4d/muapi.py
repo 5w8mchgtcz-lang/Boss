@@ -1,6 +1,7 @@
 """Garde-fou MuAPI : chiffre chaque génération AVANT de la lancer, refuse si le budget est dépassé, note chaque dépense.
 usage :
-  python3 -I muapi.py budget 1.50            # fixe le budget de la vidéo en cours (en $)
+  python3 -I muapi.py nouvelle <nom> [1.00]   # démarre une vidéo (budget par défaut : 1 $)
+  python3 -I muapi.py budget 1.50            # change le budget de la vidéo en cours (en $)
   python3 -I muapi.py devis jobs.json        # affiche le coût total, ne dépense rien
   python3 -I muapi.py lancer jobs.json       # lance seulement si (dépensé + devis) <= budget ; écrit jobs_sub.json
   python3 -I muapi.py etat                   # budget, dépensé, solde du compte
@@ -23,6 +24,10 @@ def devis(jobs):
 if __name__ == "__main__":
     L = ledger(); cmd = sys.argv[1]
     if cmd == "budget": L["budget"] = float(sys.argv[2]); json.dump(L, open(LEDGER, "w"), indent=1); print("budget", L["budget"], "$")
+    elif cmd == "nouvelle":                                     # nouvelle vidéo : archive les dépenses, budget par défaut 1 $
+        L.setdefault("archives", []).append(dict(nom=L.get("nom", "?"), budget=L["budget"], depense=spent(L), lignes=L["lignes"]))
+        L.update(nom=sys.argv[2], budget=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0, lignes=[]); json.dump(L, open(LEDGER, "w"), indent=1)
+        print(f"vidéo « {L['nom']} » : budget {L['budget']:.2f} $")
     elif cmd == "etat": print(f"budget {L['budget']:.2f} $ | dépensé {spent(L):.2f} $ | reste {L['budget'] - spent(L):.2f} $ | solde compte {call('GET', 'account/balance').get('balance')} $")
     elif cmd in ("devis", "lancer"):
         jobs = json.load(open(sys.argv[2])); tot = devis(jobs)
