@@ -168,7 +168,8 @@ def build(orig, ex, ey, t):
     nA = np.zeros((H, W, 1), np.float32); nC = np.zeros((H, W, 3), np.float32); wd, hh = 470, 78
     for kcard, yc, fade in sorted(cards3d, key=lambda c: c[1]):                                                           # du plus lointain (haut) au plus proche
         rec = clamp((topc[1] - yc) / 700.0); sc = 1.0 - 0.16 * rec; tex = card_texture(kcard, wd, hh)
-        q, qb = card_geom(topc[0] + 20 * rec, yc, wd * sc, hh * sc, z0=60.0 * rec)
+        tt_ = max(0.0, t - 2.0); axk = 30.0 + 9.0 * math.sin(0.62 * tt_ + 1.0 + 0.25 * kcard); ayk = -6.0 + 26.0 * math.sin(0.85 * tt_ + 0.18 * kcard)      # l'angle 3D CHANGE pendant la vidéo (balancement + vague dans la pile)
+        q, qb = card_geom(topc[0] + 20 * rec, yc, wd * sc, hh * sc, ax=axk, ay=ayk, z0=60.0 * rec)
         def over(poly, col, al):                                                                                       # polygone translucide posé « par-dessus » (alpha prémultiplié)
             m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, poly.astype(np.int32), 255, cv2.LINE_AA); return (m.astype(np.float32) / 255.0 * al * fade)[..., None], np.float32(col)[::-1]
         faces = [(qb, (150, 158, 172), 0.10)]                                                                           # face arrière (très discrète)
