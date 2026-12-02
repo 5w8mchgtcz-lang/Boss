@@ -184,9 +184,15 @@ def build(orig, ex, ey, t):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--orig", required=True); ap.add_argument("--plate", default=None); ap.add_argument("--anchor", required=True); ap.add_argument("--start", type=float, default=3.0)
-    ap.add_argument("--t", type=float, nargs="+", default=[5.0]); ap.add_argument("--out", required=True); a = ap.parse_args()
+    ap.add_argument("--t", type=float, nargs="+", default=[5.0]); ap.add_argument("--out", required=True); ap.add_argument("--video", action="store_true", help="écrit une suite d'images dans le dossier --out"); ap.add_argument("--range", default="0,300"); a = ap.parse_args()
     P = np.load(a.anchor).astype(np.float32) * 1.5; k = np.ones(9, np.float32) / 9; Ps = np.stack([np.convolve(np.pad(P[:, i], (4, 4), mode="edge"), k, mode="valid") for i in range(2)], 1)
     co = cv2.VideoCapture(a.orig); frames = []
+    if a.video:
+        import os; os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(',')]
+        for i in range(f0, f1):
+            t = i / 30.0; co.set(cv2.CAP_PROP_POS_FRAMES, i); ok, fo = co.read(); fo = cv2.resize(fo, (W, H), interpolation=cv2.INTER_CUBIC); idx = min(len(Ps) - 1, int((a.start + t) * 30))
+            ex, ey = float(np.clip(Ps[idx, 0], 120, W - 560)), float(np.clip(Ps[idx, 1] - 20, 1000, H - 150)); cv2.imwrite(os.path.join(a.out, f'k_{i:04d}.jpg'), build(fo, ex, ey, t), [cv2.IMWRITE_JPEG_QUALITY, 94])
+        print('done'); return
     for t in a.t:
         co.set(cv2.CAP_PROP_POS_FRAMES, int(t * (co.get(cv2.CAP_PROP_FPS) or 30))); ok, fo = co.read(); fo = cv2.resize(fo, (W, H), interpolation=cv2.INTER_CUBIC)
         idx = min(len(Ps) - 1, int((a.start + t) * 30)); ex, ey = float(np.clip(Ps[idx, 0], 120, W - 560)), float(np.clip(Ps[idx, 1] - 20, 1000, H - 150))
