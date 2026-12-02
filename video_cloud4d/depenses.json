@@ -1,6 +1,35 @@
 {
  "budget": 1.0,
- "lignes": [],
+ "lignes": [
+  {
+   "date": "2026-12-02T01:01:12",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "4e398c07-3726-41cd-acfc-6ba15c2c4d81"
+  },
+  {
+   "date": "2026-12-02T01:01:12",
+   "id": "V2_produit",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "05013bd1-203c-42a6-8f48-0530920373d4"
+  },
+  {
+   "date": "2026-12-02T01:01:12",
+   "id": "V3_affale",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "d0e5efc8-4832-41c2-94ae-093dad123040"
+  },
+  {
+   "date": "2026-12-02T01:02:00",
+   "id": "V1_chaussure",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.0,
+   "req": "69e2af6b-4425-488b-9e78-9ffde13faebb"
+  }
+ ],
  "archives": [
   {
    "nom": "?",
@@ -15,7 +44,13 @@
      "req": "a3b5dc14-6b5e-42a7-acb3-47e5df8d116b"
     }
    ]
+  },
+  {
+   "nom": "prochaine-video",
+   "budget": 1.0,
+   "depense": 0,
+   "lignes": []
   }
  ],
- "nom": "prochaine-video"
+ "nom": "ugc-F2-v3"
 }

@@ -1,5 +1,5 @@
 """Cloud 4D – étape 1 : voix resserrée (silences coupés) + timing des mots, sous-titres, plans et événements.
-usage: python3 -I timing.py <voix.mp3> <words.json (faster-whisper)> <out_dir>
+usage: python3 -I timing.py <voix.mp3> <words.json (faster-whisper)> <out_dir> [f2]
 Sortie : <out_dir>/voice.wav (voix resserrée, 44,1 kHz mono) et <out_dir>/timing.json"""
 import sys, json, re, difflib, unicodedata, subprocess, numpy as np
 SR = 44100
@@ -121,6 +121,17 @@ P = [
     (("livraison",), IL + "hero2", 0, 1.00, 1.06, dict(fit=1)),
     (("Le",), U + "U5_pied", 5.0, 1.08, 1.00),
 ]
+# variante « f2 » : le personnage fixe F2 (personnage/) remplace certains plans ; choisie par le 4e argument
+V3 = "v3/"
+F2 = {0: (0.0, V3 + "V1_chaussure", 0.0, 1.00, 1.08, dict(spd=1.3)),
+      2: (("journées",), V3 + "V1_chaussure", 4.8, 1.12, 1.02),
+      7: (("pieds",), V3 + "V1_chaussure", 6.2, 1.15, 1.05),
+      8: (("J'en",), V3 + "V2_produit", 0.0, 1.00, 1.08),
+      10: (("Mousse",), V3 + "V2_produit", 2.5, 1.10, 1.00),
+      19: (("sans",), V3 + "V3_affale", 0.0, 1.00, 1.08),
+      21: (("10",), V3 + "V3_affale", 4.0, 1.08, 1.00)}
+if len(sys.argv) > 4 and sys.argv[4] == "f2":
+    for k, v in F2.items(): P[k] = v
 starts = [0.0 if isinstance(p[0], float) else max(0.0, at(*p[0]) - .06) for p in P]
 SH = []
 for k, p in enumerate(P):

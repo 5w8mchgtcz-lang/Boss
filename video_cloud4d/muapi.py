@@ -4,6 +4,7 @@ usage :
   python3 -I muapi.py budget 1.50            # change le budget de la vidéo en cours (en $)
   python3 -I muapi.py devis jobs.json        # affiche le coût total, ne dépense rien
   python3 -I muapi.py lancer jobs.json       # lance seulement si (dépensé + devis) <= budget ; écrit jobs_sub.json
+  python3 -I muapi.py verifier               # remet à 0 les générations en échec (non facturées)
   python3 -I muapi.py etat                   # budget, dépensé, solde du compte
 jobs.json = [{"id": "...", "ep": "veo3.1-lite-image-to-video", "body": {...}}, ...]"""
 import sys, json, os, subprocess, datetime
@@ -28,6 +29,11 @@ if __name__ == "__main__":
         L.setdefault("archives", []).append(dict(nom=L.get("nom", "?"), budget=L["budget"], depense=spent(L), lignes=L["lignes"]))
         L.update(nom=sys.argv[2], budget=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0, lignes=[]); json.dump(L, open(LEDGER, "w"), indent=1)
         print(f"vidéo « {L['nom']} » : budget {L['budget']:.2f} $")
+    elif cmd == "verifier":                                     # échecs non facturés -> remis à 0 dans le compteur
+        for l in L["lignes"]:
+            j = call("GET", f"predictions/{l['req']}/result"); j = j["detail"] if isinstance(j.get("detail"), dict) else j
+            if j.get("status") == "failed" and l["cout"]: print("échec non facturé :", l["id"]); l["cout"] = 0.0
+        json.dump(L, open(LEDGER, "w"), indent=1); print(f"dépensé {spent(L):.2f} / {L['budget']:.2f} $")
     elif cmd == "etat": print(f"budget {L['budget']:.2f} $ | dépensé {spent(L):.2f} $ | reste {L['budget'] - spent(L):.2f} $ | solde compte {call('GET', 'account/balance').get('balance')} $")
     elif cmd in ("devis", "lancer"):
         jobs = json.load(open(sys.argv[2])); tot = devis(jobs)
