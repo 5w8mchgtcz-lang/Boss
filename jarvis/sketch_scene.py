@@ -190,7 +190,7 @@ def build(orig, ex, ey, t):
     if RELIGHT > 0:                                                                                                  # LUMIÈRE BLEUE DE L'HOLOGRAMME : elle éclaire la main, le visage, le mur et la fenêtre
         yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
         def rad(cx_, cy_, rx_, ry_): return np.exp(-(((xx_ - cx_) / rx_) ** 2 + ((yy_ - cy_) / ry_) ** 2))
-        ra = sc_scr ** 0.6; Lf = 1.15 * rg * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
+        ra = e ** 0.5; Lf = 1.15 * rg * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
         Lf = Lf * (0.93 + 0.07 * math.sin(t * 23.0)) * RELIGHT; Lf3 = Lf[..., None]
         base = np.clip(base * (1 + Lf3 * np.float32([1.5, 0.95, 0.20])) + Lf3 * np.float32([70, 44, 10]), 0, 255)   # BGR : le bleu éclaire, le rouge s'éteint
     out = base * (1 - halo[..., None])
