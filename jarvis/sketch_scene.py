@@ -4,6 +4,8 @@ fond d'écran et côtés de l'iPhone à 20 % d'opacité, interface à 100 % (on 
 Images fixes d'abord : python sketch_scene.py --orig clip.mp4 --anchor anchor.npy --start 3.0 --t 5.0 --out img.jpg
 """
 import argparse, math, os
+SCREEN_YAW = float(os.environ.get('YAW', '-30'))                                                                      # l'écran se tourne vers Lucas (à droite de l'image) : yaw négatif = le côté droit s'éloigne
+SCREEN_PITCH = float(os.environ.get('PITCH', '8'))                                                                  # léger penché vers le bas (Lucas est plus bas)
 RELIGHT = float(os.environ.get('RELIGHT', '1.0'))                                                                   # intensité de la lumière bleue qui éclaire la pièce (0 = désactivée)
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -148,7 +150,8 @@ def build(orig, ex, ey, t):
     cA = np.float32([ex + 235, ey - 420]); r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
     Bf = cA + np.float32([-math.sin(r0) * ph / 2, math.cos(r0) * ph / 2]); Bp = E + (Bf - E) * e                         # le BAS de l'écran reste attaché au téléphone (point d'émission) et monte avec la taille
     cc = Bp - np.float32([-math.sin(roll_) * ph * sc_scr / 2, math.cos(roll_) * ph * sc_scr / 2])
-    qA = quad_of(cc[0], cc[1], pw, ph, roll_, sc_scr)
+    turn = sm_((u_ - 0.15) / 0.85); yaw_ = SCREEN_YAW * turn; pit_ = SCREEN_PITCH * turn                                  # l'écran se TOURNE vers Lucas pendant qu'il grossit
+    qA, _ = card_geom(cc[0], cc[1], pw * sc_scr, ph * sc_scr, ax=pit_, ay=yaw_, T=0.0, f=900.0)
     C = np.zeros((H, W, 3), np.uint8)
     # projection : source lumineuse sur l'écran du téléphone + cône très doux jusqu'au bas de l'hologramme
     cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([E + [-55, 25], E + [55, -5], qA[2], qA[3]]), 255); cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 18)
@@ -165,7 +168,7 @@ def build(orig, ex, ey, t):
     for x, y, tw, th, sd in boxes: sparkle_box(C, x, y, tw, th, tuple(int(v * pa) for v in GRN_), 10, sd)
     PMk = np.array(PM).astype(np.float32) / 255.0
     # notifications : pile SERRÉE de cartes de verre en 3D (perspective, épaisseur, ombre) qui défile vers le haut, façon iPhone (format Shopify réel)
-    qF = quad_of(cA[0], cA[1], pw, ph, r0, 1.0); topc = (qF[0] + qF[1]) / 2; cards3d = []                              # les cartes partent du haut de l'écran FINAL (indépendant de la croissance)
+    qF, _ = card_geom(cA[0], cA[1], pw, ph, ax=SCREEN_PITCH, ay=SCREEN_YAW, T=0.0, f=900.0); topc = (qF[0] + qF[1]) / 2; cards3d = []                              # les cartes partent du haut de l'écran FINAL (indépendant de la croissance)
     spacing, v = 84.0, 236.0; dt = spacing / v                                                                         # espacement serré (cartes de 78 px, 6 px d'écart)
     for kcard in range(18):
         t0 = 3.4 + dt * kcard; age = t - t0
@@ -200,7 +203,7 @@ def build(orig, ex, ey, t):
     tex = tex * sm_(u_ * 3.0) * bootf; tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qA.astype(np.float32)); wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR)
     for k_, (sk_, ak_) in enumerate(((0.955, 0.34), (0.91, 0.20), (0.865, 0.11))):                                     # couches de PROFONDEUR derrière l'écran (volume holographique, l'écran reste de face)
-        qk = quad_of(cc[0] + 9 * (k_ + 1) * sc_scr, cc[1] - 12 * (k_ + 1) * sc_scr, pw, ph, roll_, sc_scr * sk_)
+        qk, _ = card_geom(cc[0], cc[1], pw * sc_scr, ph * sc_scr, ax=pit_, ay=yaw_, T=0.0, f=900.0, z0=70.0 * (k_ + 1))
         Mk = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qk.astype(np.float32)); ga = cv2.warpPerspective(np.ascontiguousarray(tex[..., 3]), Mk, (W, H), flags=cv2.INTER_LINEAR)
         out = out + ga[..., None] * np.float32([255, 215, 110]) * ak_ * 0.55
     out = out * (1 - wp[..., 3:4]) + wp[..., :3][..., ::-1]
