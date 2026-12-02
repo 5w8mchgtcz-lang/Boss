@@ -145,8 +145,7 @@ def build(orig, ex, ey, t):
     gk = sm_((t - 1.6) / 1.6); base = orig.astype(np.float32) * (1 - gk) + graded * gk                                  # 0 -> 1,6 s : image d'origine intacte ; l'étalonnage arrive ensuite en fondu
     rg = sm_((t - 1.6) / 0.9)                                                                                          # la lueur sur le téléphone s'allume à 1,6 s
     pw, ph = 330, 715; E = np.float32([ex, ey - 20])
-    u_ = clamp((t - 2.0) / 1.4); s0_ = 0.035; sc_scr = s0_ ** (1.0 - u_)                                                  # croissance EXPONENTIELLE : taille = s0^(1-u), de 3,5 % à 100 %
-    e = (sc_scr - s0_) / (1.0 - s0_) if u_ > 0 else 0.0; el = sm_(u_ * 1.6)                                              # e : avancement géométrique (suit la taille) ; el : allumage des lumières
+    u_ = clamp((t - 2.2) / 1.2); sc_scr = 1.0; e = 1.0; el = sm_(u_ * 1.6); elb = sm_((t - 1.9) / 0.7)                  # PROJECTION : l'écran apparaît EN PLACE (ni sortie du téléphone, ni croissance) ; le faisceau s'allume AVANT
     cA = np.float32([ex + 170, ey - 640])
     def plane_pt(X, Y, ax_=SCREEN_PITCH, ay_=SCREEN_YAW, f_=900.0):                                                      # point (X, Y) DANS LE PLAN DE L'ÉCRAN (origine = centre de l'écran), même rotation et même perspective que l'écran
         a_, b_ = math.radians(ax_), math.radians(ay_); y1_, z1_ = Y * math.cos(a_), Y * math.sin(a_); x2_, z2_ = X * math.cos(b_) + z1_ * math.sin(b_), -X * math.sin(b_) + z1_ * math.cos(b_); k_ = f_ / (f_ + z2_)
@@ -154,13 +153,13 @@ def build(orig, ex, ey, t):
     r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
     Bf = cA + np.float32([-math.sin(r0) * ph / 2, math.cos(r0) * ph / 2]); Bp = E + (Bf - E) * e                         # le BAS de l'écran reste attaché au téléphone (point d'émission) et monte avec la taille
     cc = Bp - np.float32([-math.sin(roll_) * ph * sc_scr / 2, math.cos(roll_) * ph * sc_scr / 2])
-    turn = sm_((u_ - 0.15) / 0.85); yaw_ = SCREEN_YAW * turn; pit_ = SCREEN_PITCH * turn                                  # l'écran se TOURNE vers Lucas pendant qu'il grossit
+    turn = sm_((u_ - 0.15) / 0.85); yaw_ = SCREEN_YAW * (1.0 + 0.55 * (1.0 - turn)); pit_ = SCREEN_PITCH * (1.0 + 0.55 * (1.0 - turn))                                  # l'écran se TOURNE vers Lucas pendant qu'il grossit
     qA, _ = card_geom(cc[0], cc[1], pw * sc_scr, ph * sc_scr, ax=pit_, ay=yaw_, T=0.0, f=900.0)
     C = np.zeros((H, W, 3), np.uint8)
     # projection : source lumineuse sur l'écran du téléphone + cône très doux jusqu'au bas de l'hologramme
     cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([E + [-55, 25], E + [55, -5], qA[2], qA[3]]), 255); cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 18)
-    yy = np.arange(H, dtype=np.float32)[:, None]; k = np.clip((E[1] + 40 - yy) / max(1.0, E[1] - qA[3][1] + 40), 0, 1); cone = cone * (1.0 - 0.45 * k) * el
-    glow = np.zeros((H, W), np.float32); cv2.ellipse(glow, (int(E[0]), int(E[1])), (95, 52), -25, 0, 360, 1.0, -1); glow = cv2.GaussianBlur(glow, (0, 0), 26) * rg * (0.55 + 0.45 * el)
+    yy = np.arange(H, dtype=np.float32)[:, None]; k = np.clip((E[1] + 40 - yy) / max(1.0, E[1] - qA[3][1] + 40), 0, 1); cone = cone * (1.0 - 0.45 * k) * elb
+    glow = np.zeros((H, W), np.float32); cv2.ellipse(glow, (int(E[0]), int(E[1])), (95, 52), -25, 0, 360, 1.0, -1); glow = cv2.GaussianBlur(glow, (0, 0), 26) * rg * (0.55 + 0.45 * elb)
     Cf0 = (cone[..., None] * np.float32([255, 215, 110]) * 0.55 + glow[..., None] * np.float32([255, 225, 140]) * 0.75)                                          # BGR
     # montants verts (étincelles + étoiles en croix)
     GRN_ = GRN; im = Image.fromarray(C); d = ImageDraw.Draw(im); PM = Image.new("L", (W, H), 0); pd = ImageDraw.Draw(PM)
@@ -187,7 +186,7 @@ def build(orig, ex, ey, t):
         M3 = cv2.getPerspectiveTransform(np.float32([(0, 0), (wd, 0), (wd, hh), (0, hh)]), q); wp3 = cv2.warpPerspective(tex, M3, (W, H), flags=cv2.INTER_LINEAR)
         wa = wp3[..., 3:4] * fade; nC = nC * (1 - wa) + wp3[..., :3][..., ::-1] * fade; nA = nA * (1 - wa) + wa
     for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 4.0) / 0.6)) for v in CY), 4, cv2.LINE_AA)
-    if 0 < u_ < 1: cv2.polylines(C, [qA.astype(np.int32)], True, tuple(int(v * (1 - u_) ** 1.5) for v in (120, 225, 255)), 3, cv2.LINE_AA)
+    if 0 < u_ < 1: cv2.polylines(C, [qA.astype(np.int32)], True, tuple(int(v * 0.6 * (1 - u_) ** 2.2) for v in (120, 225, 255)), 2, cv2.LINE_AA)
     Cf = np.maximum(C.astype(np.float32)[..., ::-1], 0)
     # voile sombre diffus derrière l'ensemble (lisibilité), puis écran d'iPhone (fond/côtés 20 %, interface 100 %)
     far = np.float32([(cA[0] - 440, cA[1] - 500), (cA[0] - 440, cA[1] + 200), (topc[0] - 250, topc[1] - 520), (topc[0] + 250, topc[1] - 520)]); far = E + (far - E) * sc_scr             # le voile grandit EXACTEMENT avec la taille de l'écran (exponentiel)
@@ -197,14 +196,20 @@ def build(orig, ex, ey, t):
     if RELIGHT > 0:                                                                                                  # LUMIÈRE BLEUE DE L'HOLOGRAMME : elle éclaire la main, le visage, le mur et la fenêtre
         yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
         def rad(cx_, cy_, rx_, ry_): return np.exp(-(((xx_ - cx_) / rx_) ** 2 + ((yy_ - cy_) / ry_) ** 2))
-        ra = e ** 0.5; Lf = 1.15 * rg * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
+        ra = el; Lf = 1.15 * rg * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
         Lf = Lf * (0.93 + 0.07 * math.sin(t * 23.0)) * RELIGHT; Lf3 = Lf[..., None]
         base = np.clip(base * (1 + Lf3 * np.float32([1.5, 0.95, 0.20])) + Lf3 * np.float32([70, 44, 10]), 0, 255)   # BGR : le bleu éclaire, le rouge s'éteint
     out = base * (1 - halo[..., None])
     tex = make_screen("claude", max(0.0, t - 2.6), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
     scan = (0.84 + 0.16 * np.sin(np.arange(ph, dtype=np.float32) * 1.7 - t * 14))[:, None, None]; flick = 0.94 + 0.06 * math.sin(t * 37)                     # lignes de balayage + léger scintillement
     tex = tex * ramp * scan * flick; bootf = 1.0 - 0.5 * (1 - u_) * float(np.random.default_rng(int(t * 30) + 31).random() > 0.5)                                  # scintillement pendant l'allumage
-    tex = tex * sm_(u_ * 3.0) * bootf; tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
+    tex = tex * sm_(u_ * 3.0) * bootf; tex[..., :3] *= np.float32([0.78, 0.93, 1.0])
+    yv_ = np.linspace(0, 1, ph, dtype=np.float32); front_ = 1.0 - u_ ** 0.8                                              # front de projection qui MONTE depuis le bas (comme un projecteur qui balaie)
+    vis_ = np.clip((yv_ - front_) / 0.04, 0, 1); bar_ = np.exp(-((yv_ - front_) / 0.012) ** 2) * (1.0 if 0 < u_ < 1 else 0.0)
+    tex = tex * vis_[:, None, None]; tex[..., :3] += bar_[:, None, None] * np.float32([150, 235, 255]); tex[..., 3:4] = np.maximum(tex[..., 3:4], bar_[:, None, None])       # barre lumineuse sur le front
+    gr2 = np.random.default_rng(int(t * 30) + 53)
+    if 0 < u_ < 0.85 and gr2.random() < 0.3:                                                                          # brefs décalages horizontaux pendant l'allumage
+        for _ in range(2): gy_ = int(gr2.uniform(0, ph - 40)); gh_ = int(gr2.uniform(10, 40)); tex[gy_:gy_ + gh_] = np.roll(tex[gy_:gy_ + gh_], int(gr2.choice([-1, 1]) * gr2.uniform(8, 22)), axis=1)                                  # hologramme bleu
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qA.astype(np.float32)); wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR)
     for k_, (sk_, ak_) in enumerate(((0.955, 0.34), (0.91, 0.20), (0.865, 0.11))):                                     # couches de PROFONDEUR derrière l'écran (volume holographique, l'écran reste de face)
         qk, _ = card_geom(cc[0], cc[1], pw * sc_scr, ph * sc_scr, ax=pit_, ay=yaw_, T=0.0, f=900.0, z0=70.0 * (k_ + 1))
