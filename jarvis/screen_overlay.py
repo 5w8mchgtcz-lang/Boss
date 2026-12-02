@@ -21,33 +21,35 @@ def panel_mask(w, h, fade=0.38, edge=14, opacity=0.85):
     return a * opacity
 
 
-def panel_border(w, h, th=6):
+def panel_border(w, h, th=3):
     """liseré bleu lumineux AUTOUR de l'écran (coins en équerre plus marqués), avec le même fondu en bas que l'écran."""
     b = np.zeros((h, w), np.uint8); cv2.rectangle(b, (th // 2, th // 2), (w - th // 2 - 1, h - th // 2 - 1), 255, th, cv2.LINE_AA)
     for (cx, cy, sx, sy) in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
-        cv2.line(b, (cx, cy + sy * 70), (cx, cy), 255, th + 4, cv2.LINE_AA); cv2.line(b, (cx, cy), (cx + sx * 70, cy), 255, th + 4, cv2.LINE_AA)
+        cv2.line(b, (cx, cy + sy * 46), (cx, cy), 255, th + 1, cv2.LINE_AA); cv2.line(b, (cx, cy), (cx + sx * 46, cy), 255, th + 1, cv2.LINE_AA)
     y = np.linspace(0, 1, h, dtype=np.float32)[:, None]; return b.astype(np.float32) / 255.0 * np.clip((1 - y) / 0.55, 0, 1) ** 1.1
 
 
-def cut_beam(f, fo, quad):
-    """au-dessus du bord haut de l'écran, on remet l'image d'origine (sans faisceau) : la lumière ne dépasse pas l'écran."""
-    (x0, y0), (x1, y1) = quad[0], quad[1]; sl = (y1 - y0) / (x1 - x0 + 1e-6); yl, yr = y0 + sl * (0 - x0), y0 + sl * (W - x0)
-    m = np.zeros((H, W), np.float32); cv2.fillConvexPoly(m, np.int32([(0, 0), (W, 0), (W, yr), (0, yl)]), 1.0); m = cv2.GaussianBlur(m, (0, 0), 20)[..., None]
-    return f * (1 - m) + fo * m
+def cut_beam(f, fo, quad, ex, ey, margin):
+    """on garde le faisceau IA uniquement dans le couloir téléphone -> écran, élargi de `margin` px (≈ 3 mm) ; partout ailleurs on remet l'image d'origine."""
+    pts = np.vstack([quad, np.float32([(ex - 150, ey + 90), (ex + 150, ey + 90), (ex - 150, ey - 30), (ex + 150, ey - 30)])]).astype(np.float32)
+    hull = cv2.convexHull(pts); m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, hull.astype(np.int32), 255)
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * margin + 1, 2 * margin + 1))).astype(np.float32) / 255.0
+    m = cv2.GaussianBlur(m, (0, 0), 6)[..., None]
+    return f * m + fo * (1 - m)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--plate", required=True); ap.add_argument("--anchor", required=True); ap.add_argument("--start", type=float, default=3.0)
     ap.add_argument("--plate-start", type=float, default=0.0); ap.add_argument("--screen", required=True); ap.add_argument("--screen-start", type=float, default=0.0)
-    ap.add_argument("--dur", type=float, default=10.0); ap.add_argument("--out", required=True); ap.add_argument("--frames", default=""); ap.add_argument("--opacity", type=float, default=0.85)
-    ap.add_argument("--orig", default=None); ap.add_argument("--width", type=int, default=560); ap.add_argument("--rise", type=float, default=620)
+    ap.add_argument("--dur", type=float, default=10.0); ap.add_argument("--out", required=True); ap.add_argument("--frames", default=""); ap.add_argument("--opacity", type=float, default=0.50); ap.add_argument("--aspect", type=float, default=19.5 / 9); ap.add_argument("--margin", type=int, default=24)
+    ap.add_argument("--orig", default=None); ap.add_argument("--width", type=int, default=500); ap.add_argument("--rise", type=float, default=620)
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     P = np.load(a.anchor).astype(np.float32) * 1.5; k = np.ones(9, np.float32) / 9
     Ps = np.stack([np.convolve(np.pad(P[:, i], (4, 4), mode="edge"), k, mode="valid") for i in range(2)], 1)
     cp = cv2.VideoCapture(a.plate); pf = cp.get(cv2.CAP_PROP_FPS) or 30; pn = int(cp.get(cv2.CAP_PROP_FRAME_COUNT))
     co = cv2.VideoCapture(a.orig) if a.orig else None; on = int(co.get(cv2.CAP_PROP_FRAME_COUNT)) if co else 0; of_ = (co.get(cv2.CAP_PROP_FPS) or 30) if co else 30
     cs = cv2.VideoCapture(a.screen); sf = cs.get(cv2.CAP_PROP_FPS) or 30; sn = int(cs.get(cv2.CAP_PROP_FRAME_COUNT))
-    pw = a.width; ph = int(pw * 16 / 9); mask = panel_mask(pw, ph, opacity=a.opacity); border = panel_border(pw, ph)
+    pw = a.width; ph = int(pw * a.aspect); mask = panel_mask(pw, ph, opacity=a.opacity); border = panel_border(pw, ph)
     fr = [int(x) for x in a.frames.split(",")] if a.frames else range(int(a.dur * FPS))
     for i in fr:
         t = i / FPS; cp.set(cv2.CAP_PROP_POS_FRAMES, min(pn - 1, int((a.plate_start + t) * pf))); ok, f = cp.read(); f = cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)
@@ -65,9 +67,10 @@ def main():
             M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), quad)
             ws = cv2.warpPerspective(s, M, (W, H), flags=cv2.INTER_LINEAR); wm = cv2.warpPerspective(mask * min(1.0, u * 2), M, (W, H), flags=cv2.INTER_LINEAR)
             wb = cv2.warpPerspective(border * min(1.0, u * 2), M, (W, H), flags=cv2.INTER_LINEAR)
-            if fo is not None: f = cut_beam(f, fo, quad)                                                              # le faisceau s'arrête au haut de l'écran
-            glow = (cv2.GaussianBlur(wb, (0, 0), 7) * 1.2 + cv2.GaussianBlur(wb, (0, 0), 22) * 1.0)[..., None] * np.float32([255, 215, 110]) * 0.9   # halo bleu qui ENTOURE l'écran
-            f = f * (1 - wm[..., None]) + ws * wm[..., None] + glow + wb[..., None] * np.float32([255, 240, 200]) * 0.9
+            if fo is not None: f = cut_beam(f, fo, quad, ex, ey, a.margin)                                              # la lumière ne dépasse pas l'écran de plus de ~3 mm
+            qm = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(qm, quad.astype(np.int32), 255); lim = cv2.GaussianBlur(cv2.dilate(qm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * a.margin + 1, 2 * a.margin + 1))).astype(np.float32) / 255.0, (0, 0), 3)
+            glow = (cv2.GaussianBlur(wb, (0, 0), 6) * 0.9)[..., None] * np.float32([255, 215, 110]) * 0.55 * lim[..., None]            # halo discret, limité à ~3 mm
+            f = f * (1 - wm[..., None]) + ws * 0.95 * wm[..., None] + glow + wb[..., None] * np.float32([255, 240, 200]) * 0.35
         if u <= 0 and fo is not None: ytop = ey - 80 - 120 * clamp(t / 1.2); m = np.zeros((H, W), np.float32); m[: int(ytop)] = 1; m = cv2.GaussianBlur(m, (0, 0), 24)[..., None]; f = f * (1 - m) + fo * m
         cv2.imwrite(os.path.join(a.out, f"s_{i:04d}.jpg"), np.clip(f, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
     print("done")
