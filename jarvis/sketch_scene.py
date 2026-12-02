@@ -139,15 +139,18 @@ def card_quad(cx, cy, wd, hh, ax=-30.0, ay=14.0, f=950.0):
 
 
 def build(orig, ex, ey, t):
-    base = 255 * (orig.astype(np.float32) / 255.0) ** 2.2 * np.float32([1.12, 1.0, 0.86]) * 0.95                       # étalonnage sombre et froid
+    sm_ = lambda x: clamp(x) * clamp(x) * (3 - 2 * clamp(x))
+    graded = 255 * (orig.astype(np.float32) / 255.0) ** 2.2 * np.float32([1.12, 1.0, 0.86]) * 0.95                      # étalonnage sombre et froid
+    gk = sm_((t - 1.6) / 1.6); base = orig.astype(np.float32) * (1 - gk) + graded * gk                                  # 0 -> 1,6 s : image d'origine intacte ; l'étalonnage arrive ensuite en fondu
+    rg = sm_((t - 1.6) / 0.9)                                                                                          # la lueur sur le téléphone s'allume à 1,6 s
     pw, ph = 330, 715; E = np.float32([ex, ey - 20])
-    e = eo((t - 1.0) / 1.4); cA = np.float32([ex + 235, ey - 420]); cc = E + (cA - E) * e                                # l'écran SORT du téléphone et monte
+    e = eo((t - 2.3) / 1.4); cA = np.float32([ex + 235, ey - 420]); cc = E + (cA - E) * e                                # l'écran SORT du téléphone et monte
     qA = quad_of(cc[0], cc[1], pw, ph, math.radians(8) * e, lerp(0.10, 1.0, e))
     C = np.zeros((H, W, 3), np.uint8)
     # projection : source lumineuse sur l'écran du téléphone + cône très doux jusqu'au bas de l'hologramme
     cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([E + [-55, 25], E + [55, -5], qA[2], qA[3]]), 255); cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 18)
     yy = np.arange(H, dtype=np.float32)[:, None]; k = np.clip((E[1] + 40 - yy) / max(1.0, E[1] - qA[3][1] + 40), 0, 1); cone = cone * (1.0 - 0.45 * k) * clamp(e * 3)
-    glow = np.zeros((H, W), np.float32); cv2.ellipse(glow, (int(E[0]), int(E[1])), (95, 52), -25, 0, 360, 1.0, -1); glow = cv2.GaussianBlur(glow, (0, 0), 26) * (0.55 + 0.45 * clamp(e * 2))
+    glow = np.zeros((H, W), np.float32); cv2.ellipse(glow, (int(E[0]), int(E[1])), (95, 52), -25, 0, 360, 1.0, -1); glow = cv2.GaussianBlur(glow, (0, 0), 26) * rg * (0.55 + 0.45 * clamp(e * 2))
     Cf0 = (cone[..., None] * np.float32([255, 215, 110]) * 0.55 + glow[..., None] * np.float32([255, 225, 140]) * 0.75)                                          # BGR
     # montants verts (étincelles + étoiles en croix)
     GRN_ = GRN; im = Image.fromarray(C); d = ImageDraw.Draw(im); PM = Image.new("L", (W, H), 0); pd = ImageDraw.Draw(PM)
@@ -161,8 +164,8 @@ def build(orig, ex, ey, t):
     # notifications : pile SERRÉE de cartes de verre en 3D (perspective, épaisseur, ombre) qui défile vers le haut, façon iPhone (format Shopify réel)
     topc = (qA[0] + qA[1]) / 2; cards3d = []
     spacing, v = 84.0, 236.0; dt = spacing / v                                                                         # espacement serré (cartes de 78 px, 6 px d'écart)
-    for kcard in range(22):
-        t0 = 2.3 + dt * kcard; age = t - t0
+    for kcard in range(19):
+        t0 = 3.2 + dt * kcard; age = t - t0
         if age < 0: continue
         yc = topc[1] - 55 - age * v; fade = clamp(age / 0.2) * clamp((yc + 40) / 260.0)
         if fade <= 0.03: continue
@@ -170,7 +173,7 @@ def build(orig, ex, ey, t):
     nA = np.zeros((H, W, 1), np.float32); nC = np.zeros((H, W, 3), np.float32); wd, hh = 470, 78
     for kcard, yc, fade in sorted(cards3d, key=lambda c: c[1]):                                                           # du plus lointain (haut) au plus proche
         rec = clamp((topc[1] - yc) / 700.0); sc = 1.0 - 0.16 * rec; tex = card_texture(kcard, wd, hh)
-        sh_ = clamp((topc[1] - yc) / 700.0); xw = ((t - 3.4) * 0.55 - sh_ * 0.9) / 0.6; pw_ = clamp(xw); pw_ = pw_ * pw_ * (3 - 2 * pw_)      # front de bascule qui MONTE dans la pile
+        sh_ = clamp((topc[1] - yc) / 700.0); xw = ((t - 4.2) * 0.55 - sh_ * 0.9) / 0.6; pw_ = clamp(xw); pw_ = pw_ * pw_ * (3 - 2 * pw_)      # front de bascule qui MONTE dans la pile
         axk = lerp(30.0, -36.0, pw_) + 5.0 * math.sin(0.9 * t + 0.30 * kcard); ayk = lerp(-16.0, 40.0, pw_) + 6.0 * math.sin(0.7 * t + 0.40 * kcard)        # arrivée : bas-droite EN AVANT, puis léger balancement
         q, qb = card_geom(topc[0] + 20 * rec, yc, wd * sc, hh * sc, ax=axk, ay=ayk, z0=60.0 * rec)
         def over(poly, col, al):                                                                                       # polygone translucide posé « par-dessus » (alpha prémultiplié)
@@ -184,10 +187,10 @@ def build(orig, ex, ey, t):
         for ia, ib, wt in ((0, 1, 2), (1, 2, 2), (2, 3, 3), (3, 0, 2)): cv2.line(C, tuple(q[ia].astype(int)), tuple(q[ib].astype(int)), tuple(int(v_ * fade * (0.55 if wt == 2 else 0.9)) for v_ in (120, 225, 255)), wt, cv2.LINE_AA)   # arêtes cyan (le bas plus fort)
         cv2.circle(C, tuple(q[2].astype(int)), 5, tuple(int(v_ * fade) for v_ in (190, 245, 255)), -1, cv2.LINE_AA)                                          # coin bas-droit : point lumineux
     gr = np.random.default_rng(int(t * 30) + 7)                                                                      # glitch : de brèves bandes horizontales décalées (comme la référence)
-    if gr.random() < 0.16:
+    if t > 3.4 and gr.random() < 0.16:
         for _ in range(2):
             gy = int(gr.uniform(40, max(60, topc[1] - 80))); gh = int(gr.uniform(8, 26)); gs = int(gr.choice([-1, 1]) * gr.uniform(10, 26)); nC[gy:gy + gh] = np.roll(nC[gy:gy + gh], gs, axis=1); nA[gy:gy + gh] = np.roll(nA[gy:gy + gh], gs, axis=1); C[gy:gy + gh] = np.roll(C[gy:gy + gh], gs, axis=1)
-    for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 3.0) / 0.6)) for v in CY), 4, cv2.LINE_AA)
+    for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 3.8) / 0.6)) for v in CY), 4, cv2.LINE_AA)
     Cf = np.maximum(C.astype(np.float32)[..., ::-1], 0)
     # voile sombre diffus derrière l'ensemble (lisibilité), puis écran d'iPhone (fond/côtés 20 %, interface 100 %)
     far = np.float32([(cA[0] - 440, cA[1] - 500), (cA[0] - 440, cA[1] + 200), (topc[0] - 250, topc[1] - 520), (topc[0] + 250, topc[1] - 520)]); far = E + (far - E) * e                  # le voile grandit avec l'écran
@@ -197,11 +200,11 @@ def build(orig, ex, ey, t):
     if RELIGHT > 0:                                                                                                  # LUMIÈRE BLEUE DE L'HOLOGRAMME : elle éclaire la main, le visage, le mur et la fenêtre
         yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
         def rad(cx_, cy_, rx_, ry_): return np.exp(-(((xx_ - cx_) / rx_) ** 2 + ((yy_ - cy_) / ry_) ** 2))
-        ra = clamp(e * 2.2); Lf = 1.15 * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
+        ra = clamp(e * 2.2); Lf = 1.15 * rg * rad(E[0], E[1], 250, 190) + 0.85 * ra * rad(cc[0], cc[1], 430, 560) + 0.55 * ra * rad(cc[0] + 170, cc[1] + 330, 950, 900)
         Lf = Lf * (0.93 + 0.07 * math.sin(t * 23.0)) * RELIGHT; Lf3 = Lf[..., None]
         base = np.clip(base * (1 + Lf3 * np.float32([1.5, 0.95, 0.20])) + Lf3 * np.float32([70, 44, 10]), 0, 255)   # BGR : le bleu éclaire, le rouge s'éteint
     out = base * (1 - halo[..., None])
-    tex = make_screen("claude", max(0.0, t - 0.8), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
+    tex = make_screen("claude", max(0.0, t - 2.3), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
     scan = (0.84 + 0.16 * np.sin(np.arange(ph, dtype=np.float32) * 1.7 - t * 14))[:, None, None]; flick = 0.94 + 0.06 * math.sin(t * 37)                     # lignes de balayage + léger scintillement
     tex = tex * ramp * scan * flick; tex = tex * clamp(e * 2.5); tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qA.astype(np.float32)); wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR)
