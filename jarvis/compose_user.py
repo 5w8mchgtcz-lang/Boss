@@ -9,11 +9,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import holo
 
 ap = argparse.ArgumentParser(); ap.add_argument("--video", required=True); ap.add_argument("--anchor", required=True); ap.add_argument("--start", type=float, default=3.0)
-ap.add_argument("--dur", type=float, default=10.0); ap.add_argument("--out", required=True); ap.add_argument("--frames", default=""); ap.add_argument("--store", default="Nosleepinhub")
+ap.add_argument("--dur", type=float, default=10.0); ap.add_argument("--out", required=True); ap.add_argument("--frames", default=""); ap.add_argument("--store", default="Nosleepinhub"); ap.add_argument("--scene", default="shopify")
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 P = np.load(a.anchor).astype(np.float32) * 1.5                                  # pixels de la vidéo 720x1280 -> repère 1080x1920
 k = np.ones(9, np.float32) / 9; Ps = np.stack([np.convolve(np.pad(P[:, i], (4, 4), mode="edge"), k, mode="valid") for i in range(2)], 1)   # lissage du suivi
-sc = holo.Scene(a.video, a.store, a.dur); sc.vstart = a.start; sc.grade = True
+sc = holo.Scene(a.video, a.store, a.dur, scene=a.scene); sc.vstart = a.start; sc.grade = True
 sc.bs = 0.7; sc.psc = 0.78; sc.csc = 0.86; sc.pdest = np.float32([500, 700]); sc.cdest = np.float32([560, 1290])
 orig_base = sc.base
 fr = [int(x) for x in a.frames.split(",")] if a.frames else range(int(a.dur * holo.FPS))

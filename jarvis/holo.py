@@ -95,6 +95,86 @@ def notif_card(i, store):
     tx(d, (96, 56), f"Nouvelle commande · ${AMT[i]}", F(23, "SemiBold"), (255, 255, 255, 255)); tx(d, (96, 86), f"2 articles · {store}", F(19, "Medium"), (170, 215, 240, 255))
     return im
 
+# ------------------------------------------------------------------ scène « Claude » : on demande un produit
+def star(d, cx, cy, r, fill, n=8, w=3):
+    for k in range(n):
+        a = k * math.pi / n
+        d.line([((cx - r * math.cos(a)) * S, (cy - r * math.sin(a)) * S), ((cx + r * math.cos(a)) * S, (cy + r * math.sin(a)) * S)], fill=fill, width=int(w * S))
+def typed(txt, t, t0, t1): return txt[: int(len(txt) * clamp((t - t0) / (t1 - t0)))]
+PRODUITS = ["Lampe LED rechargeable", "Organiseur de câbles", "Masque de sommeil 3D", "Bouteille isotherme", "Support téléphone voiture", "Tapis de yoga antidérapant"]
+MARGE = [62, 58, 71, 55, 66, 60]; TREND = [180, 95, 140, 70, 110, 85]
+ORANGE_C = (232, 140, 100)
+def claude_panel(t, store):
+    w, h = 740, 640; im = new(w, h); d = ImageDraw.Draw(im)
+    star(d, 52, 54, 22, ORANGE_C + (255,), 8, 4); tx(d, (92, 32), "Claude", F(32), ICE + (255,)); tx(d, (92, 72), "Assistant · e-commerce", F(20, "Medium"), (150, 205, 235, 255))
+    d.ellipse([(w - 150) * S, 50 * S, (w - 134) * S, 66 * S], fill=GREEN + (255,)); tx(d, (w - 34, 58), "En ligne", F(20), GREEN + (255,), "rm")
+    d.line([(34 * S, 112 * S), ((w - 34) * S, 112 * S)], fill=(255, 255, 255, 50), width=int(2 * S))
+    u1, u2 = "Trouve-moi un produit gagnant", "pour lancer ma boutique."; full = u1 + u2; n = int(len(full) * clamp((t - 1.45) / 1.0)); a1, a2 = u1[:n], u2[: max(0, n - len(u1))]
+    a = clamp((t - 1.35) / 0.2); rr(d, (150, 134, w - 34, 244), 26, fill=(70, 150, 230, int(70 * a)), outline=(130, 205, 255, int(170 * a)), width=int(2 * S))
+    tx(d, (176, 156), a1 + ("|" if n < len(full) and int(t * 4) % 2 == 0 else ""), F(25, "SemiBold"), (255, 255, 255, int(255 * a))); tx(d, (176, 196), a2, F(25, "SemiBold"), (255, 255, 255, int(255 * a)))
+    if 2.5 < t < 2.85:
+        for k in range(3): d.ellipse([(96 + k * 26) * S, 276 * S, (110 + k * 26) * S, 290 * S], fill=ICE + (int(255 * (0.4 + 0.6 * abs(math.sin(t * 9 + k)))),))
+    if t >= 2.7:
+        star(d, 52, 282, 15, ORANGE_C + (255,), 8, 3); tx(d, (84, 264), typed("Voici 3 produits à fort potentiel :", t, 2.7, 3.3), F(24, "SemiBold"), (255, 255, 255, 255))
+        for i, t0 in enumerate((3.4, 3.9, 4.4)):
+            a = clamp((t - t0) / 0.25); y = 322 + i * 62
+            if a <= 0: continue
+            rr(d, (50, y, w - 34, y + 50), 16, fill=(255, 255, 255, int(24 * a)), outline=(200, 240, 255, int(110 * a)), width=int(1.5 * S))
+            tx(d, (72, y + 25), str(i + 1), F(24), ORANGE_C + (int(255 * a),), "lm"); tx(d, (106, y + 25), PRODUITS[i], F(23, "SemiBold"), (255, 255, 255, int(255 * a)), "lm")
+            rr(d, (w - 150, y + 9, w - 50, y + 41), 16, fill=GREEN + (int(55 * a),), outline=GREEN + (int(255 * a),), width=int(2 * S)); tx(d, (w - 100, y + 25), f"{MARGE[i]} %", F(20), GREEN + (int(255 * a),), "mm")
+        if t >= 5.0: tx(d, (50, 524), typed("Je te prépare les fiches produit…", t, 5.0, 5.9), F(22, "Medium"), (170, 215, 240, 255))
+    rr(d, (34, 566, w - 34, 620), 27, fill=(255, 255, 255, 20), outline=(200, 240, 255, 100), width=int(1.5 * S)); tx(d, (62, 593), "Écris ton message…", F(21, "Medium"), (150, 190, 215, 200), "lm")
+    d.ellipse([(w - 92) * S, 574 * S, (w - 46) * S, 612 * S], fill=CYAN + (255,)); d.line([((w - 79) * S, 593 * S), ((w - 59) * S, 593 * S)], fill=(8, 30, 40, 255), width=int(4 * S)); d.line([((w - 68) * S, 584 * S), ((w - 59) * S, 593 * S), ((w - 68) * S, 602 * S)], fill=(8, 30, 40, 255), width=int(4 * S))
+    return im
+def claude_card(i, store):
+    w, h = 520, 118; im = new(w, h); d = ImageDraw.Draw(im)
+    rr(d, (22, 24, 78, 80), 16, fill=ORANGE_C + (60,), outline=ORANGE_C + (255,), width=int(2 * S)); star(d, 50, 52, 14, ORANGE_C + (255,), 8, 3)
+    tx(d, (96, 22), f"Produit #{i + 1}", F(19, "Medium"), (150, 205, 235, 255)); tx(d, (w - 22, 26), "Claude", F(17, "Medium"), ORANGE_C + (255,), "ra")
+    tx(d, (96, 50), PRODUITS[i % 6], F(24, "SemiBold"), (255, 255, 255, 255)); tx(d, (96, 86), f"Marge est. {MARGE[i % 6]} % · Tendance +{TREND[i % 6]} %", F(18, "Medium"), GREEN + (255,))
+    return im
+
+# ------------------------------------------------------------------ scène « Meta Ads » : on publie une campagne
+BLUE_C = (80, 150, 255)
+def fr(n): return f"{int(n):,}".replace(",", " ")
+def meta_panel(t, store):
+    w, h = 740, 640; im = new(w, h); d = ImageDraw.Draw(im)
+    rr(d, (34, 28, 88, 82), 16, fill=BLUE_C + (255,)); tx(d, (61, 55), "Ads", F(22), (255, 255, 255, 255), "mm")
+    tx(d, (104, 30), "Gestionnaire de publicités", F(28), ICE + (255,)); tx(d, (104, 68), f"Campagne · {store}", F(20, "Medium"), (150, 205, 235, 255))
+    if t < 2.0: lab, col = "Brouillon", (170, 185, 200)
+    elif t < 2.6: lab, col = "En révision", (255, 190, 90)
+    else: lab, col = "Active", GREEN
+    rr(d, (w - 190, 36, w - 34, 78), 21, fill=col + (50,), outline=col + (255,), width=int(2.5 * S)); d.ellipse([(w - 176) * S, 51 * S, (w - 160) * S, 65 * S], fill=col + (255,)); tx(d, (w - 148, 57), lab, F(20), col + (255,), "lm")
+    for i, (hue, t0) in enumerate((((255, 120, 90), 1.2), ((120, 210, 255), 1.5), ((170, 130, 255), 1.8))):
+        a = clamp((t - t0) / 0.25); x = 34 + i * 226; y = 118 + (1 - eo(a)) * 14
+        if a <= 0: continue
+        rr(d, (x, y, x + 206, y + 132), 18, fill=hue + (int(70 * a),), outline=hue + (int(230 * a),), width=int(2 * S))
+        d.polygon([((x + 88) * S, (y + 40) * S), ((x + 88) * S, (y + 80) * S), ((x + 124) * S, (y + 60) * S)], fill=(255, 255, 255, int(235 * a)))
+        tx(d, (x + 14, y + 104), f"Créative {i + 1}", F(19, "SemiBold"), (255, 255, 255, int(255 * a)), "lm")
+        if t > t0 + 0.7: d.ellipse([(x + 168) * S, (y + 10) * S, (x + 196) * S, (y + 38) * S], fill=GREEN + (255,)); d.line([((x + 175) * S, (y + 24) * S), ((x + 181) * S, (y + 30) * S), ((x + 190) * S, (y + 17) * S)], fill=(8, 30, 20, 255), width=int(3 * S))
+    for i, txt in enumerate(("Objectif : Ventes", "France · 18-45 ans", "20 € / jour")):
+        a = clamp((t - 1.7 - i * 0.12) / 0.25)
+        if a > 0: rr(d, (34 + i * 226, 276, 34 + i * 226 + 206, 316), 20, fill=(255, 255, 255, int(22 * a)), outline=(200, 240, 255, int(110 * a)), width=int(1.5 * S)); tx(d, (34 + i * 226 + 103, 296), txt, F(19, "SemiBold"), (255, 255, 255, int(255 * a)), "mm")
+    if t < 2.7:
+        a = clamp((t - 1.6) / 0.3); pr = clamp((t - 1.95) / 0.5); press = 1 - 0.05 * math.sin(clamp((t - 1.9) / 0.2) * math.pi)
+        bx0, by0, bx1, by1 = 34, 560, w - 34, 618
+        rr(d, (bx0 + (1 - press) * 300, by0, bx1 - (1 - press) * 300, by1), 29, fill=BLUE_C + (int(255 * a),)); tx(d, (w / 2, 589), "Publier la campagne" if t < 1.95 else "Envoi…", F(25), (255, 255, 255, int(255 * a)), "mm")
+    else:
+        rr(d, (34, 560, w - 34, 618), 29, fill=GREEN + (60,), outline=GREEN + (255,), width=int(2.5 * S)); tx(d, (w / 2, 589), "Campagne publiée  ✓", F(25), GREEN + (255,), "mm")
+        for i, (k, v, fmt) in enumerate((("Portée", 48920, fr), ("Clics", 1240, fr), ("ROAS", 3.2, lambda x: f"{x:.1f}x".replace(".", ",")))):
+            p = eo((t - 2.8) / 4.5); x = 34 + i * 226; rr(d, (x, 346, x + 206, 440), 18, fill=(255, 255, 255, 22), outline=(200, 240, 255, 110), width=int(1.5 * S))
+            tx(d, (x + 18, 360), k, F(19, "Medium"), (150, 205, 235, 255)); tx(d, (x + 18, 390), fmt(v * p if i < 2 else 1.0 + (v - 1.0) * p), F(36), (255, 255, 255, 255))
+        line, fill = spark(SERIES, 672, 90, clamp(0.2 + 0.8 * eo((t - 2.8) / 4.5))); im.alpha_composite(fill, (34 * S, 456 * S)); im.alpha_composite(line, (34 * S, 456 * S))
+    return im
+META_CARDS = [("Publicité approuvée", "Campagne active · Nosleepinhub"), ("Nouvelle vente · 38,90 €", "Meta Ads · Nosleepinhub"), ("Nouvelle vente · 38,90 €", "Meta Ads · Nosleepinhub"),
+              ("Nouvelle vente · 54,90 €", "Meta Ads · Nosleepinhub"), ("Nouvelle vente · 38,90 €", "Meta Ads · Nosleepinhub"), ("Budget utilisé à 80 %", "Meta Ads · Nosleepinhub")]
+def meta_card(i, store):
+    w, h = 520, 118; im = new(w, h); d = ImageDraw.Draw(im)
+    rr(d, (22, 24, 78, 80), 16, fill=BLUE_C + (255,)); tx(d, (50, 52), "Ads", F(19), (255, 255, 255, 255), "mm")
+    tx(d, (96, 22), "Meta Ads", F(19, "Medium"), (150, 205, 235, 255)); tx(d, (w - 22, 26), "maintenant", F(17, "Medium"), (150, 205, 235, 255), "ra")
+    tx(d, (96, 50), META_CARDS[i % 6][0], F(24, "SemiBold"), (255, 255, 255, 255)); tx(d, (96, 86), META_CARDS[i % 6][1], F(18, "Medium"), (170, 215, 240, 255))
+    return im
+SCENES = {"shopify": (None, None), "claude": (claude_panel, claude_card), "meta": (meta_panel, meta_card)}
+
 # ------------------------------------------------------------------ géométrie des panneaux (image -> quad en perspective)
 def quad(cx, cy, w, h, yaw=0.0, roll=0.0, sc=1.0):
     k = 1 + 0.10 * yaw; hl, hr = h / 2 * sc * (1 / k if yaw > 0 else 1 * (1 - yaw * 0.1)), h / 2 * sc * (k if yaw > 0 else 1)
@@ -108,7 +188,8 @@ def pil2np(im): return np.array(im).astype(np.float32) / 255.0
 
 # ------------------------------------------------------------------ rendu de scène
 class Scene:
-    def __init__(self, plate, store, dur, look='A'):
+    def __init__(self, plate, store, dur, look='A', scene='shopify'):
+        self.scene = scene
         self.look = look; self.emit = EMIT.copy(); self.bs = 1.0; self.pdest = np.float32([540, 500]); self.cdest = np.float32([540, 1170]); self.psc = 1.0; self.csc = 1.0
         self.vstart = 0.0; self.grade = False; self.anchor = None
         self.store, self.dur = store, dur; self.rng = np.random.default_rng(11)
@@ -173,7 +254,7 @@ class Scene:
         # panneau principal
         u = (t - 1.35) / 1.0
         if u > 0:
-            sw, sh = 860, 740; body = glass_base(sw, sh); lig = glass_light(sw, sh); content = shopify_panel(t, self.store).resize((sw * S, sh * S), Image.LANCZOS)
+            sw, sh = 860, 740; body = glass_base(sw, sh); lig = glass_light(sw, sh); content = (SCENES[self.scene][0] or shopify_panel)(t, self.store).resize((sw * S, sh * S), Image.LANCZOS)
             e = eo(u); cx, cy = lerp(self.emit[0], self.pdest[0], e), lerp(self.emit[1], self.pdest[1], e) + 8 * math.sin(t * 1.3)
             sc = lerp(0.18, self.psc, e); q = quad(cx, cy, sw, sh, yaw=-0.25, sc=sc)
             L = Image.alpha_composite(lig, content); add(body, L, q, clamp(u * 2), flick=0.35 if u < 0.7 else 0.0)
@@ -188,7 +269,7 @@ class Scene:
             cx, cy = lerp(self.emit[0], self.cdest[0], e), lerp(self.emit[1] + 80, self.cdest[1] - slot * 152 * self.csc, e)
             fade = clamp(1.45 - slot * 0.5)
             if fade <= 0.02: continue
-            cw_, ch_ = 600, 136; body = glass_base(cw_, ch_, 30); lig = Image.alpha_composite(glass_light(cw_, ch_, 30), notif_card(i, self.store).resize((cw_ * S, ch_ * S), Image.LANCZOS)); q = quad(cx, cy, cw_, ch_, yaw=0.2, sc=lerp(0.3, self.csc, e))
+            cw_, ch_ = 600, 136; body = glass_base(cw_, ch_, 30); lig = Image.alpha_composite(glass_light(cw_, ch_, 30), (SCENES[self.scene][1] or notif_card)(i, self.store).resize((cw_ * S, ch_ * S), Image.LANCZOS)); q = quad(cx, cy, cw_, ch_, yaw=0.2, sc=lerp(0.3, self.csc, e))
             add(body, lig, q, clamp(u * 2.5) * fade)
         return out
     def frame(self, t):
