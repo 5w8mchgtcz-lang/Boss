@@ -147,7 +147,11 @@ def build(orig, ex, ey, t):
     pw, ph = 330, 715; E = np.float32([ex, ey - 20])
     u_ = clamp((t - 2.0) / 1.4); s0_ = 0.035; sc_scr = s0_ ** (1.0 - u_)                                                  # croissance EXPONENTIELLE : taille = s0^(1-u), de 3,5 % à 100 %
     e = (sc_scr - s0_) / (1.0 - s0_) if u_ > 0 else 0.0; el = sm_(u_ * 1.6)                                              # e : avancement géométrique (suit la taille) ; el : allumage des lumières
-    cA = np.float32([ex + 170, ey - 640]); r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
+    cA = np.float32([ex + 170, ey - 640])
+    def plane_pt(X, Y, ax_=SCREEN_PITCH, ay_=SCREEN_YAW, f_=900.0):                                                      # point (X, Y) DANS LE PLAN DE L'ÉCRAN (origine = centre de l'écran), même rotation et même perspective que l'écran
+        a_, b_ = math.radians(ax_), math.radians(ay_); y1_, z1_ = Y * math.cos(a_), Y * math.sin(a_); x2_, z2_ = X * math.cos(b_) + z1_ * math.sin(b_), -X * math.sin(b_) + z1_ * math.cos(b_); k_ = f_ / (f_ + z2_)
+        return (cA[0] + x2_ * k_, cA[1] + y1_ * k_)
+    r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
     Bf = cA + np.float32([-math.sin(r0) * ph / 2, math.cos(r0) * ph / 2]); Bp = E + (Bf - E) * e                         # le BAS de l'écran reste attaché au téléphone (point d'émission) et monte avec la taille
     cc = Bp - np.float32([-math.sin(roll_) * ph * sc_scr / 2, math.cos(roll_) * ph * sc_scr / 2])
     turn = sm_((u_ - 0.15) / 0.85); yaw_ = SCREEN_YAW * turn; pit_ = SCREEN_PITCH * turn                                  # l'écran se TOURNE vers Lucas pendant qu'il grossit
@@ -173,13 +177,13 @@ def build(orig, ex, ey, t):
     for kcard in range(18):
         t0 = 3.4 + dt * kcard; age = t - t0
         if age < 0: continue
-        yc = topc[1] - 55 - age * v; fade = clamp(age / 0.2) * clamp((yc + 40) / 260.0)
+        yl = -ph / 2 - 55 - age * v; yc = plane_pt(0.0, yl)[1]; fade = clamp(age / 0.2) * clamp((yc + 40) / 260.0)                # les cartes montent DANS LE PLAN de l'écran
         if fade <= 0.03: continue
-        cards3d.append((kcard, yc, fade))
+        cards3d.append((kcard, yl, yc, fade))
     nA = np.zeros((H, W, 1), np.float32); nC = np.zeros((H, W, 3), np.float32); wd, hh = 470, 78
-    for kcard, yc, fade in sorted(cards3d, key=lambda c: c[1]):                                                           # du plus lointain (haut) au plus proche
-        tex = card_texture(kcard, wd, hh); x0_ = topc[0] - wd / 2; y0_ = yc - hh / 2                                       # carte NORMALE, de face (pas d'inclinaison, pas d'épaisseur)
-        q = np.float32([(x0_, y0_), (x0_ + wd, y0_), (x0_ + wd, y0_ + hh), (x0_, y0_ + hh)])
+    for kcard, yl, yc, fade in sorted(cards3d, key=lambda c: c[2]):                                                           # du plus lointain (haut) au plus proche
+        tex = card_texture(kcard, wd, hh)                                                                                 # carte NORMALE, orientée comme l'écran (tournée vers Lucas), sans épaisseur
+        q = np.float32([plane_pt(-wd / 2, yl - hh / 2), plane_pt(wd / 2, yl - hh / 2), plane_pt(wd / 2, yl + hh / 2), plane_pt(-wd / 2, yl + hh / 2)])
         M3 = cv2.getPerspectiveTransform(np.float32([(0, 0), (wd, 0), (wd, hh), (0, hh)]), q); wp3 = cv2.warpPerspective(tex, M3, (W, H), flags=cv2.INTER_LINEAR)
         wa = wp3[..., 3:4] * fade; nC = nC * (1 - wa) + wp3[..., :3][..., ::-1] * fade; nA = nA * (1 - wa) + wa
     for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 4.0) / 0.6)) for v in CY), 4, cv2.LINE_AA)
