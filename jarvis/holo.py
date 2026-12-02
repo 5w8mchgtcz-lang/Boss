@@ -109,7 +109,8 @@ def pil2np(im): return np.array(im).astype(np.float32) / 255.0
 # ------------------------------------------------------------------ rendu de scène
 class Scene:
     def __init__(self, plate, store, dur, look='A'):
-        self.look = look
+        self.look = look; self.emit = EMIT.copy(); self.bs = 1.0; self.pdest = np.float32([540, 500]); self.cdest = np.float32([540, 1170]); self.psc = 1.0; self.csc = 1.0
+        self.vstart = 0.0; self.grade = False; self.anchor = None
         self.store, self.dur = store, dur; self.rng = np.random.default_rng(11)
         self.plate_vid = None; self.plate_img = None
         if plate.lower().endswith((".mp4", ".mov")): self.plate_vid = cv2.VideoCapture(plate); self.plate_n = int(self.plate_vid.get(cv2.CAP_PROP_FRAME_COUNT)); self.plate_fps = self.plate_vid.get(cv2.CAP_PROP_FPS) or 24
@@ -123,9 +124,12 @@ class Scene:
         self.rays = cv2.GaussianBlur(self.rng.random((1, 512)).astype(np.float32), (0, 0), 3)[0]
     def base(self, t):
         if self.plate_vid is not None:
-            self.plate_vid.set(cv2.CAP_PROP_POS_FRAMES, min(self.plate_n - 1, int(t * self.plate_fps))); ok, f = self.plate_vid.read()
+            self.plate_vid.set(cv2.CAP_PROP_POS_FRAMES, min(self.plate_n - 1, int((self.vstart + t) * self.plate_fps))); ok, f = self.plate_vid.read()
             f = cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)
-            b = cv2.GaussianBlur(f, (0, 0), 2.0); return np.clip(f + 0.9 * (f - b), 0, 255)
+            b = cv2.GaussianBlur(f, (0, 0), 2.0); f = np.clip(f + 0.9 * (f - b), 0, 255)
+            if self.grade:
+                f = 255 * (f / 255.0) ** 1.55 * np.float32([1.12, 1.0, 0.86]) * 0.95                  # étalonnage : plus sombre, plus froid, pour que la lumière ressorte
+            return f
         f = self.plate_img.copy()
         # photo d'origine : écran blanc éteint -> écran sombre qui s'allume en bleu
         m = np.zeros((H, W), np.float32); cv2.fillConvexPoly(m, SCREEN_Q.astype(np.int32), 1.0); m = cv2.GaussianBlur(cv2.erode(m, np.ones((9, 9), np.uint8)), (0, 0), 5)
@@ -138,21 +142,23 @@ class Scene:
     def beam(self, t, L):
         a = clamp((t - 0.8) / 0.5) * (1 - 0.35 * clamp((t - 6.6) / 1.4))
         if a <= 0: return
-        cone = np.zeros((H, W), np.float32); top = int(lerp(1200, 60, eo((t - 0.8) / 1.2)))
-        poly = np.int32([[330, 820], [750, 820], [1040, top], [40, top]]); cv2.fillConvexPoly(cone, poly, 1.0)
-        yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]; fall = np.clip(1 - (820 - yy * H) / 780, 0, 1) ** 1.4 * (yy * H < 830)
+        ex, ey = float(self.emit[0]), float(self.emit[1]); bs = self.bs
+        cone = np.zeros((H, W), np.float32); top = int(lerp(ey + 400 * bs, max(40, ey - 1250 * bs), eo((t - 0.8) / 1.2)))
+        poly = np.int32([[ex - 210 * bs, ey + 50 * bs], [ex + 210 * bs, ey + 50 * bs], [ex + 500 * bs, top], [ex - 500 * bs, top]]); cv2.fillConvexPoly(cone, poly, 1.0)
+        yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]; fall = np.clip(1 - (ey + 30 * bs - yy * H) / (780 * bs), 0, 1) ** 1.4 * (yy * H < ey + 60 * bs)
         xs = (np.arange(W, dtype=np.float32) / W * 3 + t * 0.35) % 1.0
         rays = np.interp(xs * 511, np.arange(512), self.rays)[None, :]
-        cone = cv2.GaussianBlur(cone, (0, 0), 40) * fall * (0.35 + 0.9 * rays)
+        cone = cv2.GaussianBlur(cone, (0, 0), 40 * max(bs, 0.5)) * fall * (0.35 + 0.9 * rays)
         L += cone[..., None] * np.float32([255, 190, 70]) * 0.55 * a                  # BGR : cyan
         ring = np.zeros((H, W), np.float32)
         for k in range(3):
             u = ((t - 0.8) * 0.9 + k / 3) % 1.0
-            if t > 0.8: cv2.ellipse(ring, (540, 800), (int(60 + 420 * u), int(30 + 190 * u)), 0, 0, 360, 1.0, 3, cv2.LINE_AA); ring *= 1.0
+            if t > 0.8: cv2.ellipse(ring, (int(ex), int(ey + 30 * bs)), (int((60 + 420 * u) * bs), int((30 + 190 * u) * bs)), 0, 0, 360, 1.0, 3, cv2.LINE_AA)
         L += cv2.GaussianBlur(ring, (0, 0), 2)[..., None] * np.float32([255, 220, 120]) * 0.16 * a
     def particles(self, t, L):
         for x0, y0, v, dr, sz, ph, st in self.P:
             if t < st: continue
+            x0 = self.emit[0] + (x0 - 540) * self.bs; y0 = self.emit[1] + (y0 - 800) * self.bs; v = v * max(self.bs, 0.6)
             age = t - st; y = y0 - v * age * (0.6 + 0.4 * math.sin(ph)); x = x0 + dr * age + 14 * math.sin(age * 2 + ph)
             if y < 20 or y > H or x < 0 or x > W: continue
             a = clamp(age / 0.3) * clamp((y - 20) / 300) * (0.55 + 0.45 * math.sin(t * 9 + ph)) * clamp(1 - (t - 6.5) / 1.5 if t > 6.5 else 1)
@@ -168,8 +174,8 @@ class Scene:
         u = (t - 1.35) / 1.0
         if u > 0:
             sw, sh = 860, 740; body = glass_base(sw, sh); lig = glass_light(sw, sh); content = shopify_panel(t, self.store).resize((sw * S, sh * S), Image.LANCZOS)
-            e = eo(u); cx, cy = lerp(EMIT[0], 540, e), lerp(EMIT[1], 500, e) + 8 * math.sin(t * 1.3)
-            sc = lerp(0.18, 1.0, e); q = quad(cx, cy, sw, sh, yaw=-0.25, sc=sc)
+            e = eo(u); cx, cy = lerp(self.emit[0], self.pdest[0], e), lerp(self.emit[1], self.pdest[1], e) + 8 * math.sin(t * 1.3)
+            sc = lerp(0.18, self.psc, e); q = quad(cx, cy, sw, sh, yaw=-0.25, sc=sc)
             L = Image.alpha_composite(lig, content); add(body, L, q, clamp(u * 2), flick=0.35 if u < 0.7 else 0.0)
             # balayage lumineux de l'apparition (haut -> bas)
         # cartes de notification : cascade serrée qui sort du téléphone
@@ -179,10 +185,10 @@ class Scene:
             n_after = sum(1 for b in ARR[i + 1:] if t >= b)
             e = eo(u); slot = n_after + (1 - eo((t - ARR[i + 1]) / 0.35) if i + 1 < len(ARR) and t >= ARR[i + 1] else 0)
             slot = sum(eo((t - b) / 0.35) for b in ARR[i + 1:])
-            cx, cy = lerp(EMIT[0], 540, e), lerp(EMIT[1] + 80, 1170 - slot * 152, e)
+            cx, cy = lerp(self.emit[0], self.cdest[0], e), lerp(self.emit[1] + 80, self.cdest[1] - slot * 152 * self.csc, e)
             fade = clamp(1.45 - slot * 0.5)
             if fade <= 0.02: continue
-            cw_, ch_ = 600, 136; body = glass_base(cw_, ch_, 30); lig = Image.alpha_composite(glass_light(cw_, ch_, 30), notif_card(i, self.store).resize((cw_ * S, ch_ * S), Image.LANCZOS)); q = quad(cx, cy, cw_, ch_, yaw=0.2, sc=lerp(0.3, 1.0, e))
+            cw_, ch_ = 600, 136; body = glass_base(cw_, ch_, 30); lig = Image.alpha_composite(glass_light(cw_, ch_, 30), notif_card(i, self.store).resize((cw_ * S, ch_ * S), Image.LANCZOS)); q = quad(cx, cy, cw_, ch_, yaw=0.2, sc=lerp(0.3, self.csc, e))
             add(body, lig, q, clamp(u * 2.5) * fade)
         return out
     def frame(self, t):
@@ -191,8 +197,8 @@ class Scene:
         if self.look == 'A': self.beam(t, L); self.particles(t, L)
         for B, Lm, alpha in self.panel_layers(t):
             m = B[..., 3:4] * alpha
-            f = f * (1 - 0.80 * m) + (blur * 0.45 + np.float32([34, 18, 6])) * 0.80 * m          # verre : décor flouté + teinte froide, assez transparent
-            la = Lm[..., 3:4]; L += Lm[..., 2::-1] * 255.0 * la * alpha * 1.25                 # lumière (RGB -> BGR)
+            f = f * (1 - 0.86 * m) + (blur * 0.22 + np.float32([44, 24, 8])) * 0.86 * m          # verre : décor flouté + teinte froide, assez transparent
+            la = Lm[..., 3:4]; L += Lm[..., 2::-1] * 255.0 * la * alpha * 1.6                 # lumière (RGB -> BGR)
         Lq = cv2.resize(L, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
         bloom = cv2.resize(cv2.GaussianBlur(Lq, (0, 0), 3), (W, H)) * 0.8 + cv2.resize(cv2.GaussianBlur(Lq, (0, 0), 11), (W, H)) * 0.9 + cv2.resize(cv2.GaussianBlur(Lq, (0, 0), 30), (W, H)) * 0.8
         ca = 2; Lc = L.copy(); Lc[..., 0] = np.roll(L[..., 0], ca, 1); Lc[..., 2] = np.roll(L[..., 2], -ca, 1)            # aberration chromatique
