@@ -191,7 +191,7 @@ class Scene:
     def __init__(self, plate, store, dur, look='A', scene='shopify'):
         self.scene = scene
         self.look = look; self.emit = EMIT.copy(); self.bs = 1.0; self.pdest = np.float32([540, 500]); self.cdest = np.float32([540, 1170]); self.psc = 1.0; self.csc = 1.0
-        self.vstart = 0.0; self.grade = False; self.anchor = None
+        self.vstart = 0.0; self.grade = False; self.anchor = None; self.glass = 0.86; self.gain = 1.6; self.scan = 0.0
         self.store, self.dur = store, dur; self.rng = np.random.default_rng(11)
         self.plate_vid = None; self.plate_img = None
         if plate.lower().endswith((".mp4", ".mov")): self.plate_vid = cv2.VideoCapture(plate); self.plate_n = int(self.plate_vid.get(cv2.CAP_PROP_FRAME_COUNT)); self.plate_fps = self.plate_vid.get(cv2.CAP_PROP_FPS) or 24
@@ -278,8 +278,8 @@ class Scene:
         if self.look == 'A': self.beam(t, L); self.particles(t, L)
         for B, Lm, alpha in self.panel_layers(t):
             m = B[..., 3:4] * alpha
-            f = f * (1 - 0.86 * m) + (blur * 0.22 + np.float32([44, 24, 8])) * 0.86 * m          # verre : décor flouté + teinte froide, assez transparent
-            la = Lm[..., 3:4]; L += Lm[..., 2::-1] * 255.0 * la * alpha * 1.6                 # lumière (RGB -> BGR)
+            f = f * (1 - self.glass * m) + (blur * 0.22 + np.float32([44, 24, 8])) * self.glass * m          # verre : décor flouté + teinte froide, assez transparent
+            la = Lm[..., 3:4]; L += Lm[..., 2::-1] * 255.0 * la * alpha * self.gain * (1.0 if not self.scan else (1 - self.scan + self.scan * (0.5 + 0.5 * np.sin(np.arange(H, dtype=np.float32)[:, None, None] * 0.9 - t * 18))) * (0.92 + 0.08 * math.sin(t * 40)))                 # lumière (RGB -> BGR)
         Lq = cv2.resize(L, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
         bloom = cv2.resize(cv2.GaussianBlur(Lq, (0, 0), 3), (W, H)) * 0.8 + cv2.resize(cv2.GaussianBlur(Lq, (0, 0), 11), (W, H)) * 0.9 + cv2.resize(cv2.GaussianBlur(Lq, (0, 0), 30), (W, H)) * 0.8
         ca = 2; Lc = L.copy(); Lc[..., 0] = np.roll(L[..., 0], ca, 1); Lc[..., 2] = np.roll(L[..., 2], -ca, 1)            # aberration chromatique
