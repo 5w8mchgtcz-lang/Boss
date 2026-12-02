@@ -31,7 +31,7 @@ def ui_claude(w, h, t):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); u = w / 330.0
     for k in range(4):
         a = k * math.pi / 4; d.line([(44 * u - 11 * u * math.cos(a), 118 * u - 11 * u * math.sin(a)), (44 * u + 11 * u * math.cos(a), 118 * u + 11 * u * math.sin(a))], fill=ORANGE + (255,), width=int(2.4 * u))
-    d.text((64 * u, 118 * u), "Claude", font=F(19 * u, "SemiBold"), fill=(255, 255, 255, 255), anchor="lm")
+    d.text((64 * u, 118 * u), "Claude", font=F(19 * u, "SemiBold"), fill=(215, 235, 255, 255), anchor="lm")
     q1, q2 = "Trouve-moi un produit", "gagnant pour ma boutique."; n = int(len(q1 + q2) * clamp((t - 0.6) / 1.0))
     d.rounded_rectangle([56 * u, 142 * u, 306 * u, 212 * u], 18 * u, fill=(255, 255, 255, 60))
     d.text((72 * u, 165 * u), q1[:n], font=F(15 * u), fill=(255, 255, 255, 255), anchor="lm"); d.text((72 * u, 192 * u), q2[: max(0, n - len(q1))], font=F(15 * u), fill=(255, 255, 255, 255), anchor="lm")
@@ -90,6 +90,39 @@ def quad_of(cx, cy, pw, ph, roll, sc=1.0):
 
 def eo(x): return 1 - (1 - clamp(x)) ** 3
 
+def shopify_icon(d, x, y, s):
+    """icône Shopify : carré arrondi clair + sac vert (poignée, pli sombre, S blanc)."""
+    d.rounded_rectangle([x, y, x + s, y + s], s * .24, fill=(244, 247, 238, 255))
+    bx, by, bw = x + s * .17, y + s * .13, s * .66
+    body = [(bx + bw * .14, by + bw * .30), (bx + bw * .86, by + bw * .30), (bx + bw * .94, by + bw * .98), (bx + bw * .06, by + bw * .98)]
+    d.polygon(body, fill=(149, 191, 71, 255)); d.polygon([(bx + bw * .62, by + bw * .30), (bx + bw * .86, by + bw * .30), (bx + bw * .94, by + bw * .98), (bx + bw * .74, by + bw * .98)], fill=(112, 156, 52, 255))
+    d.arc([bx + bw * .30, by + bw * .02, bx + bw * .70, by + bw * .62], 180, 360, fill=(94, 142, 62, 255), width=max(2, int(bw * .09)))
+    d.text((bx + bw * .46, by + bw * .66), "S", font=F(bw * .50, "ExtraBold"), fill=(255, 255, 255, 255), anchor="mm")
+
+
+def card_texture(i, wd, hh):
+    """carte de notification Shopify (format iPhone) en verre bleu : texture RGB prémultiplié + alpha."""
+    w, h = wd * S, hh * S; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); u = S
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, fill=(40, 90, 175, 100))
+    for r in range(int(h * .5)):
+        d.line([(10 * u, 2 + r), (w - 10 * u, 2 + r)], fill=(190, 225, 255, int(60 * (1 - r / (h * .5)) ** 1.6)))                       # reflet du haut
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 22 * u, outline=(170, 215, 255, 150), width=int(1.6 * u))
+    shopify_icon(d, 14 * u, 16 * u, 46 * u)
+    d.text((72 * u, 16 * u), f"Commande #{2161 + i}", font=F(17 * u, "Bold"), fill=(240, 248, 255, 255), anchor="lm"); d.text((w - 18 * u, 16 * u), "maintenant", font=F(12 * u), fill=(200, 225, 250, 230), anchor="rm")
+    amt = [40.89, 77.88, 43.95, 40.89, 116.00, 32.90, 49.90, 14.90, 40.89][i % 9]; d.text((72 * u, 39 * u), f"€{amt:.2f}".replace(".", ",") + ", 1 article de Online Store", font=F(14 * u, "SemiBold"), fill=(255, 255, 255, 255), anchor="lm")
+    d.text((72 * u, 60 * u), "• Cocoon & Cie", font=F(13 * u), fill=(215, 235, 255, 235), anchor="lm")
+    a = np.array(im).astype(np.float32); al = a[..., 3:4] / 255.0
+    return cv2.resize(np.concatenate([a[..., :3] * al, al], axis=2), (wd, hh), interpolation=cv2.INTER_AREA)
+
+
+def card_quad(cx, cy, wd, hh, ax=-30.0, ay=14.0, f=950.0):
+    """4 coins d'une carte tournée en 3D (haut qui s'éloigne, léger pivot) puis projetée."""
+    a, b = math.radians(ax), math.radians(ay); pts = []
+    for X, Y in ((-wd / 2, -hh / 2), (wd / 2, -hh / 2), (wd / 2, hh / 2), (-wd / 2, hh / 2)):
+        y1, z1 = Y * math.cos(a), Y * math.sin(a); x2, z2 = X * math.cos(b) + z1 * math.sin(b), -X * math.sin(b) + z1 * math.cos(b); k = f / (f + z2); pts.append((cx + x2 * k, cy + y1 * k))
+    return np.float32(pts)
+
+
 
 def build(orig, ex, ey, t):
     base = 255 * (orig.astype(np.float32) / 255.0) ** 2.2 * np.float32([1.12, 1.0, 0.86]) * 0.95                       # étalonnage sombre et froid
@@ -111,17 +144,25 @@ def build(orig, ex, ey, t):
     C = np.array(im)
     for x, y, tw, th, sd in boxes: sparkle_box(C, x, y, tw, th, tuple(int(v * pa) for v in GRN_), 10, sd)
     PMk = np.array(PM).astype(np.float32) / 255.0
-    # notifications : cartes qui PARTENT VERS LE HAUT depuis le haut de l'écran (pas un 2e téléphone), sans bord
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nd = ImageDraw.Draw(im, "RGBA"); topc = (qA[0] + qA[1]) / 2
-    for kcard in range(6):
-        t0 = 2.3 + 0.34 * kcard; age = t - t0
+    # notifications : pile SERRÉE de cartes de verre en 3D (perspective, épaisseur, ombre) qui défile vers le haut, façon iPhone (format Shopify réel)
+    topc = (qA[0] + qA[1]) / 2; cards3d = []
+    spacing, v = 84.0, 236.0; dt = spacing / v                                                                         # espacement serré (cartes de 78 px, 6 px d'écart)
+    for kcard in range(9):
+        t0 = 2.3 + dt * kcard; age = t - t0
         if age < 0: continue
-        wd = 440 - kcard * 10; hh = 68; y = topc[1] - 60 - age * 250; x0 = topc[0] - wd / 2 + age * 4; fade = clamp(age / 0.25) * clamp(1.0 - (age - 1.9) / 1.5)
-        if fade <= 0.02 or y < -40: continue
-        nd.rounded_rectangle([x0, y - hh / 2, x0 + wd, y + hh / 2], 22, fill=(225, 240, 250, int(70 * fade)))
-        nd.rounded_rectangle([x0 + 14, y - 19, x0 + 52, y + 19], 10, fill=(150, 191, 71, int(255 * fade))); nd.text((x0 + 33, y), "S", font=F(23, "ExtraBold"), fill=(255, 255, 255, int(255 * fade)), anchor="mm")
-        nd.text((x0 + 68, y - 12), "Shopify · maintenant", font=F(14), fill=(235, 245, 250, int(235 * fade)), anchor="lm"); nd.text((x0 + 68, y + 12), ["Nouvelle commande · 14,90 €", "Nouvelle commande · 32,90 €", "Nouvelle commande · 49,90 €", "Nouvelle commande · 14,90 €", "Nouvelle commande · 116,00 €", "Nouvelle commande · 32,90 €"][kcard], font=F(20, "SemiBold"), fill=(255, 255, 255, int(255 * fade)), anchor="lm")
-    nr = np.array(im).astype(np.float32); nA = nr[..., 3:4] / 255.0; nC = nr[..., :3][..., ::-1] * nA
+        yc = topc[1] - 55 - age * v; fade = clamp(age / 0.2) * clamp((yc + 40) / 260.0)
+        if fade <= 0.03: continue
+        cards3d.append((kcard, yc, fade))
+    nA = np.zeros((H, W, 1), np.float32); nC = np.zeros((H, W, 3), np.float32); wd, hh = 470, 78
+    for kcard, yc, fade in sorted(cards3d, key=lambda c: c[1]):                                                           # du plus lointain (haut) au plus proche
+        rec = clamp((topc[1] - yc) / 700.0); sc = 1.0 - 0.16 * rec; tex = card_texture(kcard, wd, hh)
+        q = card_quad(topc[0] + 20 * rec, yc, wd * sc, hh * sc)
+        for (qq, col, al) in ((q + np.float32([0, 9 * sc]), (0.20, 0.34, 0.55), 0.55), (q + np.float32([0, 4 * sc]), (0.26, 0.44, 0.70), 0.7)):                # épaisseur du verre (tranche)
+            m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, qq.astype(np.int32), 255, cv2.LINE_AA); mm = (m.astype(np.float32) / 255.0 * al * fade)[..., None]
+            nC = nC * (1 - mm) + np.float32(col)[::-1] * 255 * mm; nA = nA * (1 - mm) + mm
+        M3 = cv2.getPerspectiveTransform(np.float32([(0, 0), (wd, 0), (wd, hh), (0, hh)]), q.astype(np.float32)); wp3 = cv2.warpPerspective(tex, M3, (W, H), flags=cv2.INTER_LINEAR)
+        wa = wp3[..., 3:4] * fade; nC = nC * (1 - wa) + wp3[..., :3][..., ::-1] * fade; nA = nA * (1 - wa) + wa
+        cv2.line(C, tuple(q[3].astype(int)), tuple(q[2].astype(int)), tuple(int(v_ * fade) for v_ in (170, 215, 255)), 2, cv2.LINE_AA)                                    # arête lumineuse du bas
     for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 3.0) / 0.6)) for v in CY), 4, cv2.LINE_AA)
     Cf = np.maximum(C.astype(np.float32)[..., ::-1], 0)
     # voile sombre diffus derrière l'ensemble (lisibilité), puis écran d'iPhone (fond/côtés 20 %, interface 100 %)
@@ -131,7 +172,7 @@ def build(orig, ex, ey, t):
     halo = np.clip(np.maximum(vm * 0.6, np.maximum(cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4, cv2.GaussianBlur(nA[..., 0], (0, 0), 14) * 0.8)), 0, 0.85); out = base * (1 - halo[..., None])
     tex = make_screen("claude", max(0.0, t - 0.8), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
     scan = (0.90 + 0.10 * np.sin(np.arange(ph, dtype=np.float32) * 0.9 - t * 14))[:, None, None]; flick = 0.94 + 0.06 * math.sin(t * 37)                     # lignes de balayage + léger scintillement
-    tex = tex * ramp * scan * flick; tex = tex * clamp(e * 2.5)
+    tex = tex * ramp * scan * flick; tex = tex * clamp(e * 2.5); tex[..., :3] *= np.float32([0.78, 0.93, 1.0])                                  # hologramme bleu
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qA.astype(np.float32)); wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR)
     out = out * (1 - wp[..., 3:4]) + wp[..., :3][..., ::-1]
     out = out * (1 - nA) + nC                                                                                                                                  # cartes de notification
