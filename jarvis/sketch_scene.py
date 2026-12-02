@@ -147,7 +147,7 @@ def build(orig, ex, ey, t):
     pw, ph = 330, 715; E = np.float32([ex, ey - 20])
     u_ = clamp((t - 2.0) / 1.4); s0_ = 0.035; sc_scr = s0_ ** (1.0 - u_)                                                  # croissance EXPONENTIELLE : taille = s0^(1-u), de 3,5 % à 100 %
     e = (sc_scr - s0_) / (1.0 - s0_) if u_ > 0 else 0.0; el = sm_(u_ * 1.6)                                              # e : avancement géométrique (suit la taille) ; el : allumage des lumières
-    cA = np.float32([ex + 235, ey - 420]); r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
+    cA = np.float32([ex + 170, ey - 640]); r0 = 0.0; roll_ = r0 * min(1.0, e * 2.0)
     Bf = cA + np.float32([-math.sin(r0) * ph / 2, math.cos(r0) * ph / 2]); Bp = E + (Bf - E) * e                         # le BAS de l'écran reste attaché au téléphone (point d'émission) et monte avec la taille
     cc = Bp - np.float32([-math.sin(roll_) * ph * sc_scr / 2, math.cos(roll_) * ph * sc_scr / 2])
     turn = sm_((u_ - 0.15) / 0.85); yaw_ = SCREEN_YAW * turn; pit_ = SCREEN_PITCH * turn                                  # l'écran se TOURNE vers Lucas pendant qu'il grossit
