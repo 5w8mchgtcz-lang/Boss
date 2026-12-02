@@ -22,7 +22,7 @@ def device_layer(w, h, wall_top, wall_bot):
     grad = np.zeros((h, w, 3), np.uint8); v = np.linspace(0, 1, h)[:, None, None]; grad[:] = (np.array(wall_top) * (1 - v) + np.array(wall_bot) * v).astype(np.uint8)
     m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle([int(w * .035), int(w * .035), w - int(w * .035), h - int(w * .035)], R - int(w * .035), fill=51)       # fond d'écran : 20 %
     wp = Image.fromarray(grad).convert("RGBA"); wp.putalpha(m); im.alpha_composite(wp)
-    d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, w - 1, h - 1], R, outline=(215, 222, 232, 51), width=int(w * .035))                                                     # côtés : 20 %
+    d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, w - 1, h - 1], R, outline=(170, 230, 255, 51), width=int(w * .035))                                                     # côtés : 20 %
     d.rounded_rectangle([w / 2 - w * .17, w * .06, w / 2 + w * .17, w * .06 + w * .085], int(w * .045), fill=(0, 0, 0, 51))                                                    # île : 20 %
     return im
 
@@ -61,63 +61,81 @@ def ui_notifs(w, h, t):
 
 def make_screen(kind, t, pw, ph):
     w, h = pw * S, ph * S
-    if kind == "claude": dev = device_layer(w, h, (60, 40, 70), (20, 20, 28)); ui = ui_claude(w, h, t)
+    if kind == "claude": dev = device_layer(w, h, (30, 70, 120), (14, 24, 48)); ui = ui_claude(w, h, t)
     else: dev = device_layer(w, h, (70, 110, 235), (210, 140, 180)); ui = ui_notifs(w, h, t)
     dev.alpha_composite(ui); a = np.array(dev).astype(np.float32); al = a[..., 3:4] / 255.0
     return cv2.resize(np.concatenate([a[..., :3] * al, al], axis=2), (pw, ph), interpolation=cv2.INTER_AREA)         # RGB prémultiplié + alpha
 
 
-# ------------------------------------------------------------------ lumière : spirale qui sort du téléphone, vers le haut
-def helix(c, E, T, t, turns=4):
-    E, T = np.float32(E), np.float32(T); d = T - E; L = float(np.linalg.norm(d)); tt = d / L; nn = np.float32([-tt[1], tt[0]]); N = 420; prev = None
-    for j in range(N + 1):
-        s = j / N; r = 10 + 54 * math.sin(math.pi * s) ** 0.9; phi = 2 * math.pi * turns * s - t * 5.0
-        p = E + d * s + nn * r * math.cos(phi) + tt * r * 0.55 * abs(math.sin(phi)) * 0 + tt * r * 0.4 * math.sin(phi); front = math.sin(phi) > 0
-        if prev is not None:
-            a = (0.95 if front else 0.45) * clamp(s * 12); col = tuple(int(v * a) for v in (CY if front else (70, 150, 200)))
-            cv2.line(c, tuple(prev.astype(int)), tuple(p.astype(int)), col, 7 if front else 4, cv2.LINE_AA)
-        prev = p
-    for k in range(4):                                                                                  # anneaux posés sur l'écran du téléphone, centrés sur la source
-        rr = 12 + k * 10; cv2.ellipse(c, (int(E[0]), int(E[1])), (rr * 2, int(rr * 0.8)), -25, 0, 360, tuple(int(v * (1 - k * .17)) for v in CY), 2, cv2.LINE_AA)
+# ------------------------------------------------------------------ lumière : projection depuis le téléphone (pas de spirale), étoiles en croix
+def cross_star(c, x, y, r, col, th=2):
+    """étoile en croix à 4 branches (✦) : branches fines et longues + petit cœur lumineux."""
+    pts = [(x, y - r), (x + r * .16, y - r * .16), (x + r, y), (x + r * .16, y + r * .16), (x, y + r), (x - r * .16, y + r * .16), (x - r, y), (x - r * .16, y - r * .16)]
+    cv2.fillPoly(c, [np.int32(pts)], col, cv2.LINE_AA); cv2.circle(c, (int(x), int(y)), max(1, int(r * .16)), (255, 255, 255), -1, cv2.LINE_AA)
 
 
-def sparkle_box(c, x, y, tw, th, col, n=12, seed=0):
+def sparkle_box(c, x, y, tw, th, col, n=10, seed=0):
+    """étincelles collées au chiffre : petits traits + étoiles en croix."""
     rng = np.random.default_rng(seed)
     for i in range(n):
-        a = 2 * math.pi * i / n + rng.uniform(-.15, .15); rx, ry = tw / 2 + 10, th / 2 + 8; px, py = x + rx * math.cos(a), y + ry * math.sin(a); L1 = rng.uniform(10, 18)
+        a = 2 * math.pi * i / n + rng.uniform(-.15, .15); rx, ry = tw / 2 + 10, th / 2 + 8; px, py = x + rx * math.cos(a), y + ry * math.sin(a); L1 = rng.uniform(8, 14)
         cv2.line(c, (int(px), int(py)), (int(px + L1 * math.cos(a)), int(py + L1 * math.sin(a))), col, 2, cv2.LINE_AA)
-    for i in range(4): cv2.circle(c, (int(x + rng.uniform(-tw / 2 - 14, tw / 2 + 14)), int(y + rng.uniform(-th / 2 - 12, th / 2 + 12))), 2, col, -1, cv2.LINE_AA)
+    for r, (dx, dy) in zip((15, 11, 9, 13, 8), ((-tw / 2 - 18, -th / 2 - 4), (tw / 2 + 20, -th / 2 - 8), (tw / 2 + 8, th / 2 + 12), (-tw / 2 + 24, th / 2 + 18), (tw / 4, -th / 2 - 22))): cross_star(c, x + dx, y + dy, r, col)
 
 
-def quad_of(cx, cy, pw, ph, roll):
+def quad_of(cx, cy, pw, ph, roll, sc=1.0):
     R = np.float32([[math.cos(roll), -math.sin(roll)], [math.sin(roll), math.cos(roll)]]); sq = 0.965
-    return np.float32([(-pw / 2 * sq, -ph / 2), (pw / 2 * sq, -ph / 2), (pw / 2, ph / 2), (-pw / 2, ph / 2)]) @ R.T + np.float32([cx, cy])
+    return np.float32([(-pw / 2 * sq * sc, -ph / 2 * sc), (pw / 2 * sq * sc, -ph / 2 * sc), (pw / 2 * sc, ph / 2 * sc), (-pw / 2 * sc, ph / 2 * sc)]) @ R.T + np.float32([cx, cy])
+
+
+def eo(x): return 1 - (1 - clamp(x)) ** 3
 
 
 def build(orig, ex, ey, t):
     base = 255 * (orig.astype(np.float32) / 255.0) ** 2.2 * np.float32([1.12, 1.0, 0.86]) * 0.95                       # étalonnage sombre et froid
-    pw, ph = 300, 650
-    cA, cB = (ex + 300, ey - 500), (ex + 640, ey - 780)                                                                # deux écrans SÉPARÉS
-    qA, qB = quad_of(cA[0], cA[1], pw, ph, math.radians(8)), quad_of(cB[0], cB[1], pw, ph, math.radians(-5))
-    C = np.zeros((H, W, 3), np.uint8); BLc = qA[3] + np.float32([8, -4])
-    helix(C, (ex, ey - 30), BLc, t)
-    # montants verts (étincelles collées)
-    im = Image.fromarray(C); d = ImageDraw.Draw(im); PM = Image.new("L", (W, H), 0); pd = ImageDraw.Draw(PM)
-    pops = [("+14,90 €", (cA[0] - 300, cA[1] - 190), 0), ("+32,90 €", (cA[0] - 270, cA[1] - 480), 1), ("+49,90 €", (cA[0] - 330, cA[1] + 80), 2), ("+116 €", (cB[0] - 70, cB[1] + 450), 3)]
-    boxes = []
-    for s, (x, y), sd in pops:
-        d.text((x, y), s, font=F(46, "SemiBold"), fill=GRN, anchor="mm"); pd.text((x, y), s, font=F(46, "SemiBold"), fill=255, anchor="mm", stroke_width=6); boxes.append((x, y, d.textlength(s, font=F(46, "SemiBold")), 46, sd))
+    pw, ph = 330, 715; E = np.float32([ex, ey - 20])
+    e = eo((t - 1.0) / 1.4); cA = np.float32([ex + 235, ey - 420]); cc = E + (cA - E) * e                                # l'écran SORT du téléphone et monte
+    qA = quad_of(cc[0], cc[1], pw, ph, math.radians(8) * e, lerp(0.10, 1.0, e))
+    C = np.zeros((H, W, 3), np.uint8)
+    # projection : source lumineuse sur l'écran du téléphone + cône très doux jusqu'au bas de l'hologramme
+    cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([E + [-55, 25], E + [55, -5], qA[2], qA[3]]), 255); cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 18)
+    yy = np.arange(H, dtype=np.float32)[:, None]; k = np.clip((E[1] + 40 - yy) / max(1.0, E[1] - qA[3][1] + 40), 0, 1); cone = cone * (1.0 - 0.45 * k) * clamp(e * 3)
+    glow = np.zeros((H, W), np.float32); cv2.ellipse(glow, (int(E[0]), int(E[1])), (95, 52), -25, 0, 360, 1.0, -1); glow = cv2.GaussianBlur(glow, (0, 0), 26) * (0.55 + 0.45 * clamp(e * 2))
+    Cf0 = (cone[..., None] * np.float32([255, 215, 110]) * 0.55 + glow[..., None] * np.float32([255, 225, 140]) * 0.75)                                          # BGR
+    # montants verts (étincelles + étoiles en croix)
+    GRN_ = GRN; im = Image.fromarray(C); d = ImageDraw.Draw(im); PM = Image.new("L", (W, H), 0); pd = ImageDraw.Draw(PM)
+    pops = [("+14,90 €", (cA[0] - 330, cA[1] - 150), 0), ("+32,90 €", (cA[0] - 300, cA[1] - 430), 1), ("+49,90 €", (cA[0] - 340, cA[1] + 140), 2), ("+116 €", (cA[0] + 290, cA[1] - 230), 3)]
+    boxes = []; pa = clamp((t - 2.0) / 0.5)
+    for s_, (x, y), sd in pops:
+        if pa > 0: d.text((x, y), s_, font=F(46, "SemiBold"), fill=tuple(int(v * pa) for v in GRN_), anchor="mm"); pd.text((x, y), s_, font=F(46, "SemiBold"), fill=int(255 * pa), anchor="mm", stroke_width=6); boxes.append((x, y, d.textlength(s_, font=F(46, "SemiBold")), 46, sd))
     C = np.array(im)
-    for x, y, tw, th, sd in boxes: sparkle_box(C, x, y, tw, th, GRN, 12, sd)
-    for k in range(2): cv2.polylines(C, [np.int32([(cB[0] - 22, cB[1] - 395 + 30 + k * 34), (cB[0], cB[1] - 395 + k * 34), (cB[0] + 22, cB[1] - 395 + 30 + k * 34)])], False, CY, 4, cv2.LINE_AA)   # ↑↑
-    Cf = C.astype(np.float32)[..., ::-1]; PMk = np.array(PM).astype(np.float32) / 255.0
-    # écrans : RGBA prémultiplié, mis en perspective
-    out = base.copy(); hull_pts = np.vstack([qA, qB, [(ex, ey - 60), (cA[0] - 420, cA[1] - 520), (cA[0] - 420, cA[1] + 130)]]).astype(np.float32)
-    vm = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(vm, cv2.convexHull(hull_pts).astype(np.int32), 255); vm = cv2.GaussianBlur(vm.astype(np.float32) / 255.0, (0, 0), 70)
-    halo = np.clip(np.maximum(vm * 0.62, cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4), 0, 0.85); out = out * (1 - halo[..., None])                                       # voile sombre diffus (lisibilité)
-    for kind, quad in (("claude", qA), ("notifs", qB)):
-        tex = make_screen(kind, t + 5.0, pw, ph); M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), quad.astype(np.float32))
-        wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR); A = wp[..., 3:4]; out = out * (1 - A) + wp[..., :3][..., ::-1]                                    # RGB -> BGR
+    for x, y, tw, th, sd in boxes: sparkle_box(C, x, y, tw, th, tuple(int(v * pa) for v in GRN_), 10, sd)
+    PMk = np.array(PM).astype(np.float32) / 255.0
+    # notifications : cartes qui PARTENT VERS LE HAUT depuis le haut de l'écran (pas un 2e téléphone), sans bord
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nd = ImageDraw.Draw(im, "RGBA"); topc = (qA[0] + qA[1]) / 2
+    for kcard in range(6):
+        t0 = 2.3 + 0.34 * kcard; age = t - t0
+        if age < 0: continue
+        wd = 440 - kcard * 10; hh = 68; y = topc[1] - 60 - age * 250; x0 = topc[0] - wd / 2 + age * 4; fade = clamp(age / 0.25) * clamp(1.0 - (age - 1.9) / 1.5)
+        if fade <= 0.02 or y < -40: continue
+        nd.rounded_rectangle([x0, y - hh / 2, x0 + wd, y + hh / 2], 22, fill=(225, 240, 250, int(70 * fade)))
+        nd.rounded_rectangle([x0 + 14, y - 19, x0 + 52, y + 19], 10, fill=(150, 191, 71, int(255 * fade))); nd.text((x0 + 33, y), "S", font=F(23, "ExtraBold"), fill=(255, 255, 255, int(255 * fade)), anchor="mm")
+        nd.text((x0 + 68, y - 12), "Shopify · maintenant", font=F(14), fill=(235, 245, 250, int(235 * fade)), anchor="lm"); nd.text((x0 + 68, y + 12), ["Nouvelle commande · 14,90 €", "Nouvelle commande · 32,90 €", "Nouvelle commande · 49,90 €", "Nouvelle commande · 14,90 €", "Nouvelle commande · 116,00 €", "Nouvelle commande · 32,90 €"][kcard], font=F(20, "SemiBold"), fill=(255, 255, 255, int(255 * fade)), anchor="lm")
+    nr = np.array(im).astype(np.float32); nA = nr[..., 3:4] / 255.0; nC = nr[..., :3][..., ::-1] * nA
+    for kk in range(2): cv2.polylines(C, [np.int32([(topc[0] + 250 - 20, topc[1] - 330 + 30 + kk * 32), (topc[0] + 250, topc[1] - 330 + kk * 32), (topc[0] + 250 + 20, topc[1] - 330 + 30 + kk * 32)])], False, tuple(int(v * clamp((t - 3.0) / 0.6)) for v in CY), 4, cv2.LINE_AA)
+    Cf = np.maximum(C.astype(np.float32)[..., ::-1], 0)
+    # voile sombre diffus derrière l'ensemble (lisibilité), puis écran d'iPhone (fond/côtés 20 %, interface 100 %)
+    far = np.float32([(cA[0] - 440, cA[1] - 500), (cA[0] - 440, cA[1] + 200), (topc[0] - 250, topc[1] - 520), (topc[0] + 250, topc[1] - 520)]); far = E + (far - E) * e                  # le voile grandit avec l'écran
+    hull_pts = np.vstack([qA, [(ex - 20, ey - 60)], far]).astype(np.float32)
+    vm = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(vm, cv2.convexHull(hull_pts).astype(np.int32), 255); vm = cv2.GaussianBlur(vm.astype(np.float32) / 255.0, (0, 0), 70) * clamp(e * 2)
+    halo = np.clip(np.maximum(vm * 0.6, np.maximum(cv2.GaussianBlur(PMk, (0, 0), 9) * 1.4, cv2.GaussianBlur(nA[..., 0], (0, 0), 14) * 0.8)), 0, 0.85); out = base * (1 - halo[..., None])
+    tex = make_screen("claude", max(0.0, t - 0.8), pw, ph); ramp = np.clip((1 - np.linspace(0, 1, ph)) / 0.26, 0, 1)[:, None, None] ** 1.1                           # bas de l'écran fondu dans le téléphone
+    scan = (0.90 + 0.10 * np.sin(np.arange(ph, dtype=np.float32) * 0.9 - t * 14))[:, None, None]; flick = 0.94 + 0.06 * math.sin(t * 37)                     # lignes de balayage + léger scintillement
+    tex = tex * ramp * scan * flick; tex = tex * clamp(e * 2.5)
+    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (pw, 0), (pw, ph), (0, ph)]), qA.astype(np.float32)); wp = cv2.warpPerspective(tex, M, (W, H), flags=cv2.INTER_LINEAR)
+    out = out * (1 - wp[..., 3:4]) + wp[..., :3][..., ::-1]
+    out = out * (1 - nA) + nC                                                                                                                                  # cartes de notification
+    out = out + Cf0                                                                                                                                            # lumière de projection (additive)
     lineA = np.clip(Cf.max(axis=2) / 255.0 * 1.25, 0, 1)[..., None]; out = out * (1 - lineA) + Cf
     Cc = Cf * (1 - np.clip((Cf.min(axis=2) - 90) / 100.0, 0, 1)[..., None]); out = out + cv2.GaussianBlur(Cc, (0, 0), 8) * 0.9 + cv2.GaussianBlur(Cc, (0, 0), 22) * 0.45
     return np.clip(out, 0, 255).astype(np.uint8)
