@@ -269,7 +269,8 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_voice.wav", "-i", "/tmp/_d_music.wav", "-i", "/tmp/_d_fx.wav", "-filter_complex", fc, "-map", "[o]", "-ar", "44100", "/tmp/_d_pre.wav"], check=True)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", "/tmp/_d_pre.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
     m = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
-    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.84")
+    gain = -14.0 - float(m["input_i"])   # gain fixe vers -14 LUFS, puis limiteur à -1,5 dB (level=0 : pas de renormalisation)
+    ln = f"volume={gain:.2f}dB,alimiter=limit=0.84:attack=3:release=60:level=0"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_pre.wav", "-af", ln, "-ar", "44100", "/tmp/_d_mix.wav"], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_video.mp4", "-i", "/tmp/_d_mix.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_path], check=True)
     print("ok", out_path, "durée %.2f" % total)
