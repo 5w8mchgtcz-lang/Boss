@@ -19,7 +19,7 @@ SCN = {
     1: dict(appear=4.0, present=[(30.2, 999.0)], listen=[(7.0, 14.0)], speak=[(5.0, 7.2), (15.4, 21.8), (31.2, 33.6)],
             site=(31.0, 1.5, 999.0), swipes=[], creas=None,
             status=[(5.5, "J'écoute…"), (14.0, "Je traite…"), (25.0, "Création…")]),
-    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.5), (20.4, 23.2), (37.6, 40.3)],
+    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.5), (20.4, 23.2), (37.3, 40.3)],
             site=(-5.0, 0.1, 7.4), swipes=[0.3, 1.4, 2.5, 3.5], creas=dict(t0=20.4, gap=0.55, grow=1.1, send=33.0, sgap=0.45, fly=0.95, end=40.5),
             status=[(0.0, "Boutique prête"), (8.7, "J'écoute…"), (20.0, "Création…"), (33.0, "Envoi…"), (38.6, "Envoyé ✓")]),
 }
@@ -180,6 +180,8 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 22) * ap * 0.55
     out = out + glow[..., None] * np.float32([255, 215, 110]) * 0.70 + cone[..., None] * np.float32([255, 200, 90]) * 0.40
     pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
+    gr = rig.h0 * rig.k / 820.0; szk = min(1.0, max(0.8, gr * 1.25))               # échelle de la fille ; les cartes la suivent (positions relatives à ses pieds)
+    orb = (cx - 217.0 * gr, by - 655.0 * gr, ORBIT[2] * gr, ORBIT[3] * gr); site_fin = (cx - 207.0 * gr, by - 805.0 * gr)
     if u > 0:
         sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
         vis = np.clip((yv - front) / 0.05, 0, 1); bar = np.exp(-((yv - front) / 0.010) ** 2) * (1.0 if u < 1 else 0.0)
@@ -195,11 +197,11 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     # --- le site Shopify : naît dans la paume gauche, grossit de façon exponentielle, puis défile sous ses balayages
     st0, sdur, send = cfg["site"]; us = clamp((t - st0) / sdur); fo = clamp((send - t) / 0.7)
     if us > 0 and fo > 0:
-        s0 = 0.03; scl = s0 ** (1.0 - us); e = (scl - s0) / (1.0 - s0); hx, hy = pal["L"]; fx, fy = 650.0, 640.0
+        s0 = 0.03; scl = s0 ** (1.0 - us); e = (scl - s0) / (1.0 - s0); hx, hy = pal["L"]; fx, fy = site_fin
         cxs = lerp(hx, fx, e); cys = lerp(hy, fy, e) - 70 * math.sin(math.pi * e); yaw = -24.0 * sm(us * 1.4)
         if send - t < 0.7: cxs, cys = lerp(hx, cxs, fo), lerp(hy, cys, fo); scl *= (0.2 + 0.8 * fo)                               # il se range dans sa main
         tt = sum(SWIPE_ADV * sm((t - s0_) / SWIPE_DUR) for s0_ in cfg["swipes"]) if cfg["swipes"] else (0.0 if cfg["appear"] is not None else SWIPE_ADV * len(SCN[2]["swipes"]))
-        tex = site_card(site_cap, tt / 1.3, 300, 510); q, _ = quad(cxs, cys, 300 * scl, 510 * scl, yaw + 24.0 * (1 - sm(us)))
+        tex = site_card(site_cap, tt / 1.3, 300, 510); q, _ = quad(cxs, cys, 300 * szk * scl, 510 * szk * scl, yaw + 24.0 * (1 - sm(us)))
         blit(out, tex, q, alpha=sm(us * 3.0) * fo, glow=0.35)
         trail = np.zeros((H, W, 3), np.uint8); cv2.line(trail, (int(hx), int(hy)), (int(cxs), int(cys)), (255, 225, 120), 3, cv2.LINE_AA); cv2.circle(trail, (int(hx), int(hy)), int(10 + 16 * (1 - us)), (255, 245, 200), -1, cv2.LINE_AA)
         out = out + (cv2.GaussianBlur(trail.astype(np.float32), (0, 0), 6) * 0.9 + trail.astype(np.float32) * 0.5) * (1 - us) * fo
@@ -214,7 +216,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             s_ = crea_state(c, t, i)
             if s_: st.append((i, s_))
         for i, s_ in st:
-            th = 2 * math.pi * (t - c["t0"]) / 4.2 + i * 2 * math.pi / 3; ox, oy, rx, ry = ORBIT
+            th = 2 * math.pi * (t - c["t0"]) / 4.2 + i * 2 * math.pi / 3; ox, oy, rx, ry = orb
             tx, ty = ox + rx * math.sin(th), oy - ry * math.cos(th) - 40 * math.sin(2 * math.pi * 0.7 * t + i)
             depth = math.cos(th); sc = 0.88 + 0.16 * depth; yaw = 62.0 * math.sin(th * 0.9 + 0.6) + 14.0 * math.sin(t * 1.7 + i)
             hx, hy = pal["L" if i != 1 else "R"]; e0 = s_["u"]; sg = 0.04 ** (1.0 - e0); eg = (sg - 0.04) / 0.96
@@ -224,7 +226,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
                 yaw = lerp(yaw, 0.0, ev)
             order.append((depth if s_["v"] <= 0 else 2.0, i, px, py, sc, yaw, s_))
         for _, i, px, py, sc, yaw, s_ in sorted(order):
-            q, _ = quad(px, py, CW * sc, CH * sc, yaw); blit(out, cards[i], q, alpha=sm(s_["u"] * 3.0) * (1.0 - clamp((s_["v"] - 0.85) / 0.15)), glow=0.55)
+            q, _ = quad(px, py, CW * szk * sc, CH * szk * sc, yaw); blit(out, cards[i], q, alpha=sm(s_["u"] * 3.0) * (1.0 - clamp((s_["v"] - 0.85) / 0.15)), glow=0.55)
             if 0 < s_["u"] < 1:                                                          # halo à la naissance dans la paume
                 hx, hy = pal["L" if i != 1 else "R"]; out = out + np.exp(-(((xx - hx) / 45) ** 2 + ((yy - hy) / 45) ** 2))[..., None] * np.float32([255, 240, 170]) * (1 - s_["u"]) * 0.9
         for i in range(3):                                                               # icônes des réseaux : apparaissent quand la carte s'envole
@@ -268,7 +270,7 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=820); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true")
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true")
     a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas]; icn = icons(); P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
