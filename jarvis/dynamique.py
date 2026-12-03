@@ -14,11 +14,6 @@ SX = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratch
 W, H, FPS, SR = 1080, 1920, 30, 44100
 FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"; FONT_K = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 YELLOW = (255, 214, 0)
-# répliques de Claude (la petite fille) : sous-titres bleus lumineux, comme l'hologramme
-CLAUDE = {"BONJOUR NO SLEEPIN", "JE T'ÉCOUTE", "J'AI TROUVÉ", "LES SEMELLES CLOUD 4D", "62 % DE MARGE", "ET LA TENDANCE EXPLOSE",
-          "JE CONSTRUIS", "TA BOUTIQUE", "VOILÀ TA BOUTIQUE", "REGARDE", "TROIS CRÉATIVES", "PRÊTES À VENDRE", "MAINTENANT,",
-          "JE VAIS ALLER", "SUR FACEBOOK,", "INSTAGRAM ET TIKTOK", "C'EST ENVOYÉ,", "NO SLEEPIN", "ENVOYÉ",
-          "COMMENTE PROTOCOLE", "ET JE T'ENVOIE", "LE GUIDE À SUIVRE"}
 
 # ---- montage v8 : ce que gardait chaque plan (pour convertir la ligne de temps T du montage v8 en (plan, temps source))
 CUTS = {1: [(0.0, 7.4), (8.15, 26.1), (26.75, 30.7), (31.0, 34.6)], 2: [(0.0, 8.1), (9.05, 25.6), (27.5, 31.7), (32.5, 40.27)]}
@@ -30,26 +25,28 @@ for _c in (1, 2):
 SEG_T = [(0.00, 7.35), (7.40, 13.60), (14.30, 21.15), (21.20, 22.95), (24.00, 29.35), (31.30, 37.00), (37.65, 38.95),
          (41.50, 45.15), (47.80, 51.30), (52.40, 56.90), (61.85, 69.52)]
 
-# ---- sous-titres (T, T, texte, mots clés en jaune) : 1 à 4 mots, MAJUSCULES
+# ---- sous-titres (T, T, texte, mots clés, locuteur L = Lucas / C = Claude) : petits, 1 ligne de préférence, 2 max
 SUBS = [
-    (0.00, 1.05, "DONC LÀ, J'AI PARLÉ", []), (1.05, 2.00, "À MON MEILLEUR AMI", ["MEILLEUR", "AMI"]), (2.10, 3.10, "MON DATE DE CE SOIR", []), (3.20, 4.00, "C'EST CLAUDE", ["CLAUDE"]),
-    (4.95, 6.20, "BONJOUR NO SLEEPIN", ["NO", "SLEEPIN"]), (6.25, 7.30, "JE T'ÉCOUTE", []),
-    (7.50, 8.40, "CLAUDE, TU PEUX", ["CLAUDE,"]), (8.40, 9.60, "ME TROUVER UN PRODUIT", ["PRODUIT"]), (9.60, 10.50, "VIRAL", ["VIRAL"]),
-    (10.50, 11.15, "QUI VA FAIRE", []), (11.15, 11.90, "DE GROSSES MARGES", ["MARGES"]), (11.90, 12.55, "QUI VA ME RAPPORTER", []), (12.55, 13.20, "BEAUCOUP D'ARGENT", ["D'ARGENT"]), (13.20, 13.60, "S'IL TE PLAÎT", []),
-    (14.55, 15.45, "J'AI TROUVÉ", []), (15.45, 16.95, "LES SEMELLES CLOUD 4D", ["CLOUD", "4D"]), (17.80, 19.35, "62 % DE MARGE", ["62", "%"]), (19.40, 20.95, "ET LA TENDANCE EXPLOSE", ["EXPLOSE"]),
-    (21.30, 21.95, "J'AIME BIEN", []), (21.95, 22.95, "CE QU'ELLE PROPOSE", []),
-    (24.15, 25.15, "ON VA PARTIR SUR ÇA", []), (25.20, 26.40, "FAIS-MOI UNE BOUTIQUE", ["BOUTIQUE"]), (26.40, 27.40, "SHOPIFY, S'IL TE PLAÎT", ["SHOPIFY,"]), (27.40, 29.35, "QUI VEND UN MAX", ["MAX"]),
-    (31.45, 32.05, "JE CONSTRUIS", []), (32.05, 32.75, "TA BOUTIQUE", ["BOUTIQUE"]), (33.20, 34.60, "VOILÀ TA BOUTIQUE", ["BOUTIQUE"]), (34.80, 35.50, "REGARDE", ["REGARDE"]),
-    (37.80, 38.90, "OK, C'EST COOL", ["COOL"]),
-    (41.55, 42.55, "MAINTENANT,", []), (42.60, 43.90, "IL FAUT FAIRE DES PUBS", ["PUBS"]), (43.90, 44.55, "QUE LES GENS VIENNENT", []), (44.55, 45.15, "SUR MA BOUTIQUE", ["BOUTIQUE"]),
-    (47.85, 49.45, "TU PEUX FAIRE DES PUBS", ["PUBS"]), (49.50, 50.45, "QUI DONNENT ENVIE", ["ENVIE"]), (50.45, 51.30, "AUX GENS D'ACHETER", ["D'ACHETER"]),
-    (52.60, 54.00, "TROIS CRÉATIVES", ["CRÉATIVES"]), (54.10, 56.90, "PRÊTES À VENDRE", ["VENDRE"]),
-    (61.90, 62.90, "MAINTENANT,", []), (62.90, 63.75, "JE VAIS ALLER", []), (63.80, 65.00, "SUR FACEBOOK,", ["FACEBOOK,"]), (65.05, 66.35, "INSTAGRAM ET TIKTOK", ["INSTAGRAM", "TIKTOK"]),
-    (66.40, 68.05, "C'EST ENVOYÉ,", ["ENVOYÉ,"]), (68.20, 69.50, "NO SLEEPIN", ["NO", "SLEEPIN"]),
+    (0.00, 2.00, "Donc là, j'ai parlé à mon meilleur ami", [], "L"), (2.10, 4.00, "Mon date de ce soir : c'est Claude", ["Claude"], "L"),
+    (4.95, 7.30, "Bonjour No Sleepin, je t'écoute.", [], "C"),
+    (7.50, 10.50, "Claude, tu peux me trouver un produit viral", ["viral"], "L"),
+    (10.50, 11.90, "qui va faire de grosses marges", [], "L"), (11.90, 13.60, "qui va me rapporter beaucoup d'argent, s'il te plaît", [], "L"),
+    (14.55, 16.95, "J'ai trouvé : les semelles Cloud 4D.", ["Cloud", "4D"], "C"),
+    (17.80, 20.95, "62 % de marge, et la tendance explose.", ["62", "%"], "C"),
+    (21.30, 22.95, "J'aime bien ce qu'elle propose", [], "L"),
+    (24.15, 25.15, "On va partir sur ça.", [], "L"), (25.20, 27.40, "Fais-moi une boutique Shopify, s'il te plaît,", ["Shopify"], "L"),
+    (27.40, 29.35, "qui vend un max", [], "L"),
+    (31.45, 32.75, "Je construis ta boutique…", [], "C"), (33.20, 35.50, "Voilà ta boutique. Regarde.", [], "C"),
+    (37.80, 38.90, "OK, c'est cool.", [], "L"),
+    (41.55, 43.90, "Maintenant, il faut faire des pubs", [], "L"), (43.90, 45.15, "que les gens viennent sur ma boutique", [], "L"),
+    (47.85, 51.30, "Tu peux faire des pubs qui donnent envie aux gens d'acheter ?", [], "L"),
+    (52.60, 56.90, "Trois créatives, prêtes à vendre.", [], "C"),
+    (61.90, 65.00, "Maintenant, je vais aller sur Facebook,", [], "C"), (65.05, 66.35, "Instagram et TikTok.", [], "C"),
+    (66.40, 69.50, "C'est envoyé, No Sleepin.", [], "C"),
 ]
-FINAL_SUBS = [(1.70, 3.00, "COMMENTE PROTOCOLE", ["PROTOCOLE"]), (3.05, 4.00, "ET JE T'ENVOIE", []), (4.00, 5.40, "LE GUIDE À SUIVRE", ["GUIDE"])]
+FINAL_SUBS = [(1.70, 3.00, "Commente PROTOCOLE,", ["PROTOCOLE,"], "C"), (3.05, 5.40, "et je t'envoie le guide à suivre !", [], "C")]
 # ---- plans d'impact (T, mot géant)
-IMPACTS = [(9.95, "VIRAL"), (17.85, "62 % DE MARGE"), (67.35, "ENVOYÉ")]
+IMPACTS = [(9.95, ""), (17.85, ""), (67.35, "")]      # punch zoom + flash, sans texte
 # ---- bruitages ponctuels (T, nom, volume)
 POPS = [(15.55, "pop", 0.35), (29.40, "pop", 0.35), (52.45, "pop", 0.35)]
 WHOOSH_APPEAR = 3.70                                    # la petite fille sort du téléphone
@@ -79,36 +76,45 @@ def ease_out_back(u):
     u = min(1.0, max(0.0, u)); return 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2
 
 
-def render_text(text, keys, size, stroke, maxw=980, claude=False):
-    """texte MAJUSCULES, une ligne -> RGBA (PIL).
+def _lines(f, words, maxw):
+    """1 ligne si elle tient, sinon 2 lignes équilibrées."""
+    wsp = f.getlength(" "); L = lambda ws_: f.getlength(" ".join(ws_))
+    if L(words) <= maxw or len(words) < 2: return [words]
+    best = min(range(1, len(words)), key=lambda k: max(L(words[:k]), L(words[k:])))
+    return [words[:best], words[best:]]
+
+
+def render_text(text, keys, size, stroke, maxw=960, claude=False):
+    """sous-titre -> RGBA (PIL), 1 ligne de préférence, 2 max.
     normal : blanc + contour noir, mots clés en jaune.  claude : cyan clair, liseré bleu, halo bleu lumineux, mots clés blancs."""
+    words = text.split(" ")
     while True:
-        f = ImageFont.truetype(FONT, size); words = text.split(" ")
-        wsp = f.getlength(" "); ws = [f.getlength(w) for w in words]; tw = sum(ws) + wsp * (len(words) - 1)
-        if tw <= maxw or size < 40: break
-        size -= 4
-    ph = int(size * 1.5); pad = stroke + 6 + (int(size * 0.55) if claude else 0)
-    sz = (int(tw) + 2 * pad, ph + 2 * pad)
-    im = Image.new("RGBA", sz, (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = pad
+        f = ImageFont.truetype(FONT, size); lines = _lines(f, words, maxw)
+        if max(f.getlength(" ".join(l)) for l in lines) <= maxw or size < 30: break
+        size -= 2
+    wsp = f.getlength(" "); lh = int(size * 1.22); pad = stroke + 6 + (int(size * 0.6) if claude else 0)
+    tw = max(f.getlength(" ".join(l)) for l in lines)
+    sz = (int(tw) + 2 * pad, lh * len(lines) + 2 * pad)
+
+    def draw(dr, fill_fn, sw, sf):
+        for li, l in enumerate(lines):
+            x = pad + (tw - f.getlength(" ".join(l))) / 2; y = pad + lh * li + lh // 2
+            for w in l:
+                dr.text((x, y), w, font=f, fill=fill_fn(w), anchor="lm", stroke_width=sw, stroke_fill=sf); x += f.getlength(w) + wsp
     if not claude:
-        for w, wl in zip(words, ws):
-            col = YELLOW if w in keys else (255, 255, 255)
-            d.text((x, pad + ph // 2), w, font=f, fill=col, anchor="lm", stroke_width=stroke, stroke_fill=(0, 0, 0)); x += wl + wsp
-        return im
-    # halo : masque du texte épaissi, flou large + flou serré
-    m = Image.new("L", sz, 0); dm = ImageDraw.Draw(m)
-    for w, wl in zip(words, ws):
-        dm.text((x, pad + ph // 2), w, font=f, fill=255, anchor="lm", stroke_width=stroke, stroke_fill=255); x += wl + wsp
-    g = (np.array(m.filter(ImageFilter.GaussianBlur(size * 0.24)), np.float32) * 1.35
-         + np.array(m.filter(ImageFilter.GaussianBlur(size * 0.08)), np.float32) * 0.9)
+        sh = Image.new("RGBA", sz, (0, 0, 0, 0)); draw(ImageDraw.Draw(sh), lambda w: (0, 0, 0, 255), stroke + 2, (0, 0, 0, 255))
+        a = np.array(sh.filter(ImageFilter.GaussianBlur(size * 0.12))); a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8)
+        txt = Image.new("RGBA", sz, (0, 0, 0, 0))
+        draw(ImageDraw.Draw(txt), lambda w: YELLOW if w in keys else (255, 255, 255), stroke, (0, 0, 0))
+        return Image.alpha_composite(Image.fromarray(a, "RGBA"), txt)
+    m = Image.new("L", sz, 0); draw(ImageDraw.Draw(m), lambda w: 255, stroke, 255)
+    g = (np.array(m.filter(ImageFilter.GaussianBlur(size * 0.30)), np.float32) * 1.4
+         + np.array(m.filter(ImageFilter.GaussianBlur(size * 0.09)), np.float32) * 0.9)
     glow = np.zeros((sz[1], sz[0], 4), np.uint8); glow[..., 0] = 20; glow[..., 1] = 150; glow[..., 2] = 255
-    glow[..., 3] = np.clip(g, 0, 235).astype(np.uint8)
-    im = Image.fromarray(glow, "RGBA")
-    txt = Image.new("RGBA", sz, (0, 0, 0, 0)); dt = ImageDraw.Draw(txt); x = pad
-    for w, wl in zip(words, ws):
-        col = (255, 255, 255) if w in keys else (170, 238, 255)
-        dt.text((x, pad + ph // 2), w, font=f, fill=col, anchor="lm", stroke_width=max(4, stroke // 2), stroke_fill=(0, 52, 130)); x += wl + wsp
-    return Image.alpha_composite(im, txt)
+    glow[..., 3] = np.clip(g, 0, 225).astype(np.uint8)
+    txt = Image.new("RGBA", sz, (0, 0, 0, 0))
+    draw(ImageDraw.Draw(txt), lambda w: (255, 255, 255) if w in keys else (175, 238, 255), max(3, stroke - 1), (0, 52, 130))
+    return Image.alpha_composite(Image.fromarray(glow, "RGBA"), txt)
 
 
 def overlay(frame, rgba, cx, cy, scale=1.0, alpha=1.0):
@@ -181,17 +187,17 @@ def main():
     cuts.sort(); cut_frames = [(int(round(t * FPS)), k) for t, k in cuts]
     # ---- sous-titres et impacts en temps de sortie
     subs = []
-    for (a, b, txt, keys) in SUBS:
+    for (a, b, txt, keys, who) in SUBS:
         ta, tb = Tout(a), Tout(b)
         if ta is None: ta = Tout(a + 0.15)
         if tb is None: tb = Tout(b - 0.15)
         if ta is None or tb is None: continue
-        subs.append((ta, tb, txt, keys))
-    if final: subs += [(main_dur + a, main_dur + b, t, k) for a, b, t, k in FINAL_SUBS]
-    subs_img = [(ta, tb, render_text(txt, keys, 96, 11, claude=txt in CLAUDE)) for ta, tb, txt, keys in subs]
+        subs.append((ta, tb, txt, keys, who))
+    if final: subs += [(main_dur + a, main_dur + b, t, k, wh) for a, b, t, k, wh in FINAL_SUBS]
+    subs_img = [(ta, tb, render_text(txt, keys, 54, 5, claude=(who == "C"))) for ta, tb, txt, keys, who in subs]
     imps = [(Tout(T), w) for T, w in IMPACTS if Tout(T) is not None]
-    imp_img = {w: render_text(w, [w.split(" ")[0]] if " " not in w else w.split(" ")[:2], 150, 13, 880, claude=w in CLAUDE) for _, w in imps}
-    # ---- vidéo
+    imp_img = {}  # plus de mots géants
+        # ---- vidéo
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", "/tmp/_d_video.mp4"], stdin=subprocess.PIPE)
     state = 0; ci = 0; last_cut_f = -999; rng = np.random.default_rng(1); imp_frames = [(int(round(t * FPS)), w) for t, w in imps]
     for fi, (c, sf, to) in enumerate(frames):
@@ -210,10 +216,10 @@ def main():
         if ik:
             k, w = ik; img = rgb_split(img, 18 * math.exp(-k / 3.5))
             if k < 4: img = np.clip(img.astype(np.float32) * (1 - 0.5 * math.exp(-k / 1.4)) + 255 * 0.5 * math.exp(-k / 1.4), 0, 255).astype(np.uint8)
-            if 1 <= k <= 22: overlay(img, imp_img[w], W // 2, 900, ease_out_back((k - 1) / 5.0) * (1.0 + 0.04 * (k / 22.0)), alpha=min(1.0, (23 - k) / 5.0))
+            if w and 1 <= k <= 22: overlay(img, imp_img[w], W // 2, 900, ease_out_back((k - 1) / 5.0) * (1.0 + 0.04 * (k / 22.0)), alpha=min(1.0, (23 - k) / 5.0))
         for ta, tb, im in subs_img:
-            if ta <= to < tb and not (ik and ik[0] < 24):
-                u = (to - ta) / 0.17; overlay(img, im, W // 2, 1420, 0.82 + 0.18 * ease_out_back(u))
+            if ta <= to < tb:
+                u = (to - ta) / 0.15; overlay(img, im, W // 2, 1470, 0.94 + 0.06 * ease_out_back(u), alpha=min(1.0, u * 1.5))
         # grain léger + contraste
         g = rng.standard_normal((H // 2, W // 2, 1)).astype(np.float32) * 3.2; g = cv2.resize(g[..., 0], (W, H))[..., None]
         img = np.clip((img.astype(np.float32) - 128.0) * 1.04 + 128.0 + g, 0, 255).astype(np.uint8)
