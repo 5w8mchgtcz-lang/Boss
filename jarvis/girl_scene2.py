@@ -200,18 +200,41 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     cx = ax - 60 + 0.8 * math.sin(2 * math.pi * 0.31 * t + 1.0); by = ay + 10 + 1.2 * math.sin(2 * math.pi * 0.55 * t); x0, y0 = rig.place(cx, by); k = rig.k
     spr = cv2.resize(canvas, (int(rig.Wc * k), int(rig.Hc * k)), interpolation=cv2.INTER_AREA); gh, gw = spr.shape[:2]; X0, Y0 = int(x0), int(y0)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    glow = np.exp(-(((xx - ax) / 170) ** 2 + ((yy - ay) / 70) ** 2)) * ap
-    cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([(ax - 60, ay - 10), (ax + 60, ay - 10), (cx + 110, by - gh * 0.55), (cx - 110, by - gh * 0.55)]), 255)
-    cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 22) * ap * 0.55
+    pj = cfg["appear"] is not None; ta = cfg["appear"] if pj else 0.0                                              # projection : elle sort de l'écran du téléphone
+    gk = sm((t - (ta - 0.5)) / 0.9) if pj else 1.0                                                                  # le faisceau monte depuis l'écran
+    fl = math.exp(-((t - (ta - 0.25)) / 0.30) ** 2) if pj else 0.0; fb = math.exp(-((t - (ta + 0.3)) / 0.7) ** 2) if pj else 0.0
+    glow = np.exp(-(((xx - ax) / 170) ** 2 + ((yy - ay) / 70) ** 2)) * ap * (1.0 + 2.2 * fl)
+    top = lerp(ay - 40, by - gh * 0.55, gk); wt = lerp(30.0, 110.0, gk)
+    cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([(ax - 60, ay - 10), (ax + 60, ay - 10), (cx + wt, top), (cx - wt, top)]), 255)
+    cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 22 if not pj else 16) * ap * 0.55 * (1.0 + 1.1 * fb)
     out = out + glow[..., None] * np.float32([255, 215, 110]) * 0.70 + cone[..., None] * np.float32([255, 200, 90]) * 0.40
+    if pj:
+        pr = clamp((t - (ta - 0.3)) / 0.9)
+        if 0 < pr < 1:
+            ring = np.exp(-((np.hypot(xx - ax, (yy - ay) / 0.28) - 30.0 - 260.0 * sm(pr)) / 9.0) ** 2) * (1.0 - pr)                 # onde lumineuse sur l'écran
+            out = out + ring[..., None] * np.float32([255, 225, 120]) * 0.9
+        fo_ = (1.0 - sm((t - (ta + 1.1)) / 1.0)) * sm((t - (ta - 0.4)) / 0.3)
+        if fo_ > 0:                                                                                              # particules de lumière qui montent dans le faisceau
+            P_ = np.zeros((H, W), np.float32); rr = np.random.default_rng(5)
+            for i_ in range(80):
+                ph_ = (t * 0.75 + rr.random()) % 1.0; sx_ = rr.uniform(-1, 1); rad_ = int(rr.integers(1, 4))
+                xp, yp = cx + sx_ * (25.0 + 110.0 * ph_) * gk, (ay - 10) - ph_ * (gh * 0.85) * gk
+                cv2.circle(P_, (int(xp), int(yp)), rad_, float((1.0 - ph_) ** 0.7), -1, cv2.LINE_AA)
+            out = out + (P_ + 1.6 * cv2.GaussianBlur(P_, (0, 0), 4))[..., None] * np.float32([255, 235, 140]) * fo_ * 0.9
     pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
     gr = rig.h0 * rig.k / 820.0; szk = min(1.0, max(0.8, gr * 1.25))               # échelle de la fille ; les cartes la suivent (positions relatives à ses pieds)
     hcx, hcy = X0 + (rig.PAD + 330.0) * k, Y0 - 140.0 * gr; ICONS = [(hcx + dx * gr, hcy + dy * gr) for dx, dy in ICON_OFF]; isz = ICON_SZ * max(gr, 0.85)      # logos juste au-dessus de sa tête
     orb = (cx - 217.0 * gr, by - 655.0 * gr, ORBIT[2] * gr, ORBIT[3] * gr); site_fin = (cx - 207.0 * gr, by - 805.0 * gr)
+    if pj and 0 < u < 1:                                                                                        # elle se déploie depuis l'écran : écrasée au départ, elle s'étire vers le haut
+        e_ = sm(u); sy_ = 0.03 + 0.97 * e_ ** 0.85; sx_ = 0.30 + 0.70 * sm(u ** 0.8)
+        spr = cv2.warpAffine(spr, np.float32([[sx_, 0, (1 - sx_) * gw / 2], [0, sy_, (1 - sy_) * gh]]), (gw, gh), flags=cv2.INTER_LINEAR)
     if u > 0:
-        sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
+        sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32)
+        if pj and u < 1: front = (1.0 - sy_) - 0.02                                                                # la ligne de scan suit le haut de la silhouette qui s'étire
+        else: front = 1.0 - u ** 0.8
         vis = np.clip((yv - front) / 0.05, 0, 1); bar = np.exp(-((yv - front) / 0.010) ** 2) * (1.0 if u < 1 else 0.0)
-        sp = sp * vis[:, None, None] + bar[:, None, None] * np.float32([255, 240, 160])
+        msk = np.clip(cv2.GaussianBlur((spr.max(axis=2) > 12).astype(np.float32), (0, 0), 3) * 1.5, 0, 1)[..., None]   # la ligne ne s'allume que sur la silhouette
+        sp = sp * vis[:, None, None] + bar[:, None, None] * msk * np.float32([255, 240, 160])
         r = np.random.default_rng(int(t * 30) + 11); flick = 1.0 - (0.35 * (1 - u) * float(r.random() > 0.5)) - 0.015 * math.sin(t * 41)
         if u < 0.9 and r.random() < 0.3:
             for _ in range(2): gy_ = int(r.uniform(0, gh - 50)); gh_ = int(r.uniform(8, 36)); sp[gy_:gy_ + gh_] = np.roll(sp[gy_:gy_ + gh_], int(r.choice([-1, 1]) * r.uniform(6, 18)), axis=1)
