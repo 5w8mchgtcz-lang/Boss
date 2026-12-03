@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H, FPS = 1080, 1920, 30
 G = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad/girl"
 FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
-SIZE, STROKE, Y_C, MAXW = 56, 5, 1470, 960
+SIZE, STROKE, Y_C, MAXW = 56, 5, 1690, 960
 CHUNK_MAX = 30          # caractères max par bloc (≈ une ligne)
 WEAK = {"me", "te", "est", "va", "vais", "pour", "à", "a", "de", "du", "un", "une", "le", "la", "les", "mon", "ma", "mes", "ta", "qui", "que", "et", "sur", "des", "aux", "ce", "en", "je", "tu", "il", "on"}
 CYAN = (60, 205, 255)
@@ -169,7 +169,7 @@ def paste(frame, rgba, cx, cy, scale=1.0, alpha=1.0, dx=0):
 
 def layout(words):
     """positions (cx, cy) de chaque mot ; 1 ligne si possible, sinon 2 équilibrées."""
-    sp = _F.getlength(" "); L = [_F.getlength(w) for w in words]
+    sp = _F.getlength(" ") + 2 * STROKE + 4; L = [_F.getlength(w) for w in words]
     def width(a, b): return sum(L[a:b]) + sp * (b - a - 1)
     rows = [(0, len(words))]
     if width(0, len(words)) > MAXW and len(words) > 1:
@@ -198,7 +198,7 @@ def draw_block(frame, blk, t):
         dx = int(6 * math.sin(t * 140.0) * max(0.0, 1 - u_in / 1.6))
     pos = layout([w for w, _, _ in words])
     for (w, t0, t1), (cx, cy) in zip(words, pos):
-        if t < t0: st, al, sc = "next", 0.38, 1.0
+        if t < t0: st, al, sc = "next", 0.45, 1.0
         elif t < t1 + 0.04: st, al = "cur", 1.0; sc = 1.0 + 0.10 * math.exp(-max(0.0, t - t0) / 0.12)
         else: st, al, sc = "past", 1.0, 1.0
         paste(frame, wimg(w, who, st), cx, cy + dy, sc, al * a_blk, dx)
