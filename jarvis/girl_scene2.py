@@ -249,7 +249,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         a = clamp((t - t0) / 0.35) * clamp((t0 + dur - t) / 0.35)
         if a <= 0: return
         s_ = lerp(0.92, 1.0, sm((t - t0) / 0.35)); img = p.resize((int(p.width / S * s_ * PS), int(p.height / S * s_ * PS)), Image.LANCZOS); r_, g_, b_, a_ = img.split()
-        a_ = a_.point(lambda q_: int(q_ * a * (0.93 + 0.07 * math.sin(t * 37)))); lay.alpha_composite(Image.merge("RGBA", (r_, g_, b_, a_)), (int(x), int(y)))
+        a_ = a_.point(lambda q_: int(q_ * a * (0.93 + 0.07 * math.sin(t * 37)))); lay.alpha_composite(Image.merge("RGBA", (r_, g_, b_, a_)), (int(x - p.margin * PS * s_), int(y - p.margin * PS * s_)))
     stt = None
     for ts_, txt in cfg["status"]:
         if t >= ts_: stt = txt
@@ -257,7 +257,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     if cfg["appear"] is not None:
         put(panel(330, 170, "PRODUIT VIRAL", [("Produit", "Semelles Cloud 4D", 0.2), ("Marge estimée", "62 %", 0.8), ("Tendance", "+180 %", 1.4)], t - 15.0), 560, 372, 15.0, 6.2)
         put(panel(330, 126, "AUDIENCE", [("Public", "18 – 45 ans", 0.2), ("Livraison", "Offerte", 0.8)], t - 21.4), 560, 372, 21.4, 4.0)
-    L = np.array(lay).astype(np.float32); la = L[..., 3:4] / 255.0; out = out * (1 - 0.30 * la) + L[..., :3][..., ::-1] * la
+    L = np.array(lay).astype(np.float32); la = L[..., 3:4] / 255.0; out = out * (1 - la) + L[..., :3][..., ::-1] * la
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -285,7 +285,7 @@ def main():
         if fz is None: return f, an
         t_ = i / fps; t0_, t1_, fd = a.freeze[1], a.freeze[2], a.freeze[3]
         if t_ < t0_ or t_ > t1_: return f, an
-        w = sm((t_ - t0_) / max(fd, 1e-3)); return (f.astype(np.float32) * (1 - w) + fz[0] * w).astype(np.uint8), (lerp(an[0], fz[1][0], w), lerp(an[1], fz[1][1], w))
+        w = sm((t_ - t0_) / max(fd, 1e-3)) * (1.0 - sm((t_ - (t1_ - fd)) / max(fd, 1e-3))); return (f.astype(np.float32) * (1 - w) + fz[0] * w).astype(np.uint8), (lerp(an[0], fz[1][0], w), lerp(an[1], fz[1][1], w))
     if a.video:
         os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(",")]
         for i in range(max(0, f0 - 120), f0): rig.advance(i / fps)

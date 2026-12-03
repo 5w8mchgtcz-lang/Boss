@@ -96,18 +96,39 @@ class Rig:
         return cx - self.Wc * self.k / 2, by - self.Hc * self.k, self.k
 
 
-def panel(w, h, title, rows, t_local):
-    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); u = S
-    d.rounded_rectangle([0, 0, w * u - 1, h * u - 1], 18 * u, fill=(40, 120, 180, 70))
-    for y in range(4 * u, h * u - 4 * u, 4 * u): d.line([(10 * u, y), (w * u - 10 * u, y)], fill=(160, 230, 255, 26), width=1)
-    d.rounded_rectangle([0, 0, w * u - 1, h * u - 1], 18 * u, outline=(150, 230, 255, 120), width=int(1.4 * u))
-    d.text((18 * u, 22 * u), title, font=F(15 * u, "Bold"), fill=(150, 240, 255, 255), anchor="lm"); d.line([(18 * u, 38 * u), ((w - 18) * u, 38 * u)], fill=(150, 230, 255, 90), width=1)
-    y = 62
+def panel(w, h, title, rows, t_local, yaw=-24.0):
+    """panneau « verre » pro : fond sombre dégradé, liseré lumineux, reflet, épaisseur (extrusion), perspective 3D et ombre portée.
+    L image renvoyée a une marge (p.margin, en px à l échelle 1) autour du panneau pour l ombre."""
+    u = S; face = Image.new("RGBA", (w * u, h * u), (0, 0, 0, 0)); d = ImageDraw.Draw(face)
+    gy = np.linspace(0, 1, h * u, dtype=np.float32)[:, None, None]; top = np.float32([34, 78, 124]); bot = np.float32([14, 34, 72])           # RGB : dégradé bleu nuit
+    grad = (top * (1 - gy) + bot * gy) * np.ones((1, w * u, 1), np.float32); fill = Image.fromarray(np.dstack([grad, np.full((h * u, w * u), 214, np.float32)]).astype(np.uint8), "RGBA")
+    mask = Image.new("L", (w * u, h * u), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, w * u - 1, h * u - 1], 16 * u, fill=255); face.paste(fill, (0, 0), mask); d = ImageDraw.Draw(face)
+    for y in range(4 * u, h * u - 4 * u, 4 * u): d.line([(10 * u, y), (w * u - 10 * u, y)], fill=(160, 230, 255, 14), width=1)
+    gl = Image.new("RGBA", (w * u, h * u), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl); gd.polygon([(0, 0), (w * u * 0.62, 0), (w * u * 0.38, h * u), (0, h * u)], fill=(255, 255, 255, 20))      # reflet de verre
+    gl.putalpha(Image.fromarray((np.array(gl.split()[3]).astype(np.float32) * (np.array(mask) / 255.0)).astype(np.uint8))); face = Image.alpha_composite(face, gl); d = ImageDraw.Draw(face)
+    d.rounded_rectangle([0, 0, w * u - 1, h * u - 1], 16 * u, outline=(150, 230, 255, 190), width=int(1.6 * u)); d.line([(14 * u, 1.5 * u), ((w - 14) * u, 1.5 * u)], fill=(255, 255, 255, 190), width=int(1.4 * u))   # liseré + arête haute
+    d.ellipse([16 * u, 16 * u, 26 * u, 26 * u], fill=(90, 235, 255, 255)); d.ellipse([13 * u, 13 * u, 29 * u, 29 * u], outline=(90, 235, 255, 90), width=int(1.4 * u))
+    d.text((38 * u, 22 * u), title, font=F(15 * u, "Bold"), fill=(170, 245, 255, 255), anchor="lm"); d.line([(18 * u, 40 * u), ((w - 18) * u, 40 * u)], fill=(150, 230, 255, 100), width=1)
+    y = 64
     for k, v, t0 in rows:
         a = clamp((t_local - t0) / 0.3)
         if a <= 0: continue
-        d.text((18 * u, y * u), k, font=F(15 * u), fill=(215, 240, 255, int(235 * a)), anchor="lm"); d.text(((w - 18) * u, y * u), v, font=F(18 * u, "SemiBold"), fill=(255, 255, 255, int(255 * a)), anchor="rm"); y += 30
-    return im
+        d.text((18 * u, y * u), k, font=F(15 * u), fill=(205, 232, 250, int(235 * a)), anchor="lm"); d.text(((w - 18) * u, y * u), v, font=F(18 * u, "SemiBold"), fill=(255, 255, 255, int(255 * a)), anchor="rm"); y += 30
+    # --- 3D : perspective (rotation autour de l axe vertical) + épaisseur + ombre portée
+    m = 34 * u; Wc, Hc = w * u + 2 * m, h * u + 2 * m; can = np.zeros((Hc, Wc, 4), np.float32); fa = np.array(face).astype(np.float32); fa[..., :3] *= fa[..., 3:4] / 255.0; can[m:m + h * u, m:m + w * u] = fa
+    th = math.radians(yaw); f = 900.0 * u; cx, cy = m + w * u / 2.0, m + h * u / 2.0; src = np.float32([[m, m], [m + w * u, m], [m + w * u, m + h * u], [m, m + h * u]]); dst = []
+    for px, py in src:
+        x, yy = px - cx, py - cy; z = x * math.sin(th); xr = x * math.cos(th); sc = f / (f + z); dst.append((cx + xr * sc, cy + yy * sc))
+    can = cv2.warpPerspective(can, cv2.getPerspectiveTransform(src, np.float32(dst)), (Wc, Hc), flags=cv2.INTER_LINEAR)
+    sil = np.clip(can[..., 3] / 255.0, 0, 1); ext = np.zeros((Hc, Wc), np.float32); layers = np.zeros((Hc, Wc, 3), np.float32); col = np.float32([18, 52, 98])                              # RGB : tranche bleu foncé
+    for dd in range(int(6 * u), 0, -1):
+        M = np.float32([[1, 0, dd * 0.55], [0, 1, dd * 0.9]]); sh = cv2.warpAffine(sil, M, (Wc, Hc)); layers = np.where(sh[..., None] > 0.4, col * (0.55 + 0.45 * dd / (6.0 * u)), layers); ext = np.maximum(ext, (sh > 0.4).astype(np.float32))
+    allm = np.maximum(sil, ext); shd = cv2.GaussianBlur(cv2.warpAffine(allm, np.float32([[1, 0, 12 * u], [0, 1, 24 * u]]), (Wc, Hc)), (0, 0), 9 * u) * 0.75
+    out = np.zeros((Hc, Wc, 4), np.float32); out[..., 3] = shd * 255.0                                                                                                                           # 1) ombre
+    ea = ext[..., None] * 255.0; out[..., :3] = np.where(ea > 0, layers, out[..., :3]); out[..., 3] = np.maximum(out[..., 3], ext * 255.0)                                                    # 2) tranche
+    fr, fb = can[..., :3], can[..., 3:4]; out[..., :3] = fr + out[..., :3] * (1 - fb / 255.0); out[..., 3] = np.maximum(out[..., 3], fb[..., 0])                                                 # 3) face (alpha prémultiplié -> straight ci-dessous)
+    rgb = out[..., :3] / np.maximum(out[..., 3:4] / 255.0, 1e-3); res = Image.fromarray(np.clip(np.dstack([rgb, out[..., 3]]), 0, 255).astype(np.uint8), "RGBA"); res.margin = m / u
+    return res
 
 
 def site_card(site_cap, t_site, w=330, h=560):
