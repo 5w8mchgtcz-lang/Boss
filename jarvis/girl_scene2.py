@@ -295,13 +295,29 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
     a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons(); P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
     fz = None
     if a.freeze: fi = int(round(a.freeze[0] * fps)); fz = (frame_at(fi).astype(np.float32), (xs[min(fi, n - 1)], ys[min(fi, n - 1)]))
+    gv = None
+    if a.gen:
+        gc = cv2.VideoCapture(a.gen); gfr = []
+        while True:
+            ok, f = gc.read()
+            if not ok: break
+            gfr.append(cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC))
+        gi = int(round(a.gen_t[0] * fps)); gv = (gfr, (xs[min(gi, n - 1)], ys[min(gi, n - 1)]))
+    def base_at(i):
+        if gv is not None:
+            f, an = frame_at(i), (xs[min(i, n - 1)], ys[min(i, n - 1)]); t_ = i / fps; t0_, t1_, fd = a.gen_t
+            if t0_ <= t_ <= t1_:
+                k_ = (t_ - t0_) / (t1_ - t0_) * (len(gv[0]) - 1); k0 = int(k_); k1 = min(len(gv[0]) - 1, k0 + 1); g = (gv[0][k0].astype(np.float32) * (1 - (k_ - k0)) + gv[0][k1].astype(np.float32) * (k_ - k0))
+                w = sm((t_ - t0_) / max(fd, 1e-3)) * (1.0 - sm((t_ - (t1_ - fd)) / max(fd, 1e-3)))
+                return (f.astype(np.float32) * (1 - w) + g * w).astype(np.uint8), (lerp(an[0], gv[1][0], w), lerp(an[1], gv[1][1], w))
+            return f, an
     def base_at(i):
         """image de fond + ancre du téléphone ; entre t_debut et t_fin on fige l'image source (fondu à l'entrée) pour que son regard reste sur elle."""
         f, an = frame_at(i), (xs[min(i, n - 1)], ys[min(i, n - 1)])
