@@ -272,19 +272,28 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true")
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
     a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas]; icn = icons(); P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
+    fz = None
+    if a.freeze: fi = int(round(a.freeze[0] * fps)); fz = (frame_at(fi).astype(np.float32), (xs[min(fi, n - 1)], ys[min(fi, n - 1)]))
+    def base_at(i):
+        """image de fond + ancre du téléphone ; entre t_debut et t_fin on fige l'image source (fondu à l'entrée) pour que son regard reste sur elle."""
+        f, an = frame_at(i), (xs[min(i, n - 1)], ys[min(i, n - 1)])
+        if fz is None: return f, an
+        t_ = i / fps; t0_, t1_, fd = a.freeze[1], a.freeze[2], a.freeze[3]
+        if t_ < t0_ or t_ > t1_: return f, an
+        w = sm((t_ - t0_) / max(fd, 1e-3)); return (f.astype(np.float32) * (1 - w) + fz[0] * w).astype(np.uint8), (lerp(an[0], fz[1][0], w), lerp(an[1], fz[1][1], w))
     if a.video:
         os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(",")]
         for i in range(max(0, f0 - 120), f0): rig.advance(i / fps)
-        for i in range(f0, f1): cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), build(frame_at(i), i / fps, (xs[min(i, n - 1)], ys[min(i, n - 1)]), rig, site, cards, icn, cfg), [cv2.IMWRITE_JPEG_QUALITY, 94])
+        for i in range(f0, f1): fr_, an_ = base_at(i); cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), build(fr_, i / fps, an_, rig, site, cards, icn, cfg), [cv2.IMWRITE_JPEG_QUALITY, 94])
         print("done"); return
     tiles = []; tw, th = (540, 960) if not a.cols else (360, 640)
     for t in a.t:
-        i = min(n - 1, int(t * fps)); im_ = cv2.resize(build(frame_at(i), t, (xs[i], ys[i]), rig, site, cards, icn, cfg, blur=not a.noblur), (tw, th)); cv2.putText(im_, f"{t:.1f} s", (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA); tiles.append(im_)
+        i = min(n - 1, int(t * fps)); fr_, an_ = base_at(i); im_ = cv2.resize(build(fr_, t, an_, rig, site, cards, icn, cfg, blur=not a.noblur), (tw, th)); cv2.putText(im_, f"{t:.1f} s", (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA); tiles.append(im_)
     cols = a.cols or len(tiles); rows = [np.concatenate(tiles[r:r + cols] + [np.zeros_like(tiles[0])] * (cols - len(tiles[r:r + cols])), axis=1) for r in range(0, len(tiles), cols)]
     cv2.imwrite(a.out, np.concatenate(rows, axis=0), [cv2.IMWRITE_JPEG_QUALITY, 92]); print("ok", a.out)
 
