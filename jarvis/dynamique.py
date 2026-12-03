@@ -7,13 +7,18 @@
 usage : python dynamique.py SORTIE.mp4 [--final]     (--final : ajoute la scène finale r3 à la suite)"""
 import json, math, os, subprocess, sys
 import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 G = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad/girl"
 SX = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad/sfx"
 W, H, FPS, SR = 1080, 1920, 30, 44100
 FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"; FONT_K = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 YELLOW = (255, 214, 0)
+# répliques de Claude (la petite fille) : sous-titres bleus lumineux, comme l'hologramme
+CLAUDE = {"BONJOUR NO SLEEPIN", "JE T'ÉCOUTE", "J'AI TROUVÉ", "LES SEMELLES CLOUD 4D", "62 % DE MARGE", "ET LA TENDANCE EXPLOSE",
+          "JE CONSTRUIS", "TA BOUTIQUE", "VOILÀ TA BOUTIQUE", "REGARDE", "TROIS CRÉATIVES", "PRÊTES À VENDRE", "MAINTENANT,",
+          "JE VAIS ALLER", "SUR FACEBOOK,", "INSTAGRAM ET TIKTOK", "C'EST ENVOYÉ,", "NO SLEEPIN", "ENVOYÉ",
+          "COMMENTE PROTOCOLE", "ET JE T'ENVOIE", "LE GUIDE À SUIVRE"}
 
 # ---- montage v8 : ce que gardait chaque plan (pour convertir la ligne de temps T du montage v8 en (plan, temps source))
 CUTS = {1: [(0.0, 7.4), (8.15, 26.1), (26.75, 30.7), (31.0, 34.6)], 2: [(0.0, 8.1), (9.05, 25.6), (27.5, 31.7), (32.5, 40.27)]}
@@ -74,19 +79,36 @@ def ease_out_back(u):
     u = min(1.0, max(0.0, u)); return 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2
 
 
-def render_text(text, keys, size, stroke, maxw=980):
-    """texte MAJUSCULES, une ligne, blanc + contour noir, mots clés en jaune -> RGBA (PIL)."""
+def render_text(text, keys, size, stroke, maxw=980, claude=False):
+    """texte MAJUSCULES, une ligne -> RGBA (PIL).
+    normal : blanc + contour noir, mots clés en jaune.  claude : cyan clair, liseré bleu, halo bleu lumineux, mots clés blancs."""
     while True:
         f = ImageFont.truetype(FONT, size); words = text.split(" ")
         wsp = f.getlength(" "); ws = [f.getlength(w) for w in words]; tw = sum(ws) + wsp * (len(words) - 1)
         if tw <= maxw or size < 40: break
         size -= 4
-    ph = int(size * 1.5); pad = stroke + 6
-    im = Image.new("RGBA", (int(tw) + 2 * pad, ph + 2 * pad), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = pad
+    ph = int(size * 1.5); pad = stroke + 6 + (int(size * 0.55) if claude else 0)
+    sz = (int(tw) + 2 * pad, ph + 2 * pad)
+    im = Image.new("RGBA", sz, (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = pad
+    if not claude:
+        for w, wl in zip(words, ws):
+            col = YELLOW if w in keys else (255, 255, 255)
+            d.text((x, pad + ph // 2), w, font=f, fill=col, anchor="lm", stroke_width=stroke, stroke_fill=(0, 0, 0)); x += wl + wsp
+        return im
+    # halo : masque du texte épaissi, flou large + flou serré
+    m = Image.new("L", sz, 0); dm = ImageDraw.Draw(m)
     for w, wl in zip(words, ws):
-        col = YELLOW if w in keys else (255, 255, 255)
-        d.text((x, pad + ph // 2), w, font=f, fill=col, anchor="lm", stroke_width=stroke, stroke_fill=(0, 0, 0)); x += wl + wsp
-    return im
+        dm.text((x, pad + ph // 2), w, font=f, fill=255, anchor="lm", stroke_width=stroke, stroke_fill=255); x += wl + wsp
+    g = (np.array(m.filter(ImageFilter.GaussianBlur(size * 0.24)), np.float32) * 1.35
+         + np.array(m.filter(ImageFilter.GaussianBlur(size * 0.08)), np.float32) * 0.9)
+    glow = np.zeros((sz[1], sz[0], 4), np.uint8); glow[..., 0] = 20; glow[..., 1] = 150; glow[..., 2] = 255
+    glow[..., 3] = np.clip(g, 0, 235).astype(np.uint8)
+    im = Image.fromarray(glow, "RGBA")
+    txt = Image.new("RGBA", sz, (0, 0, 0, 0)); dt = ImageDraw.Draw(txt); x = pad
+    for w, wl in zip(words, ws):
+        col = (255, 255, 255) if w in keys else (170, 238, 255)
+        dt.text((x, pad + ph // 2), w, font=f, fill=col, anchor="lm", stroke_width=max(4, stroke // 2), stroke_fill=(0, 52, 130)); x += wl + wsp
+    return Image.alpha_composite(im, txt)
 
 
 def overlay(frame, rgba, cx, cy, scale=1.0, alpha=1.0):
@@ -166,9 +188,9 @@ def main():
         if ta is None or tb is None: continue
         subs.append((ta, tb, txt, keys))
     if final: subs += [(main_dur + a, main_dur + b, t, k) for a, b, t, k in FINAL_SUBS]
-    subs_img = [(ta, tb, render_text(txt, keys, 96, 11)) for ta, tb, txt, keys in subs]
+    subs_img = [(ta, tb, render_text(txt, keys, 96, 11, claude=txt in CLAUDE)) for ta, tb, txt, keys in subs]
     imps = [(Tout(T), w) for T, w in IMPACTS if Tout(T) is not None]
-    imp_img = {w: render_text(w, [w.split(" ")[0]] if " " not in w else w.split(" ")[:2], 150, 13, 880) for _, w in imps}
+    imp_img = {w: render_text(w, [w.split(" ")[0]] if " " not in w else w.split(" ")[:2], 150, 13, 880, claude=w in CLAUDE) for _, w in imps}
     # ---- vidéo
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", "/tmp/_d_video.mp4"], stdin=subprocess.PIPE)
     state = 0; ci = 0; last_cut_f = -999; rng = np.random.default_rng(1); imp_frames = [(int(round(t * FPS)), w) for t, w in imps]
