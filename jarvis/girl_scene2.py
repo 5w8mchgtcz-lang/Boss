@@ -12,15 +12,19 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter1d, median_filter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from girl_scene import panel, site_card, F, clamp, lerp, sm, S
+import sobre as SB
+
+SOBRE = False      # --sobre : panneaux, cartes et logos au style de la boutique (pas de verre, de dégradé, de halo ; vrais logos ; une chose à la fois)
 
 W, H = 1080, 1920
 # ---------------------------------------------------------------- script (secondes de chaque plan)
 SCN = {
     1: dict(appear=4.0, present=[(15.9, 22.3), (30.2, 999.0)], raise_=[(15.9, 22.1)], listen=[(7.0, 14.0)], speak=[(5.0, 7.3), (15.4, 22.0), (33.0, 34.5)],
-            site=(31.0, 1.5, 999.0), swipes=[], creas=None, photo=(16.3, 22.0),
+            site=(31.0, 1.5, 999.0), swipes=[], creas=None, photo=(16.3, 22.0), photo_s=(16.0, 18.5), panel_s=(18.5, 22.3),
             status=[(5.5, "J'écoute…"), (14.0, "Je traite…"), (25.0, "Création…")]),
     2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.5), (20.4, 23.2), (37.85, 39.8)],
             site=(-5.0, 0.1, 7.4), swipes=[0.3, 1.4, 2.5, 3.5], creas=dict(t0=20.4, gap=0.55, grow=1.1, send=33.0, sgap=0.45, fly=0.95, end=40.5),
+            creas_s=dict(t0=20.6, show=4.0, send=33.2, sgap=1.4, fly=0.9, end=40.5),
             status=[(0.0, "Boutique prête"), (8.7, "J'écoute…"), (20.0, "Création…"), (33.0, "Envoi…"), (38.6, "Envoyé ✓")]),
 }
 SWIPE_DUR, SWIPE_ADV = 0.85, 2.7                       # un balayage de la main = 0,85 s, il fait avancer le site de 2,7 s d'enregistrement
@@ -139,6 +143,35 @@ def blit(out, tex, q, alpha=1.0, glow=0.5):
     out[y0:y1, x0:x1] = roi * (1 - a * 0.92) + wp[..., :3] * alpha + hal
 
 
+def site_flat(site_cap, t_site, w, h):
+    """vraie capture du site (ton enregistrement), sans teinte ni trame : coins arrondis, liseré #DFDFDF."""
+    sn = int(site_cap.get(cv2.CAP_PROP_FRAME_COUNT)); sf = site_cap.get(cv2.CAP_PROP_FPS) or 30
+    site_cap.set(cv2.CAP_PROP_POS_FRAMES, int(clamp(t_site * 1.3, 0, 1e9) * sf) % max(1, sn)); ok, f = site_cap.read()
+    h0 = f.shape[0]; return SB.rounded_tex(f[int(h0 * 0.075): int(h0 * 0.86)], w, h, radius=12)
+
+
+def drop_shadow(out, q, al_):
+    """ombre portée douce sous une carte (pas de lueur)."""
+    x0, y0 = int(max(0, q[:, 0].min() - 60)), int(max(0, q[:, 1].min() - 40)); x1, y1 = int(min(W, q[:, 0].max() + 80)), int(min(H, q[:, 1].max() + 90))
+    if x1 <= x0 or y1 <= y0: return out
+    shp = np.zeros((y1 - y0, x1 - x0), np.float32); cv2.fillConvexPoly(shp, np.int32(q + np.float32([10 - x0, 22 - y0])), 1.0)
+    out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - cv2.GaussianBlur(shp, (0, 0), 16)[..., None] * 0.5 * al_); return out
+
+
+def put_pil(out, p, cx, cy, alpha, s=1.0):
+    """colle une image PIL RGBA (non prémultipliée) centrée en (cx, cy) sur out (float BGR)."""
+    if alpha <= 0: return out
+    if abs(s - 1.0) > 1e-3: p = p.resize((max(2, int(p.width * s)), max(2, int(p.height * s))), Image.LANCZOS)
+    a = np.array(p).astype(np.float32); h, w = a.shape[:2]; x0, y0 = int(cx - w / 2), int(cy - h / 2)
+    xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+    if xb <= xa or yb <= ya: return out
+    s_ = a[ya - y0:yb - y0, xa - x0:xb - x0]; al = s_[..., 3:4] / 255.0 * alpha
+    out[ya:yb, xa:xb] = out[ya:yb, xa:xb] * (1 - al) + s_[..., 2::-1] * al; return out
+
+
+CHECK = None
+
+
 def crea_tex(path, w, h):
     f = cv2.imread(path); f = cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
     yv = np.arange(h, dtype=np.float32)[:, None]; xv = np.arange(w, dtype=np.float32)[None, :]
@@ -187,6 +220,9 @@ def crea_state(c, t, i):
     tb = c["t0"] + i * c["gap"]; ts = c["send"] + i * c["sgap"]
     if t < tb: return None
     return dict(tb=tb, ts=ts, u=clamp((t - tb) / c["grow"]), v=clamp((t - ts) / c["fly"]))
+
+
+_PV = None
 
 
 def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
@@ -256,16 +292,26 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         cxs = lerp(hx, fx, e); cys = lerp(hy, fy, e) - 70 * math.sin(math.pi * e); yaw = -24.0 * sm(us * 1.4)
         if send - t < 0.7: cxs, cys = lerp(hx, cxs, fo), lerp(hy, cys, fo); scl *= (0.2 + 0.8 * fo)                               # il se range dans sa main
         tt = sum(SWIPE_ADV * sm((t - s0_) / SWIPE_DUR) for s0_ in cfg["swipes"]) if cfg["swipes"] else (0.0 if cfg["appear"] is not None else SWIPE_ADV * len(SCN[2]["swipes"]))
-        tex = site_card(site_cap, tt / 1.3, 300, 510); q, _ = quad(cxs, cys, 300 * szk * scl, 510 * szk * scl, yaw + 24.0 * (1 - sm(us)))
-        blit(out, tex, q, alpha=sm(us * 3.0) * fo, glow=0.35)
-        trail = np.zeros((H, W, 3), np.uint8); cv2.line(trail, (int(hx), int(hy)), (int(cxs), int(cys)), (255, 225, 120), 3, cv2.LINE_AA); cv2.circle(trail, (int(hx), int(hy)), int(10 + 16 * (1 - us)), (255, 245, 200), -1, cv2.LINE_AA)
-        out = out + (cv2.GaussianBlur(trail.astype(np.float32), (0, 0), 6) * 0.9 + trail.astype(np.float32) * 0.5) * (1 - us) * fo
-        if cfg["swipes"] and any(s_ < t < s_ + SWIPE_DUR for s_ in cfg["swipes"]):                                                    # petit éclat là où ses doigts balaient
+        if SOBRE:
+            tex = site_flat(site_cap, tt / 1.3, 300 * 2, 510 * 2); q, _ = quad(cxs, cys, 300 * szk * scl, 510 * szk * scl, 0.0)
+            out = drop_shadow(out, q, sm(us * 3.0) * fo); blit(out, tex, q, alpha=sm(us * 3.0) * fo, glow=0.0)
+        else:
+            tex = site_card(site_cap, tt / 1.3, 300, 510); q, _ = quad(cxs, cys, 300 * szk * scl, 510 * szk * scl, yaw + 24.0 * (1 - sm(us)))
+            blit(out, tex, q, alpha=sm(us * 3.0) * fo, glow=0.35)
+        if not SOBRE:
+            trail = np.zeros((H, W, 3), np.uint8); cv2.line(trail, (int(hx), int(hy)), (int(cxs), int(cys)), (255, 225, 120), 3, cv2.LINE_AA); cv2.circle(trail, (int(hx), int(hy)), int(10 + 16 * (1 - us)), (255, 245, 200), -1, cv2.LINE_AA)
+            out = out + (cv2.GaussianBlur(trail.astype(np.float32), (0, 0), 6) * 0.9 + trail.astype(np.float32) * 0.5) * (1 - us) * fo
+        if not SOBRE and cfg["swipes"] and any(s_ < t < s_ + SWIPE_DUR for s_ in cfg["swipes"]):                                                    # petit éclat là où ses doigts balaient
             hx2, hy2 = pal["L"]; ph = max((t - s_) / SWIPE_DUR for s_ in cfg["swipes"] if s_ < t < s_ + SWIPE_DUR)
             out = out + np.exp(-(((xx - hx2) / 40) ** 2 + ((yy - (hy2 - 60 * ph)) / 40) ** 2))[..., None] * np.float32([255, 230, 150]) * 0.5
     # --- photo brute de la semelle : apparaît quand elle en parle (carte « verre » 3D, ombre, lueur bleue)
-    ph = cfg.get("photo")
-    if ph and cards is not None and len(cards) > 3:
+    ph = cfg.get("photo_s") if SOBRE else cfg.get("photo")
+    if SOBRE and ph and cards is not None and len(cards) > 3:
+        up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)
+        if up > 0 and fp > 0:
+            px = cx - 330.0 * gr; py = by - 745.0 * gr; scp = lerp(0.94, 1.0, sm(up)); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, 0.0)
+            out = drop_shadow(out, qp, up * fp); blit(out, cards[3], qp, alpha=up * fp, glow=0.0)
+    elif ph and cards is not None and len(cards) > 3:
         up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)                              # même apparition que les panneaux : fondu + léger grossissement
         if up > 0 and fp > 0:
             px = cx - 330.0 * gr; py = by - 745.0 * gr + 2.0 * math.sin(2 * math.pi * 0.6 * t)
@@ -276,8 +322,29 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             out = out + cv2.GaussianBlur(mq, (0, 0), 16)[..., None] * np.float32([255, 190, 70]) * 0.42 * al_             # lueur bleue autour de la carte
             blit(out, cards[3], qp, alpha=al_, glow=0.08)
     # --- créatives : naissent dans ses mains, orbitent en tournant, puis partent vers les réseaux
-    c = cfg["creas"]
-    if c:
+    c = cfg.get("creas_s") if SOBRE else cfg["creas"]
+    if c and SOBRE:                                                                      # une créative à la fois, puis chacune part vers son vrai logo
+        global CHECK
+        if CHECK is None: CHECK = SB.check_tex(48)
+        px = cx - 330.0 * gr; py = by - 745.0 * gr
+        for i in range(3):
+            a0 = c["t0"] + i * c["show"]; up = clamp((t - a0) / 0.3); fp = clamp((a0 + c["show"] - t) / 0.3)
+            if up > 0 and fp > 0:
+                sc_ = lerp(0.94, 1.0, sm(up)); q, _ = quad(px, py, PW * szk * sc_, PH * szk * sc_, 0.0)
+                out = drop_shadow(out, q, up * fp); blit(out, cards[i], q, alpha=up * fp, glow=0.0)
+        sa = clamp((t - (c["send"] - 0.3)) / 0.3) * clamp((c["end"] - t) / 0.5)
+        if sa > 0:
+            ICONS = [(hcx + dx * gr * 1.6, hcy + dy * gr * 1.2 - 30 * gr) for dx, dy in ICON_OFF]; isz = isz * 1.5
+            for i in range(3):
+                gx, gy = ICONS[i]; q, _ = quad(gx, gy, isz, isz, 0.0); blit(out, icn[i], q, alpha=sa, glow=0.0)
+                ts = c["send"] + i * c["sgap"]; v = clamp((t - ts) / c["fly"])
+                if 0 < v < 1:
+                    hx, hy = pal["L" if i != 1 else "R"]; ev = sm(v); fx = lerp(hx, gx, ev); fy = lerp(hy, gy, ev) - 60 * gr * math.sin(math.pi * ev)
+                    s_ = lerp(0.55, isz / (PW * szk), ev); q, _ = quad(fx, fy, PW * szk * s_, PH * szk * s_, 0.0)
+                    blit(out, cards[i], q, alpha=sa * (1.0 - clamp((v - 0.85) / 0.15)), glow=0.0)
+                if t > ts + c["fly"]:
+                    q, _ = quad(gx + isz * 0.40, gy + isz * 0.40, isz * 0.46, isz * 0.46, 0.0); blit(out, CHECK, q, alpha=sa * sm((t - ts - c["fly"]) / 0.2), glow=0.0)
+    elif c:
         order = []; st = []
         for i in range(3):
             s_ = crea_state(c, t, i)
@@ -315,6 +382,15 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         if a <= 0: return
         s_ = lerp(0.92, 1.0, sm((t - t0) / 0.35)); img = p.resize((int(p.width / S * s_ * PS), int(p.height / S * s_ * PS)), Image.LANCZOS); r_, g_, b_, a_ = img.split()
         a_ = a_.point(lambda q_: int(q_ * a * (0.93 + 0.07 * math.sin(t * 37)))); lay.alpha_composite(Image.merge("RGBA", (r_, g_, b_, a_)), (int(x - p.margin * PS * s_), int(y - p.margin * PS * s_)))
+    if SOBRE:
+        ps = cfg.get("panel_s")
+        if ps:
+            a_ = clamp((t - ps[0]) / 0.35) * clamp((ps[1] - t) / 0.35)
+            if a_ > 0:
+                global _PV
+                if _PV is None: _PV = SB.flat_panel(330, 170, "Produit viral", [("Produit", "Semelles Cloud 4D"), ("Marge estimée", "62 %"), ("Tendance", "+180 %")], scale=1.25)
+                out = put_pil(out, _PV, cx - 330.0 * gr, by - 745.0 * gr, a_, lerp(0.95, 1.0, sm((t - ps[0]) / 0.35)))
+        return np.clip(out, 0, 255).astype(np.uint8)
     stt = None
     for ts_, txt in cfg["status"]:
         if t >= ts_: stt = txt
@@ -337,8 +413,14 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--rest", default=None); ap.add_argument("--crop", default=None); ap.add_argument("--smooth", type=float, default=6.0); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
-    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg, rest=a.rest); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons(); P = np.load(a.phone); n = len(P)
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--rest", default=None); ap.add_argument("--crop", default=None); ap.add_argument("--smooth", type=float, default=6.0); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)"); ap.add_argument("--sobre", action="store_true")
+    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg, rest=a.rest); P = np.load(a.phone); n = len(P)
+    global SOBRE; SOBRE = a.sobre
+    if SOBRE:
+        cards = [SB.rounded_tex(cv2.imread(p), PW * 2, PH * 2) for p in a.creas] + ([SB.rounded_tex(cv2.imread(a.photo), PW * 2, PH * 2, radius=16)] if a.photo else [])
+        icn = [SB.logo_tex(nm, int(ICON_SZ * 2)) for nm in ("ig", "fb", "tt_app")]
+    else:
+        cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons()
     xs = gaussian_filter1d(median_filter(P[:, 1], 5, mode="nearest"), a.smooth) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 5, mode="nearest"), a.smooth) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)

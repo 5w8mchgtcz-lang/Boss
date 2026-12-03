@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Sous-titres dynamiques mot à mot, petits (1 ligne de préférence, 2 max), dans le thème hologramme.
+"""Sous-titres dynamiques mot à mot, petits (1 ligne de préférence, 2 max), au style de la boutique Cocoon & Cie
+(police Inter Bold, blanc / noir, accent #1E5EFF, boutons en pilule). Aucun halo, aucun dégradé, aucun scintillement.
 
-  Lucas  : blanc, contour noir ; le mot prononcé passe en cyan et grossit légèrement.
-  Claude : cyan clair lumineux (halo bleu), apparition holographique (scintillement) ;
-           le mot prononcé passe en blanc avec un halo plus fort.
+  Lucas  : blanc, contour noir fin.
+  Claude : blanc sur une pilule bleue #1E5EFF (le bouton principal de la boutique).
+  Les mots pas encore dits sont en transparence ; le mot prononcé s'affiche plein et grossit très légèrement.
 
 Les mots à venir de la phrase restent affichés en transparence ; le mot dit s'allume au moment où il est prononcé
 (horodatage faster-whisper, recalé sur le texte corrigé par alignement difflib).
@@ -17,11 +18,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1080, 1920, 30
 G = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad/girl"
-FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 SIZE, STROKE, Y_C, MAXW = 56, 5, 1690, 960
 CHUNK_MAX = 30          # caractères max par bloc (≈ une ligne)
 WEAK = {"me", "te", "est", "va", "vais", "pour", "à", "a", "de", "du", "un", "une", "le", "la", "les", "mon", "ma", "mes", "ta", "qui", "que", "et", "sur", "des", "aux", "ce", "en", "je", "tu", "il", "on"}
-CYAN = (60, 205, 255)
+ACCENT = (30, 94, 255)   # #1E5EFF, bouton principal de la boutique
 
 # (locuteur, début, fin, texte corrigé) — temps du montage v8
 MONTAGE = [
@@ -120,28 +121,26 @@ PAD = 30
 
 
 def word_img(w, who, state):
-    """state : 'past', 'cur', 'next' -> RGBA numpy (prémultiplié non)."""
+    """-> RGBA numpy. Lucas : blanc + contour noir + ombre douce. Claude : blanc sans contour (posé sur la pilule bleue)."""
     f = _F; tw = int(f.getlength(w)) + 1; ph = int(SIZE * 1.4); sz = (tw + 2 * PAD, ph + 2 * PAD); org = (PAD, PAD + ph // 2)
+    tx = Image.new("RGBA", sz, (0, 0, 0, 0))
     if who == "L":
-        fill = CYAN if state == "cur" else (255, 255, 255)
         sh = Image.new("RGBA", sz, (0, 0, 0, 0))
         ImageDraw.Draw(sh).text(org, w, font=f, fill=(0, 0, 0, 255), anchor="lm", stroke_width=STROKE + 2, stroke_fill=(0, 0, 0, 255))
-        a = np.array(sh.filter(ImageFilter.GaussianBlur(6))); a[..., 3] = (a[..., 3] * 0.5).astype(np.uint8)
-        tx = Image.new("RGBA", sz, (0, 0, 0, 0))
-        ImageDraw.Draw(tx).text(org, w, font=f, fill=fill, anchor="lm", stroke_width=STROKE, stroke_fill=(0, 0, 0))
-        im = Image.alpha_composite(Image.fromarray(a, "RGBA"), tx)
-    else:
-        m = Image.new("L", sz, 0); ImageDraw.Draw(m).text(org, w, font=f, fill=255, anchor="lm", stroke_width=STROKE, stroke_fill=255)
-        k = 1.25 if state == "cur" else 0.85
-        g = (np.array(m.filter(ImageFilter.GaussianBlur(SIZE * 0.30)), np.float32) * 1.3 * k
-             + np.array(m.filter(ImageFilter.GaussianBlur(SIZE * 0.09)), np.float32) * 0.9 * k)
-        gl = np.zeros((sz[1], sz[0], 4), np.uint8); gl[..., 0] = 20; gl[..., 1] = 150; gl[..., 2] = 255
-        gl[..., 3] = np.clip(g, 0, 230).astype(np.uint8)
-        tx = Image.new("RGBA", sz, (0, 0, 0, 0))
-        fill = (255, 255, 255) if state == "cur" else (175, 238, 255)
-        ImageDraw.Draw(tx).text(org, w, font=f, fill=fill, anchor="lm", stroke_width=max(3, STROKE - 1), stroke_fill=(0, 52, 130))
-        im = Image.alpha_composite(Image.fromarray(gl, "RGBA"), tx)
-    return np.array(im)
+        a = np.array(sh.filter(ImageFilter.GaussianBlur(5))); a[..., 3] = (a[..., 3] * 0.45).astype(np.uint8)
+        ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255), anchor="lm", stroke_width=STROKE, stroke_fill=(0, 0, 0))
+        return np.array(Image.alpha_composite(Image.fromarray(a, "RGBA"), tx))
+    ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255), anchor="lm")
+    return np.array(tx)
+
+
+def pill_img(w, h):
+    """pilule pleine #1E5EFF (coins 100 % arrondis, comme les boutons de la boutique) + ombre portée discrète."""
+    m = 24; S2 = 3; im = Image.new("RGBA", ((w + 2 * m) * S2, (h + 2 * m) * S2), (0, 0, 0, 0))
+    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).rounded_rectangle([m * S2, (m + 5) * S2, (m + w) * S2, (m + h + 5) * S2], h * S2 // 2, fill=90)
+    im.putalpha(sh.filter(ImageFilter.GaussianBlur(9 * S2)))
+    ImageDraw.Draw(im).rounded_rectangle([m * S2, m * S2, (m + w) * S2, (m + h) * S2], h * S2 // 2, fill=ACCENT + (255,))
+    return np.array(im.resize((w + 2 * m, h + 2 * m), Image.LANCZOS))
 
 
 _cache = {}
@@ -169,7 +168,7 @@ def paste(frame, rgba, cx, cy, scale=1.0, alpha=1.0, dx=0):
 
 def layout(words):
     """positions (cx, cy) de chaque mot ; 1 ligne si possible, sinon 2 équilibrées."""
-    sp = _F.getlength(" ") + 2 * STROKE + 4; L = [_F.getlength(w) for w in words]
+    sp = _F.getlength(" ") + STROKE + 2; L = [_F.getlength(w) for w in words]
     def width(a, b): return sum(L[a:b]) + sp * (b - a - 1)
     rows = [(0, len(words))]
     if width(0, len(words)) > MAXW and len(words) > 1:
@@ -179,6 +178,7 @@ def layout(words):
     for r, (a, b) in enumerate(rows):
         x = W / 2 - width(a, b) / 2; y = Y_C + (r - (len(rows) - 1) / 2) * lh
         for i in range(a, b): pos[i] = (x + L[i] / 2, y); x += L[i] + sp
+    layout.rows = [(width(a, b), Y_C + (r - (len(rows) - 1) / 2) * lh) for r, (a, b) in enumerate(rows)]
     return pos
 
 
@@ -193,13 +193,15 @@ def draw_block(frame, blk, t):
     if a_blk <= 0: return
     dy = 14 * (1 - ease_out_back(u_in)) if u_in < 1 else 0.0
     dx = 0
-    if who == "C" and u_in < 1.6:          # apparition holographique : scintillement + léger décalage
-        fl = 0.55 + 0.45 * abs(math.sin(t * 90.0)); a_blk *= fl if u_in < 1.2 else 1.0
-        dx = int(6 * math.sin(t * 140.0) * max(0.0, 1 - u_in / 1.6))
     pos = layout([w for w, _, _ in words])
+    if who == "C":                          # pilule bleue derrière la ligne (une par ligne)
+        for rw, ry in layout.rows:
+            k = (int(rw), "pill")
+            if k not in _cache: _cache[k] = pill_img(int(rw) + 44, int(SIZE * 1.42))
+            paste(frame, _cache[k], W / 2, ry + dy + 2, 0.97 + 0.03 * min(1.0, max(0.0, u_in)), a_blk)
     for (w, t0, t1), (cx, cy) in zip(words, pos):
-        if t < t0: st, al, sc = "next", 0.45, 1.0
-        elif t < t1 + 0.04: st, al = "cur", 1.0; sc = 1.0 + 0.10 * math.exp(-max(0.0, t - t0) / 0.12)
+        if t < t0: st, al, sc = "next", (0.42 if who == "L" else 0.55), 1.0
+        elif t < t1 + 0.04: st, al = "cur", 1.0; sc = 1.0 + 0.06 * math.exp(-max(0.0, t - t0) / 0.12)
         else: st, al, sc = "past", 1.0, 1.0
         paste(frame, wimg(w, who, st), cx, cy + dy, sc, al * a_blk, dx)
 

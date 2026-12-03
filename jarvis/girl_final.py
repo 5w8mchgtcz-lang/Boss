@@ -14,6 +14,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import girl_scene2 as g2
 from girl_scene import panel, clamp, lerp, sm, S
+import sobre as SB
 
 W, H = 1080, 1920
 DUR = 6.3
@@ -65,8 +66,8 @@ class TurnRig:
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--clip", required=True); ap.add_argument("--phone", required=True); ap.add_argument("--sprites", nargs=3, required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--t", type=float, nargs="+", default=[0.2, 0.8, 1.2, 1.9, 3.0, 4.6]); ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,189")
-    ap.add_argument("--height", type=int, default=600); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--rest", default=None); ap.add_argument("--cols", type=int, default=0)
-    a = ap.parse_args(); rig = TurnRig(a.sprites, a.height, rest=a.rest); icn = None; P = np.load(a.phone); n = len(P)
+    ap.add_argument("--height", type=int, default=600); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--rest", default=None); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--sobre", action="store_true")
+    a = ap.parse_args(); g2.SOBRE = a.sobre; pv = SB.flat_panel(330, 126, "Commentaire", [("Mot-clé", "PROTOCOLE"), ("Guide", "Envoyé en DM")], scale=1.25) if a.sobre else None; rig = TurnRig(a.sprites, a.height, rest=a.rest); icn = None; P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
@@ -78,7 +79,10 @@ def main():
         return (f * (1 - w) + fz * w).astype(np.uint8), (lerp(an[0], fza[0], w), lerp(an[1], fza[1], w))
     def shot(t):
         fr, an = base_at(t); im = g2.build(fr, t, an, rig, None, None, None, CFG, blur=not a.noblur)
-        if t > 2.2:                                                      # panneau : le mot-clé
+        if pv is not None and t > 2.2:                                   # carte plate aux couleurs de la boutique
+            al = clamp((t - 2.2) / 0.35) * clamp((DUR - 0.3 - t) / 0.3)
+            im = np.clip(g2.put_pil(im.astype(np.float32), pv, 560 + pv.width / 2, 560 + pv.height / 2, al, lerp(0.95, 1.0, sm((t - 2.2) / 0.35))), 0, 255).astype(np.uint8)
+        elif t > 2.2:                                                    # panneau : le mot-clé
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); p = panel(330, 126, "COMMENTAIRE", [("Mot-clé", "PROTOCOLE", 0.2), ("Guide", "Envoyé en DM", 0.9)], t - 2.3)
             al = clamp((t - 2.2) / 0.35) * clamp((DUR - 0.3 - t) / 0.3); sc = 1.32
             if al > 0:
