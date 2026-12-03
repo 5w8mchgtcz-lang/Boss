@@ -255,8 +255,8 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         if t >= ts_: stt = txt
     if stt and (cfg["appear"] is None or t > cfg["appear"] + 1.5): put(panel(270, 74, "CLAUDE  ·  EN LIGNE", [("Statut", stt, 0.0)], 99), 700, 300, -9.0 if cfg["appear"] is None else 5.5, 999)
     if cfg["appear"] is not None:
-        put(panel(330, 170, "PRODUIT VIRAL", [("Produit", "Semelles Cloud 4D", 0.2), ("Marge estimée", "62 %", 0.8), ("Tendance", "+180 %", 1.4)], t - 15.0), 560, 430, 15.0, 6.2)
-        put(panel(330, 126, "AUDIENCE", [("Public", "18 – 45 ans", 0.2), ("Livraison", "Offerte", 0.8)], t - 21.4), 560, 430, 21.4, 4.0)
+        put(panel(330, 170, "PRODUIT VIRAL", [("Produit", "Semelles Cloud 4D", 0.2), ("Marge estimée", "62 %", 0.8), ("Tendance", "+180 %", 1.4)], t - 15.0), 560, 460, 15.0, 6.2)
+        put(panel(330, 126, "AUDIENCE", [("Public", "18 – 45 ans", 0.2), ("Livraison", "Offerte", 0.8)], t - 21.4), 560, 460, 21.4, 4.0)
     L = np.array(lay).astype(np.float32); la = L[..., 3:4] / 255.0; out = out * (1 - la) + L[..., :3][..., ::-1] * la
     return np.clip(out, 0, 255).astype(np.uint8)
 

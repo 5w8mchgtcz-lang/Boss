@@ -99,21 +99,22 @@ class Rig:
 def panel(w, h, title, rows, t_local, yaw=-24.0):
     """panneau « verre » pro : fond sombre dégradé, liseré lumineux, reflet, épaisseur (extrusion), perspective 3D et ombre portée.
     L image renvoyée a une marge (p.margin, en px à l échelle 1) autour du panneau pour l ombre."""
-    u = S; face = Image.new("RGBA", (w * u, h * u), (0, 0, 0, 0)); d = ImageDraw.Draw(face)
-    gy = np.linspace(0, 1, h * u, dtype=np.float32)[:, None, None]; top = np.float32([34, 78, 124]); bot = np.float32([14, 34, 72])           # RGB : dégradé bleu nuit
-    grad = (top * (1 - gy) + bot * gy) * np.ones((1, w * u, 1), np.float32); fill = Image.fromarray(np.dstack([grad, np.full((h * u, w * u), 214, np.float32)]).astype(np.uint8), "RGBA")
-    mask = Image.new("L", (w * u, h * u), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, w * u - 1, h * u - 1], 16 * u, fill=255); face.paste(fill, (0, 0), mask); d = ImageDraw.Draw(face)
-    for y in range(4 * u, h * u - 4 * u, 4 * u): d.line([(10 * u, y), (w * u - 10 * u, y)], fill=(160, 230, 255, 14), width=1)
-    gl = Image.new("RGBA", (w * u, h * u), (0, 0, 0, 0)); gd = ImageDraw.Draw(gl); gd.polygon([(0, 0), (w * u * 0.62, 0), (w * u * 0.38, h * u), (0, h * u)], fill=(255, 255, 255, 20))      # reflet de verre
-    gl.putalpha(Image.fromarray((np.array(gl.split()[3]).astype(np.float32) * (np.array(mask) / 255.0)).astype(np.uint8))); face = Image.alpha_composite(face, gl); d = ImageDraw.Draw(face)
-    d.rounded_rectangle([0, 0, w * u - 1, h * u - 1], 16 * u, outline=(150, 230, 255, 190), width=int(1.6 * u)); d.line([(14 * u, 1.5 * u), ((w - 14) * u, 1.5 * u)], fill=(255, 255, 255, 190), width=int(1.4 * u))   # liseré + arête haute
-    d.ellipse([16 * u, 16 * u, 26 * u, 26 * u], fill=(90, 235, 255, 255)); d.ellipse([13 * u, 13 * u, 29 * u, 29 * u], outline=(90, 235, 255, 90), width=int(1.4 * u))
-    d.text((38 * u, 22 * u), title, font=F(15 * u, "Bold"), fill=(170, 245, 255, 255), anchor="lm"); d.line([(18 * u, 40 * u), ((w - 18) * u, 40 * u)], fill=(150, 230, 255, 100), width=1)
-    y = 64
+    u = S; R = 20 * u; face = Image.new("RGBA", (w * u, h * u), (0, 0, 0, 0))
+    gy = np.linspace(0, 1, h * u, dtype=np.float32)[:, None, None]; top = np.float32([34, 34, 38]); bot = np.float32([8, 8, 10])                     # RGB : noir iOS, léger dégradé
+    grad = (top * (1 - gy) + bot * gy) * np.ones((1, w * u, 1), np.float32); fill = Image.fromarray(np.dstack([grad, np.full((h * u, w * u), 244, np.float32)]).astype(np.uint8), "RGBA")
+    mask = Image.new("L", (w * u, h * u), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, w * u - 1, h * u - 1], R, fill=255); face.paste(fill, (0, 0), mask); d = ImageDraw.Draw(face)
+    d.rounded_rectangle([0, 0, w * u - 1, h * u - 1], R, outline=(255, 255, 255, 46), width=int(1.2 * u)); d.line([(R, 1.2 * u), (w * u - R, 1.2 * u)], fill=(255, 255, 255, 90), width=int(1.2 * u))   # liseré + arête haute
+    ic = Image.new("RGBA", (30 * u, 30 * u), (0, 0, 0, 0)); icg = np.linspace(0, 1, 30 * u, dtype=np.float32); gg = (np.float32([64, 156, 255]) * (1 - icg[:, None, None]) + np.float32([94, 92, 230]) * icg[:, None, None]) * np.ones((1, 30 * u, 1), np.float32)
+    ic = Image.fromarray(np.dstack([gg, np.full((30 * u, 30 * u), 255, np.float32)]).astype(np.uint8), "RGBA"); im_ = Image.new("L", (30 * u, 30 * u), 0); ImageDraw.Draw(im_).rounded_rectangle([0, 0, 30 * u - 1, 30 * u - 1], 8 * u, fill=255)
+    idr = ImageDraw.Draw(ic); c_ = 15 * u; st = [(c_, c_ - 9 * u), (c_ + 2.6 * u, c_ - 2.6 * u), (c_ + 9 * u, c_), (c_ + 2.6 * u, c_ + 2.6 * u), (c_, c_ + 9 * u), (c_ - 2.6 * u, c_ + 2.6 * u), (c_ - 9 * u, c_), (c_ - 2.6 * u, c_ - 2.6 * u)]; idr.polygon(st, fill=(255, 255, 255, 255))   # petite étincelle
+    face.paste(ic, (14 * u, 7 * u), im_); d = ImageDraw.Draw(face)
+    ttl = " ".join(title.split()); ttl = ttl[0] + ttl[1:].lower(); d.text((52 * u, 22 * u), ttl, font=F(16 * u, "SemiBold"), fill=(255, 255, 255, 255), anchor="lm")
+    d.line([(14 * u, 44 * u), ((w - 14) * u, 44 * u)], fill=(255, 255, 255, 34), width=1)
+    y = 66
     for k, v, t0 in rows:
         a = clamp((t_local - t0) / 0.3)
         if a <= 0: continue
-        d.text((18 * u, y * u), k, font=F(15 * u), fill=(205, 232, 250, int(235 * a)), anchor="lm"); d.text(((w - 18) * u, y * u), v, font=F(18 * u, "SemiBold"), fill=(255, 255, 255, int(255 * a)), anchor="rm"); y += 30
+        d.text((16 * u, y * u), k, font=F(15 * u, "Regular"), fill=(152, 152, 159, int(255 * a)), anchor="lm"); d.text(((w - 16) * u, y * u), v, font=F(17 * u, "SemiBold"), fill=(255, 255, 255, int(255 * a)), anchor="rm"); y += 30
     # --- 3D : perspective (rotation autour de l axe vertical) + épaisseur + ombre portée
     m = 56 * u; Wc, Hc = w * u + 2 * m, h * u + 2 * m; can = np.zeros((Hc, Wc, 4), np.float32); fa = np.array(face).astype(np.float32); fa[..., :3] *= fa[..., 3:4] / 255.0; can[m:m + h * u, m:m + w * u] = fa
     th = math.radians(yaw); f = 900.0 * u; cx, cy = m + w * u / 2.0, m + h * u / 2.0; src = np.float32([[m, m], [m + w * u, m], [m + w * u, m + h * u], [m, m + h * u]]); dst = []
