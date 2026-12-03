@@ -27,8 +27,8 @@ class TurnRig:
     """expose la même interface que g2.Rig (compose / place / k / Wc / Hc / h0 / PAD) mais la fille pivote de T3 vers la face."""
     PAD = g2.Rig.PAD
 
-    def __init__(self, sprites, height):
-        self.rig = g2.Rig(sprites[0], height, dict(CFG)); r = self.rig
+    def __init__(self, sprites, height, rest=None):
+        self.rig = g2.Rig(sprites[0], height, dict(CFG), rest=rest); r = self.rig
         self.k, self.Wc, self.Hc, self.h0 = r.k, r.Wc, r.Hc, r.h0; self.nx = r.neck[0]
         self.poses = [self.fit(p) for p in sprites[1:]]
 
@@ -65,8 +65,8 @@ class TurnRig:
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--clip", required=True); ap.add_argument("--phone", required=True); ap.add_argument("--sprites", nargs=3, required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--t", type=float, nargs="+", default=[0.2, 0.8, 1.2, 1.9, 3.0, 4.6]); ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,189")
-    ap.add_argument("--height", type=int, default=600); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--cols", type=int, default=0)
-    a = ap.parse_args(); rig = TurnRig(a.sprites, a.height); icn = None; P = np.load(a.phone); n = len(P)
+    ap.add_argument("--height", type=int, default=600); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--rest", default=None); ap.add_argument("--cols", type=int, default=0)
+    a = ap.parse_args(); rig = TurnRig(a.sprites, a.height, rest=a.rest); icn = None; P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
@@ -88,7 +88,7 @@ def main():
         return cv2.resize(im[y0:y0 + ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_CUBIC)
     if a.video:
         os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(",")]
-        for i in range(f0, f1): cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), shot(i / fps), [cv2.IMWRITE_JPEG_QUALITY, 94])
+        for i in range(f0, f1): cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), shot(i / fps), [cv2.IMWRITE_JPEG_QUALITY, 97])
         print("done"); return
     tw, th = (360, 640); tiles = []
     for t in a.t:

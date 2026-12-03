@@ -40,10 +40,15 @@ class Rig:
     NECK = (335.0, 300.0)
     PAD = 330
 
-    def __init__(self, path, height, cfg):
+    def __init__(self, path, height, cfg, rest=None):
         self.cfg = cfg; im = cv2.imread(path); mx = im.max(axis=2); ys, xs = np.where(mx > 35)
         x0, x1, y0, y1 = max(0, xs.min() - 20), xs.max() + 20, max(0, ys.min() - 10), ys.max() + 10
         crop = np.maximum(im[y0:y1, x0:x1].astype(np.float32) - 20.0, 0) * (255.0 / 235.0); self.h0, self.w0 = crop.shape[:2]; self.k = height / self.h0
+        self.rest_band = None
+        if rest:                                                                                    # pose « repos » dessinée (bras le long du corps, mains naturelles) : remplace les bras tournés
+            rim = cv2.imread(rest); rc = np.maximum(rim[y0:y1, x0:x1].astype(np.float32) - 20.0, 0) * (255.0 / 235.0)
+            yb = np.arange(self.h0, dtype=np.float32)[:, None, None]; self.band = np.clip((yb - 360.0) / 40.0, 0, 1) * np.clip((700.0 - yb) / 40.0, 0, 1)
+            rcan = np.zeros((self.h0, self.w0 + 2 * self.PAD, 3), np.float32); rcan[:, self.PAD:self.PAD + self.w0] = rc; self.rest_band = rcan * self.band
         P = self.PAD; self.Wc, self.Hc = self.w0 + 2 * P, self.h0
         base = np.zeros((self.Hc, self.Wc, 3), np.float32); base[:, P:P + self.w0] = crop
         yy, xx = np.mgrid[0:self.Hc, 0:self.Wc].astype(np.float32); self.pieces = {}; inp = np.zeros((self.Hc, self.Wc), np.uint8)
@@ -56,7 +61,7 @@ class Rig:
             md = cv2.GaussianBlur(m, (0, 0), 2.0); mk = np.clip(md * 1.6, 0, 1)[..., None]
             self.pieces[s] = base * mk; cut = np.clip(cv2.dilate(m, np.ones((7, 7), np.uint8)), 0, 1)
             base = base * (1 - cut[..., None])
-            if s == "R": inp = (cut * 255).astype(np.uint8)                                  # la main droite recouvre la robe : on bouche le trou
+            inp = np.maximum(inp, (cut * 255).astype(np.uint8))                              # les deux bras laissent un trou : on le bouche
         b8 = np.clip(base, 0, 255).astype(np.uint8); b8 = cv2.inpaint(b8, inp, 7, cv2.INPAINT_TELEA); base = np.where(inp[..., None] > 0, b8.astype(np.float32), base)
         scan = (0.92 + 0.08 * np.sin(np.arange(self.Hc, dtype=np.float32) * 1.7))[:, None, None]; base = np.where(inp[..., None] > 0, base * scan, base)
         yy2 = np.arange(self.Hc, dtype=np.float32)[:, None, None]; mh = np.clip((300.0 - yy2) / 22.0, 0, 1)
@@ -102,10 +107,12 @@ class Rig:
         ex = self.extras(t)
         for s in ("L", "R"):
             sway = (2.0 if s == "L" else -2.0) * math.sin(2 * math.pi * 0.42 * t + (0.0 if s == "L" else 1.6)); q = self.q[s]
-            ang = (1.0 - q) * self.REST[s] + sway * (1.0 - clamp(q)) + ex[s] * clamp(q)
+            ang = ((1.0 - q) * self.REST[s] + sway * (1.0 - clamp(q)) + ex[s] * clamp(q)) if self.rest_band is None else (sway * clamp(q) + ex[s] * clamp(q))
             exx, eyy = self.ELB[s][0] + P, self.ELB[s][1]; M = cv2.getRotationMatrix2D((exx, eyy), ang, 1.0)
             out = np.maximum(out, cv2.warpAffine(self.pieces[s], M, (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
             hands[s] = M @ np.float32([self.PALM[s][0] + P, self.PALM[s][1], 1.0])
+        if self.rest_band is not None:                                                            # fondu entre bras « présentation » (rig) et bras « repos » dessinés
+            w = sm(clamp(self.q["L"] * 0.5 + self.q["R"] * 0.5)); out = out * (1.0 - self.band * (1.0 - w)) + self.rest_band * (1.0 - w)
         return out, hands
 
     def place(self, cx, by): return cx - self.Wc * self.k / 2, by - self.Hc * self.k
@@ -181,7 +188,10 @@ def crea_state(c, t, i):
 
 
 def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
-    base = frame.astype(np.float32); ax, ay = anchor; out = base
+    base = frame.astype(np.float32); ax, ay = anchor
+    soft = cv2.GaussianBlur(base, (0, 0), 1.6); base = np.clip(base + 0.55 * (base - soft), 0, 255)                       # netteté (la source est upscalée)
+    lum0 = base.mean(axis=2, keepdims=True) / 255.0; base = np.clip((base - 128.0) * 1.07 + 128.0 + 4.0 * (1.0 - lum0), 0, 255)   # contraste léger, noirs un peu relevés
+    out = base
     if cfg["appear"] is None: ap, u = 1.0, 1.0
     else: ap = sm((t - cfg["appear"] + 0.5) / 0.8); u = clamp((t - cfg["appear"]) / 1.3)
     canvas, hands = rig.compose(t)
@@ -207,6 +217,12 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         xa, ya, xb, yb = max(0, X0), max(0, Y0), min(W, X0 + gw), min(H, Y0 + gh)
         G[ya:yb, xa:xb] = sp[ya - Y0: yb - Y0, xa - X0: xb - X0] * flick * (1.0 + (0.10 * (0.5 + 0.5 * math.sin(t * 9.0)) if sk else 0.0))
         veil = np.clip(cv2.GaussianBlur(np.clip(G.max(axis=2) / 255.0 - 0.05, 0, 1), (0, 0), 25) * 0.9, 0, 0.5); out = out * (1 - veil[..., None])
+        gm = np.clip(G.max(axis=2) / 255.0, 0, 1)
+        sp1 = cv2.GaussianBlur(gm, (0, 0), 34); lum = np.clip(base.mean(axis=2, keepdims=True) / 255.0, 0, 1)
+        spill = np.clip(sp1 * 2.4, 0, 1)[..., None] * (0.35 + 0.65 * lum) * 0.55 * u * ap                        # la lumière de l'hologramme éclaire sa main, le téléphone, la table
+        out = out + spill * np.float32([255, 205, 80]) * 0.55
+        bl = (cv2.GaussianBlur(G, (0, 0), 7) * 0.40 + cv2.GaussianBlur(G, (0, 0), 24) * 0.30)                    # bloom
+        out = out + bl
         out = 255.0 - (255.0 - np.clip(out, 0, 255)) * (255.0 - np.clip(G * 1.15, 0, 255)) / 255.0
     # --- le site Shopify : naît dans la paume gauche, grossit de façon exponentielle, puis défile sous ses balayages
     st0, sdur, send = cfg["site"]; us = clamp((t - st0) / sdur); fo = clamp((send - t) / 0.7)
@@ -295,8 +311,8 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
-    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons(); P = np.load(a.phone); n = len(P)
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--rest", default=None); ap.add_argument("--crop", default=None); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
+    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg, rest=a.rest); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons(); P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
@@ -310,7 +326,7 @@ def main():
             if not ok: break
             gfr.append(cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC))
         gi = int(round(a.gen_t[0] * fps)); gv = (gfr, (xs[min(gi, n - 1)], ys[min(gi, n - 1)]))
-    def base_at(i):
+    def base_gen(i):
         if gv is not None:
             f, an = frame_at(i), (xs[min(i, n - 1)], ys[min(i, n - 1)]); t_ = i / fps; t0_, t1_, fd = a.gen_t
             if t0_ <= t_ <= t1_:
@@ -320,6 +336,7 @@ def main():
             return f, an
     def base_at(i):
         """image de fond + ancre du téléphone ; entre t_debut et t_fin on fige l'image source (fondu à l'entrée) pour que son regard reste sur elle."""
+        if gv is not None: return base_gen(i)
         f, an = frame_at(i), (xs[min(i, n - 1)], ys[min(i, n - 1)])
         if fz is None: return f, an
         t_ = i / fps; t0_, t1_, fd = a.freeze[1], a.freeze[2], a.freeze[3]
@@ -328,11 +345,11 @@ def main():
     if a.video:
         os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(",")]
         for i in range(max(0, f0 - 120), f0): rig.advance(i / fps)
-        for i in range(f0, f1): fr_, an_ = base_at(i); cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), build(fr_, i / fps, an_, rig, site, cards, icn, cfg), [cv2.IMWRITE_JPEG_QUALITY, 94])
+        for i in range(f0, f1): fr_, an_ = base_at(i); cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), build(fr_, i / fps, an_, rig, site, cards, icn, cfg), [cv2.IMWRITE_JPEG_QUALITY, 97])
         print("done"); return
     tiles = []; tw, th = (540, 960) if not a.cols else (360, 640)
     for t in a.t:
-        i = min(n - 1, int(t * fps)); fr_, an_ = base_at(i); im_ = cv2.resize(build(fr_, t, an_, rig, site, cards, icn, cfg, blur=not a.noblur), (tw, th)); cv2.putText(im_, f"{t:.1f} s", (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA); tiles.append(im_)
+        i = min(n - 1, int(t * fps)); fr_, an_ = base_at(i); im_ = build(fr_, t, an_, rig, site, cards, icn, cfg, blur=not a.noblur); cx0, cy0, cx1, cy1 = [int(v) for v in a.crop.split(',')] if a.crop else (0, 0, W, H); im_ = cv2.resize(im_[cy0:cy1, cx0:cx1], (tw, th)); cv2.putText(im_, f"{t:.1f} s", (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA); tiles.append(im_)
     cols = a.cols or len(tiles); rows = [np.concatenate(tiles[r:r + cols] + [np.zeros_like(tiles[0])] * (cols - len(tiles[r:r + cols])), axis=1) for r in range(0, len(tiles), cols)]
     cv2.imwrite(a.out, np.concatenate(rows, axis=0), [cv2.IMWRITE_JPEG_QUALITY, 92]); print("ok", a.out)
 

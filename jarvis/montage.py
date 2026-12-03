@@ -22,7 +22,7 @@ def zoom(img, z):
 
 def main():
     r1, a1, r2, a2, out = sys.argv[1:6]
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-pix_fmt", "yuv420p", "/tmp/_m_video.mp4"], stdin=subprocess.PIPE)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-pix_fmt", "yuv420p", "/tmp/_m_video.mp4"], stdin=subprocess.PIPE)
     audio = []; k = 0; fade = int(0.012 * SR)
     for plan, d, ap in ((1, r1, a1), (2, r2, a2)):
         au = audio_of(ap)
