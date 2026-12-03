@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Sous-titres dynamiques mot à mot, petits (1 ligne de préférence, 2 max), au style de la boutique Cocoon & Cie
-(police Inter Bold, blanc / noir, accent #1E5EFF, boutons en pilule). Aucun halo, aucun dégradé, aucun scintillement.
+"""Sous-titres simples, 1 à 3 mots à la fois, calés sur la voix (style des vidéos @buildwithmathias) :
+petits, sans contour ni fond, ombre légère, police Inter SemiBold. Aucun halo, aucun dégradé, aucune animation lettre par lettre.
 
-  Lucas  : blanc, contour noir fin.
-  Claude : blanc sur une pilule bleue #1E5EFF (le bouton principal de la boutique).
-  Les mots pas encore dits sont en transparence ; le mot prononcé s'affiche plein et grossit très légèrement.
+  Lucas  : blanc.
+  Claude : bleu de la boutique Cocoon & Cie (#1E5EFF éclairci en #78A3FF pour la lisibilité).
 
 Les mots à venir de la phrase restent affichés en transparence ; le mot dit s'allume au moment où il est prononcé
 (horodatage faster-whisper, recalé sur le texte corrigé par alignement difflib).
@@ -18,11 +17,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1080, 1920, 30
 G = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad/girl"
-FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
-SIZE, STROKE, Y_C, MAXW = 56, 5, 1690, 960
-CHUNK_MAX = 30          # caractères max par bloc (≈ une ligne)
+FONT = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+SIZE, STROKE, Y_C, MAXW = 54, 0, 1690, 960
+CHUNK_MAX = 20          # caractères max par bloc
+CHUNK_WORDS = 3        # mots max par bloc
 WEAK = {"me", "te", "est", "va", "vais", "pour", "à", "a", "de", "du", "un", "une", "le", "la", "les", "mon", "ma", "mes", "ta", "qui", "que", "et", "sur", "des", "aux", "ce", "en", "je", "tu", "il", "on"}
-ACCENT = (30, 94, 255)   # #1E5EFF, bouton principal de la boutique
+ACCENT = (120, 163, 255)   # #78A3FF : bleu #1E5EFF de la boutique éclairci pour rester lisible sur fond sombre
 
 # (locuteur, début, fin, texte corrigé) — temps du montage v8
 MONTAGE = [
@@ -98,12 +98,12 @@ def align(lines, wjson):
             if cur:
                 ln = len(" ".join(y[0] for y in cur + [x]))
                 if x[1] - cur[-1][2] > 0.45: flush()
-                elif ln > CHUNK_MAX:
+                elif ln > CHUNK_MAX or len(cur) >= CHUNK_WORDS:
                     carry = []
-                    while len(cur) > 2 and cur[-1][0].lower() in WEAK: carry.insert(0, cur.pop())
+                    if len(cur) > 1 and cur[-1][0].lower() in WEAK: carry.insert(0, cur.pop())
                     flush(); cur.extend(carry)
             cur.append(x)
-            if re.search(r"[,.:?!]$", x[0]) and len(" ".join(y[0] for y in cur)) >= 12 and k < len(words) - 1: flush()
+            if re.search(r"[,.:?!]$", x[0]) and k < len(words) - 1: flush()
         flush()
         # fin d'affichage : début du bloc suivant de la même phrase, sinon fin de phrase
         own = [b for b in blocks if b[2] is None]
@@ -121,17 +121,12 @@ PAD = 30
 
 
 def word_img(w, who, state):
-    """-> RGBA numpy. Lucas : blanc + contour noir + ombre douce. Claude : blanc sans contour (posé sur la pilule bleue)."""
+    """-> RGBA numpy : texte plein (blanc pour Lucas, #1E5EFF pour Claude), sans contour, ombre portée légère."""
     f = _F; tw = int(f.getlength(w)) + 1; ph = int(SIZE * 1.4); sz = (tw + 2 * PAD, ph + 2 * PAD); org = (PAD, PAD + ph // 2)
-    tx = Image.new("RGBA", sz, (0, 0, 0, 0))
-    if who == "L":
-        sh = Image.new("RGBA", sz, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text(org, w, font=f, fill=(0, 0, 0, 255), anchor="lm", stroke_width=STROKE + 2, stroke_fill=(0, 0, 0, 255))
-        a = np.array(sh.filter(ImageFilter.GaussianBlur(5))); a[..., 3] = (a[..., 3] * 0.45).astype(np.uint8)
-        ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255), anchor="lm", stroke_width=STROKE, stroke_fill=(0, 0, 0))
-        return np.array(Image.alpha_composite(Image.fromarray(a, "RGBA"), tx))
-    ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255), anchor="lm")
-    return np.array(tx)
+    sh = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((org[0], org[1] + 3), w, font=f, fill=(0, 0, 0, 255), anchor="lm")
+    a = np.array(sh.filter(ImageFilter.GaussianBlur(4))); a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8)
+    tx = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255) if who == "L" else ACCENT, anchor="lm")
+    return np.array(Image.alpha_composite(Image.fromarray(a, "RGBA"), tx))
 
 
 def pill_img(w, h):
@@ -188,22 +183,10 @@ def ease_out_back(u):
 
 def draw_block(frame, blk, t):
     who, ton, toff, words = blk
-    u_in = (t - ton) / 0.14; u_out = (toff - t) / 0.10
-    a_blk = min(1.0, u_in, max(0.0, u_out))
+    a_blk = min(1.0, (t - ton) / 0.06, max(0.0, (toff - t) / 0.06))
     if a_blk <= 0: return
-    dy = 14 * (1 - ease_out_back(u_in)) if u_in < 1 else 0.0
-    dx = 0
-    pos = layout([w for w, _, _ in words])
-    if who == "C":                          # pilule bleue derrière la ligne (une par ligne)
-        for rw, ry in layout.rows:
-            k = (int(rw), "pill")
-            if k not in _cache: _cache[k] = pill_img(int(rw) + 44, int(SIZE * 1.42))
-            paste(frame, _cache[k], W / 2, ry + dy + 2, 0.97 + 0.03 * min(1.0, max(0.0, u_in)), a_blk)
-    for (w, t0, t1), (cx, cy) in zip(words, pos):
-        if t < t0: st, al, sc = "next", (0.42 if who == "L" else 0.55), 1.0
-        elif t < t1 + 0.04: st, al = "cur", 1.0; sc = 1.0 + 0.06 * math.exp(-max(0.0, t - t0) / 0.12)
-        else: st, al, sc = "past", 1.0, 1.0
-        paste(frame, wimg(w, who, st), cx, cy + dy, sc, al * a_blk, dx)
+    for (w, _, _), (cx, cy) in zip(words, layout([w for w, _, _ in words])):
+        paste(frame, wimg(w, who, "past"), cx, cy, 1.0, a_blk)
 
 
 def main():
