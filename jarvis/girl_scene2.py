@@ -26,7 +26,8 @@ SCN = {
 SWIPE_DUR, SWIPE_ADV = 0.85, 2.7                       # un balayage de la main = 0,85 s, il fait avancer le site de 2,7 s d'enregistrement
 CW, CH = 190, 238                                      # taille d'une créative en orbite
 ORBIT = (640.0, 790.0, 118.0, 26.0)                    # centre x, y, rayon horizontal, rayon vertical de l orbite
-ICONS = [(640.0, 130.0), (820.0, 105.0), (1000.0, 130.0)]   # Instagram, Facebook, TikTok (positions dans l image)
+ICON_OFF = [(-95.0, 28.0), (0.0, -2.0), (95.0, 28.0)]   # Instagram, Facebook, TikTok : décalage (px à taille 820) par rapport au dessus de sa tête
+ICON_SZ = 66.0
 
 
 class Rig:
@@ -181,6 +182,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     out = out + glow[..., None] * np.float32([255, 215, 110]) * 0.70 + cone[..., None] * np.float32([255, 200, 90]) * 0.40
     pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
     gr = rig.h0 * rig.k / 820.0; szk = min(1.0, max(0.8, gr * 1.25))               # échelle de la fille ; les cartes la suivent (positions relatives à ses pieds)
+    hcx, hcy = X0 + (rig.PAD + 330.0) * k, Y0 - 62.0 * gr; ICONS = [(hcx + dx * gr, hcy + dy * gr) for dx, dy in ICON_OFF]; isz = ICON_SZ * max(gr, 0.85)      # logos juste au-dessus de sa tête
     orb = (cx - 217.0 * gr, by - 655.0 * gr, ORBIT[2] * gr, ORBIT[3] * gr); site_fin = (cx - 207.0 * gr, by - 805.0 * gr)
     if u > 0:
         sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
@@ -222,7 +224,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             hx, hy = pal["L" if i != 1 else "R"]; e0 = s_["u"]; sg = 0.04 ** (1.0 - e0); eg = (sg - 0.04) / 0.96
             px, py = lerp(hx, tx, eg), lerp(hy, ty, eg) - 50 * math.sin(math.pi * eg); sc *= sg
             if s_["v"] > 0:                                                              # envoi vers l'icône
-                v = s_["v"]; ev = sm(v); gx, gy = ICONS[i]; px = lerp(px, gx, ev); py = lerp(py, gy, ev) - 110 * math.sin(math.pi * ev); sc = lerp(sc, 0.42, ev) * (1.0 - 0.7 * clamp((v - 0.8) / 0.2))
+                v = s_["v"]; ev = sm(v); gx, gy = ICONS[i]; px = lerp(px, gx, ev); py = lerp(py, gy, ev) - 70 * gr * math.sin(math.pi * ev); sc = lerp(sc, isz / (CW * szk), ev) * (1.0 - 0.7 * clamp((v - 0.8) / 0.2))
                 yaw = lerp(yaw, 0.0, ev)
             order.append((depth if s_["v"] <= 0 else 2.0, i, px, py, sc, yaw, s_))
         for _, i, px, py, sc, yaw, s_ in sorted(order):
@@ -234,7 +236,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             if not s_ or t < s_["ts"] - 0.4: continue
             gx, gy = ICONS[i]; a_in = sm((t - (s_["ts"] - 0.4)) / 0.4) * (1.0 - clamp((t - c["end"] + 1.2) / 0.8)); arr = clamp((t - (s_["ts"] + c["fly"] * 0.85)) / 0.5)
             pul = 1.0 + 0.25 * math.sin(math.pi * clamp(arr * 1.2)) * (1 - arr) * 2
-            icq, _ = quad(gx, gy, 96 * pul, 96 * pul, 0.0); blit(out, icn[i], icq, alpha=a_in, glow=0.55 + 0.6 * arr)
+            icq, _ = quad(gx, gy, isz * pul, isz * pul, 0.0); blit(out, icn[i], icq, alpha=a_in, glow=0.22 + 0.25 * arr)
             if arr > 0:
                 rad = 30 + 110 * arr; ring = np.zeros((H, W, 3), np.uint8); cv2.circle(ring, (int(gx), int(gy)), int(rad), (255, 235, 150), 3, cv2.LINE_AA)
                 out = out + cv2.GaussianBlur(ring.astype(np.float32), (0, 0), 3) * (1 - arr) * 1.2 * a_in
