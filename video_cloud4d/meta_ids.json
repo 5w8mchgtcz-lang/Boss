@@ -23,5 +23,15 @@
   },
   "active_le": "2026-12-02 16:11 (Paris)",
   "regle": "Ne pas toucher pendant 2-3 jours ; point résultats ensuite"
+ },
+ "instagram": {
+  "compte": "@cocooncie (17841471305934726)",
+  "page_liee": "Elusiveparis (1436842579521026)",
+  "creatives_ig": {
+   "v3_F2": "1467519908140252",
+   "v2_femme": "29657977770464995",
+   "v2_homme": "1477914731187197"
+  },
+  "bascule": "2026-12-03 11:54 (Paris) : les 3 publicités utilisent ces créatives (page + compte Instagram), en nouvelle revue Meta"
  }
 }
