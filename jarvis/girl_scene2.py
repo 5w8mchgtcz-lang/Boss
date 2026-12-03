@@ -246,7 +246,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)                              # même apparition que les panneaux : fondu + léger grossissement
         if up > 0 and fp > 0:
             px = cx - 330.0 * gr; py = by - 745.0 * gr + 2.0 * math.sin(2 * math.pi * 0.6 * t)
-            scp = lerp(0.92, 1.0, sm(up)) * (0.96 + 0.04 * fp); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, -24.0)
+            scp = lerp(0.92, 1.0, sm(up)) * (0.96 + 0.04 * fp); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, 1.5 * math.sin(t * 1.1))                # face au spectateur
             al_ = up * fp * (0.93 + 0.07 * math.sin(t * 37)); mq = np.zeros((H, W), np.float32); cv2.fillConvexPoly(mq, np.int32(qp), 1.0)
             shp = np.zeros((H, W), np.float32); cv2.fillConvexPoly(shp, np.int32(qp + np.float32([12, 26])), 1.0)
             shp = cv2.GaussianBlur(shp, (0, 0), 18) * 0.62 * al_; out = out * (1 - shp[..., None])
