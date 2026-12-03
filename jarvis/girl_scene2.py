@@ -16,10 +16,10 @@ from girl_scene import panel, site_card, F, clamp, lerp, sm, S
 W, H = 1080, 1920
 # ---------------------------------------------------------------- script (secondes de chaque plan)
 SCN = {
-    1: dict(appear=4.0, present=[(30.2, 999.0)], listen=[(7.0, 14.0)], speak=[(5.0, 7.2), (15.4, 21.8), (31.2, 33.6)],
-            site=(31.0, 1.5, 999.0), swipes=[], creas=None, photo=(16.3, 21.9),
+    1: dict(appear=4.0, present=[(15.9, 22.3), (30.2, 999.0)], raise_=[(15.9, 22.1)], listen=[(7.0, 14.0)], speak=[(4.85, 7.4), (15.4, 22.1), (32.4, 34.4)],
+            site=(31.0, 1.5, 999.0), swipes=[], creas=None, photo=(16.3, 22.0),
             status=[(5.5, "J'écoute…"), (14.0, "Je traite…"), (25.0, "Création…")]),
-    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.5), (20.4, 23.2), (37.3, 40.3)],
+    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.3), (20.4, 23.3), (37.3, 40.2)],
             site=(-5.0, 0.1, 7.4), swipes=[0.3, 1.4, 2.5, 3.5], creas=dict(t0=20.4, gap=0.55, grow=1.1, send=33.0, sgap=0.45, fly=0.95, end=40.5),
             status=[(0.0, "Boutique prête"), (8.7, "J'écoute…"), (20.0, "Création…"), (33.0, "Envoi…"), (38.6, "Envoyé ✓")]),
 }
@@ -91,6 +91,8 @@ class Rig:
         for s0 in self.cfg["swipes"]:
             ph = (t - s0) / SWIPE_DUR
             if 0 < ph < 1: ex["L"] += 13.0 * math.sin(math.pi * ph) * (1.0 - 0.5 * ph)                  # la main monte et balaie vers le haut
+        for a_, b_ in self.cfg.get("raise_", []):                                                    # elle lève les mains pour présenter la photo de la semelle
+            w_ = sm((t - a_) / 0.55) * (1.0 - sm((t - b_) / 0.7)); ex["L"] -= 32.0 * w_ * (1.0 + 0.08 * math.sin(2 * math.pi * 0.7 * t)); ex["R"] -= 28.0 * w_ * (1.0 + 0.08 * math.sin(2 * math.pi * 0.7 * t + 1.2))
         c = self.cfg["creas"]
         if c:
             for i, s in enumerate(("L", "R")):
@@ -102,11 +104,11 @@ class Rig:
         self.advance(t); P = self.PAD; hands = {}
         listen = max([sm((t - a) / 0.7) * (1 - sm((t - b) / 0.7)) for a, b in self.cfg["listen"]] + [0.0])
         speak = max([sm((t - a) / 0.5) * (1 - sm((t - b) / 0.5)) for a, b in self.cfg["speak"]] + [0.0])
-        ah = 1.6 * math.sin(2 * math.pi * 0.37 * t) + 3.0 * listen + speak * (1.2 * math.sin(2 * math.pi * 2.1 * t) + 0.9 * math.sin(2 * math.pi * 0.9 * t + 0.7))
+        ah = 0.9 * math.sin(2 * math.pi * 0.37 * t) + 2.5 * listen + speak * (0.6 * math.sin(2 * math.pi * 2.1 * t) + 0.6 * math.sin(2 * math.pi * 0.9 * t + 0.7))
         out = np.maximum(self.body, cv2.warpAffine(self.head, cv2.getRotationMatrix2D(self.neck, ah, 1.0), (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
         ex = self.extras(t)
         for s in ("L", "R"):
-            sway = (2.0 if s == "L" else -2.0) * math.sin(2 * math.pi * 0.42 * t + (0.0 if s == "L" else 1.6)); q = self.q[s]
+            sway = (1.0 if s == "L" else -1.0) * math.sin(2 * math.pi * 0.42 * t + (0.0 if s == "L" else 1.6)); q = self.q[s]
             ang = ((1.0 - q) * self.REST[s] + sway * (1.0 - clamp(q)) + ex[s] * clamp(q)) if self.rest_band is None else (sway * clamp(q) + ex[s] * clamp(q))
             exx, eyy = self.ELB[s][0] + P, self.ELB[s][1]; M = cv2.getRotationMatrix2D((exx, eyy), ang, 1.0)
             out = np.maximum(out, cv2.warpAffine(self.pieces[s], M, (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
@@ -195,7 +197,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     if cfg["appear"] is None: ap, u = 1.0, 1.0
     else: ap = sm((t - cfg["appear"] + 0.5) / 0.8); u = clamp((t - cfg["appear"]) / 1.3)
     canvas, hands = rig.compose(t)
-    cx = ax - 60 + 3 * math.sin(2 * math.pi * 0.31 * t + 1.0); by = ay + 10 + 5 * math.sin(2 * math.pi * 0.55 * t); x0, y0 = rig.place(cx, by); k = rig.k
+    cx = ax - 60 + 0.8 * math.sin(2 * math.pi * 0.31 * t + 1.0); by = ay + 10 + 1.2 * math.sin(2 * math.pi * 0.55 * t); x0, y0 = rig.place(cx, by); k = rig.k
     spr = cv2.resize(canvas, (int(rig.Wc * k), int(rig.Hc * k)), interpolation=cv2.INTER_AREA); gh, gw = spr.shape[:2]; X0, Y0 = int(x0), int(y0)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     glow = np.exp(-(((xx - ax) / 170) ** 2 + ((yy - ay) / 70) ** 2)) * ap
@@ -210,8 +212,8 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
         vis = np.clip((yv - front) / 0.05, 0, 1); bar = np.exp(-((yv - front) / 0.010) ** 2) * (1.0 if u < 1 else 0.0)
         sp = sp * vis[:, None, None] + bar[:, None, None] * np.float32([255, 240, 160])
-        r = np.random.default_rng(int(t * 30) + 11); flick = 1.0 - (0.35 * (1 - u) * float(r.random() > 0.5)) - 0.04 * math.sin(t * 41)
-        if (u < 0.9 or r.random() < 0.04) and r.random() < 0.3:
+        r = np.random.default_rng(int(t * 30) + 11); flick = 1.0 - (0.35 * (1 - u) * float(r.random() > 0.5)) - 0.015 * math.sin(t * 41)
+        if u < 0.9 and r.random() < 0.3:
             for _ in range(2): gy_ = int(r.uniform(0, gh - 50)); gh_ = int(r.uniform(8, 36)); sp[gy_:gy_ + gh_] = np.roll(sp[gy_:gy_ + gh_], int(r.choice([-1, 1]) * r.uniform(6, 18)), axis=1)
         sk = any(a <= t <= b for a, b in cfg["speak"]); G = np.zeros((H, W, 3), np.float32)
         xa, ya, xb, yb = max(0, X0), max(0, Y0), min(W, X0 + gw), min(H, Y0 + gh)
@@ -241,13 +243,14 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     # --- photo brute de la semelle : apparaît quand elle en parle (carte « verre » 3D, ombre, lueur bleue)
     ph = cfg.get("photo")
     if ph and cards is not None and len(cards) > 3:
-        up = clamp((t - ph[0]) / 0.55); fp = clamp((ph[1] - t) / 0.35)
+        up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)                              # même apparition que les panneaux : fondu + léger grossissement
         if up > 0 and fp > 0:
-            eb = 1.0 + 2.7 * (up - 1.0) ** 3 + 1.7 * (up - 1.0) ** 2; e = sm(up)                    # rebond à l entrée
-            px = lerp(cx - 120.0 * gr, cx - 330.0 * gr, e); py = lerp(by - 640.0 * gr, by - 745.0 * gr, e) + 6.0 * math.sin(2 * math.pi * 0.6 * t)
-            scp = eb * (0.85 + 0.15 * fp); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, -14.0 + 4.0 * math.sin(t * 1.3))
-            al_ = sm(up * 2.5) * fp; shp = np.zeros((H, W), np.float32); cv2.fillConvexPoly(shp, np.int32(qp + np.float32([12, 26])), 1.0)
+            px = cx - 330.0 * gr; py = by - 745.0 * gr + 2.0 * math.sin(2 * math.pi * 0.6 * t)
+            scp = lerp(0.92, 1.0, sm(up)) * (0.96 + 0.04 * fp); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, -24.0)
+            al_ = up * fp * (0.93 + 0.07 * math.sin(t * 37)); mq = np.zeros((H, W), np.float32); cv2.fillConvexPoly(mq, np.int32(qp), 1.0)
+            shp = np.zeros((H, W), np.float32); cv2.fillConvexPoly(shp, np.int32(qp + np.float32([12, 26])), 1.0)
             shp = cv2.GaussianBlur(shp, (0, 0), 18) * 0.62 * al_; out = out * (1 - shp[..., None])
+            out = out + cv2.GaussianBlur(mq, (0, 0), 16)[..., None] * np.float32([255, 190, 70]) * 0.42 * al_             # lueur bleue autour de la carte
             blit(out, cards[3], qp, alpha=al_, glow=0.08)
     # --- créatives : naissent dans ses mains, orbitent en tournant, puis partent vers les réseaux
     c = cfg["creas"]
@@ -311,9 +314,9 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--rest", default=None); ap.add_argument("--crop", default=None); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--rest", default=None); ap.add_argument("--crop", default=None); ap.add_argument("--smooth", type=float, default=6.0); ap.add_argument("--gen", default=None, help="video IA : remplace le fond entre t_debut et t_fin"); ap.add_argument("--gen_t", type=float, nargs=3, default=[4.0, 7.2, 0.2], help="t_debut t_fin fondu"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
     a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg, rest=a.rest); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons(); P = np.load(a.phone); n = len(P)
-    xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
+    xs = gaussian_filter1d(median_filter(P[:, 1], 5, mode="nearest"), a.smooth) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 5, mode="nearest"), a.smooth) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
     fz = None

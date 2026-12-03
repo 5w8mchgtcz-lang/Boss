@@ -46,7 +46,7 @@ class TurnRig:
 
     def pose_img(self, p, t):
         speak = max([sm((t - a) / 0.5) * (1 - sm((t - b) / 0.5)) for a, b in SPEAK] + [0.0])
-        ah = 1.2 * math.sin(2 * math.pi * 0.37 * t) + speak * (1.2 * math.sin(2 * math.pi * 2.1 * t) + 0.9 * math.sin(2 * math.pi * 0.9 * t + 0.7))
+        ah = 0.8 * math.sin(2 * math.pi * 0.37 * t) + speak * (0.7 * math.sin(2 * math.pi * 2.1 * t) + 0.6 * math.sin(2 * math.pi * 0.9 * t + 0.7))
         return np.maximum(p["body"], cv2.warpAffine(p["head"], cv2.getRotationMatrix2D(p["neck"], ah, 1.0), (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
 
     def compose(self, t):
