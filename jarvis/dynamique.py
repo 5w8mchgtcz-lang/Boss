@@ -39,7 +39,7 @@ SUBS = [
     (41.55, 42.55, "MAINTENANT,", []), (42.60, 43.90, "IL FAUT FAIRE DES PUBS", ["PUBS"]), (43.90, 44.55, "QUE LES GENS VIENNENT", []), (44.55, 45.15, "SUR MA BOUTIQUE", ["BOUTIQUE"]),
     (47.85, 49.45, "TU PEUX FAIRE DES PUBS", ["PUBS"]), (49.50, 50.45, "QUI DONNENT ENVIE", ["ENVIE"]), (50.45, 51.30, "AUX GENS D'ACHETER", ["D'ACHETER"]),
     (52.60, 54.00, "TROIS CRÉATIVES", ["CRÉATIVES"]), (54.10, 56.90, "PRÊTES À VENDRE", ["VENDRE"]),
-    (61.90, 63.70, "MAINTENANT, JE VAIS ALLER", []), (63.80, 65.00, "SUR FACEBOOK,", ["FACEBOOK,"]), (65.05, 66.35, "INSTAGRAM ET TIKTOK", ["INSTAGRAM", "TIKTOK"]),
+    (61.90, 62.90, "MAINTENANT,", []), (62.90, 63.75, "JE VAIS ALLER", []), (63.80, 65.00, "SUR FACEBOOK,", ["FACEBOOK,"]), (65.05, 66.35, "INSTAGRAM ET TIKTOK", ["INSTAGRAM", "TIKTOK"]),
     (66.40, 68.05, "C'EST ENVOYÉ,", ["ENVOYÉ,"]), (68.20, 69.50, "NO SLEEPIN", ["NO", "SLEEPIN"]),
 ]
 FINAL_SUBS = [(1.70, 3.00, "COMMENTE PROTOCOLE", ["PROTOCOLE"]), (3.05, 4.00, "ET JE T'ENVOIE", []), (4.00, 5.40, "LE GUIDE À SUIVRE", ["GUIDE"])]
@@ -168,7 +168,7 @@ def main():
     if final: subs += [(main_dur + a, main_dur + b, t, k) for a, b, t, k in FINAL_SUBS]
     subs_img = [(ta, tb, render_text(txt, keys, 96, 11)) for ta, tb, txt, keys in subs]
     imps = [(Tout(T), w) for T, w in IMPACTS if Tout(T) is not None]
-    imp_img = {w: render_text(w, [w.split(" ")[0]] if " " not in w else w.split(" ")[:2], 190, 16, 1000) for _, w in imps}
+    imp_img = {w: render_text(w, [w.split(" ")[0]] if " " not in w else w.split(" ")[:2], 150, 13, 880) for _, w in imps}
     # ---- vidéo
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", "/tmp/_d_video.mp4"], stdin=subprocess.PIPE)
     state = 0; ci = 0; last_cut_f = -999; rng = np.random.default_rng(1); imp_frames = [(int(round(t * FPS)), w) for t, w in imps]
@@ -188,9 +188,9 @@ def main():
         if ik:
             k, w = ik; img = rgb_split(img, 18 * math.exp(-k / 3.5))
             if k < 4: img = np.clip(img.astype(np.float32) * (1 - 0.5 * math.exp(-k / 1.4)) + 255 * 0.5 * math.exp(-k / 1.4), 0, 255).astype(np.uint8)
-            if 1 <= k <= 22: overlay(img, imp_img[w], W // 2 - 40, 900, ease_out_back((k - 1) / 5.0) * (1.0 + 0.04 * (k / 22.0)), alpha=min(1.0, (23 - k) / 5.0))
+            if 1 <= k <= 22: overlay(img, imp_img[w], W // 2, 900, ease_out_back((k - 1) / 5.0) * (1.0 + 0.04 * (k / 22.0)), alpha=min(1.0, (23 - k) / 5.0))
         for ta, tb, im in subs_img:
-            if ta <= to < tb:
+            if ta <= to < tb and not (ik and ik[0] < 24):
                 u = (to - ta) / 0.17; overlay(img, im, W // 2, 1420, 0.82 + 0.18 * ease_out_back(u))
         # grain léger + contraste
         g = rng.standard_normal((H // 2, W // 2, 1)).astype(np.float32) * 3.2; g = cv2.resize(g[..., 0], (W, H))[..., None]
@@ -237,8 +237,12 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", f"/tmp/_d_{nm}.wav"], input=np.clip(arr, -1, 1).astype(np.float32).tobytes(), check=True)
     fc = ("[0:a]highpass=f=90,acompressor=threshold=0.1:ratio=2.2:attack=6:release=140:makeup=1.2,asplit=2[v][vs];"
           "[1:a][vs]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=280:makeup=1[m];"
-          "[v][m][2:a]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.89[o]")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_voice.wav", "-i", "/tmp/_d_music.wav", "-i", "/tmp/_d_fx.wav", "-filter_complex", fc, "-map", "[o]", "-ar", "44100", "/tmp/_d_mix.wav"], check=True)
+          "[v][m][2:a]amix=inputs=3:normalize=0[o]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_voice.wav", "-i", "/tmp/_d_music.wav", "-i", "/tmp/_d_fx.wav", "-filter_complex", fc, "-map", "[o]", "-ar", "44100", "/tmp/_d_pre.wav"], check=True)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", "/tmp/_d_pre.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.84")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_pre.wav", "-af", ln, "-ar", "44100", "/tmp/_d_mix.wav"], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/_d_video.mp4", "-i", "/tmp/_d_mix.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_path], check=True)
     print("ok", out_path, "durée %.2f" % total)
 
