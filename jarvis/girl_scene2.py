@@ -16,10 +16,10 @@ from girl_scene import panel, site_card, F, clamp, lerp, sm, S
 W, H = 1080, 1920
 # ---------------------------------------------------------------- script (secondes de chaque plan)
 SCN = {
-    1: dict(appear=4.0, present=[(15.9, 22.3), (30.2, 999.0)], raise_=[(15.9, 22.1)], listen=[(7.0, 14.0)], speak=[(4.85, 7.4), (15.4, 22.1), (32.4, 34.4)],
+    1: dict(appear=4.0, present=[(15.9, 22.3), (30.2, 999.0)], raise_=[(15.9, 22.1)], listen=[(7.0, 14.0)], speak=[(5.0, 7.3), (15.4, 22.0), (33.0, 34.5)],
             site=(31.0, 1.5, 999.0), swipes=[], creas=None, photo=(16.3, 22.0),
             status=[(5.5, "J'écoute…"), (14.0, "Je traite…"), (25.0, "Création…")]),
-    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.3), (20.4, 23.3), (37.3, 40.2)],
+    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.5), (20.4, 23.2), (37.85, 39.8)],
             site=(-5.0, 0.1, 7.4), swipes=[0.3, 1.4, 2.5, 3.5], creas=dict(t0=20.4, gap=0.55, grow=1.1, send=33.0, sgap=0.45, fly=0.95, end=40.5),
             status=[(0.0, "Boutique prête"), (8.7, "J'écoute…"), (20.0, "Création…"), (33.0, "Envoi…"), (38.6, "Envoyé ✓")]),
 }
