@@ -17,13 +17,14 @@ W, H = 1080, 1920
 # ---------------------------------------------------------------- script (secondes de chaque plan)
 SCN = {
     1: dict(appear=4.0, present=[(30.2, 999.0)], listen=[(7.0, 14.0)], speak=[(5.0, 7.2), (15.4, 21.8), (31.2, 33.6)],
-            site=(31.0, 1.5, 999.0), swipes=[], creas=None,
+            site=(31.0, 1.5, 999.0), swipes=[], creas=None, photo=(16.3, 21.9),
             status=[(5.5, "J'écoute…"), (14.0, "Je traite…"), (25.0, "Création…")]),
     2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.5), (20.4, 23.2), (37.3, 40.3)],
             site=(-5.0, 0.1, 7.4), swipes=[0.3, 1.4, 2.5, 3.5], creas=dict(t0=20.4, gap=0.55, grow=1.1, send=33.0, sgap=0.45, fly=0.95, end=40.5),
             status=[(0.0, "Boutique prête"), (8.7, "J'écoute…"), (20.0, "Création…"), (33.0, "Envoi…"), (38.6, "Envoyé ✓")]),
 }
 SWIPE_DUR, SWIPE_ADV = 0.85, 2.7                       # un balayage de la main = 0,85 s, il fait avancer le site de 2,7 s d'enregistrement
+PW, PH = 330, 412                                      # carte photo de la semelle
 CW, CH = 190, 238                                      # taille d'une créative en orbite
 ORBIT = (640.0, 790.0, 118.0, 26.0)                    # centre x, y, rayon horizontal, rayon vertical de l orbite
 ICON_OFF = [(-125.0, 34.0), (0.0, -10.0), (125.0, 34.0)]   # Instagram, Facebook, TikTok : décalage (px à taille 820) par rapport au dessus de sa tête
@@ -139,6 +140,17 @@ def crea_tex(path, w, h):
     return np.dstack([rgb * a[..., None], a])
 
 
+def photo_tex(path, w, h):
+    """photo brute (aucun filtre hologramme) : recadrée au format de la carte, coins arrondis, fin liseré blanc -> RGBA prémultiplié BGR."""
+    f = cv2.imread(path); fh, fw = f.shape[:2]; sc = max(w / fw, h / fh); f = cv2.resize(f, (int(fw * sc + 0.5), int(fh * sc + 0.5)), interpolation=cv2.INTER_AREA)
+    y0, x0 = (f.shape[0] - h) // 2, (f.shape[1] - w) // 2; f = f[y0:y0 + h, x0:x0 + w].astype(np.float32)
+    m = Image.new("L", (w * 3, h * 3), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w * 3 - 1, h * 3 - 1], 26 * 3, fill=255); a = np.array(m.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255.0
+    ring = np.array(Image.new("L", (w * 3, h * 3), 0)); mi = Image.new("L", (w * 3, h * 3), 0); ImageDraw.Draw(mi).rounded_rectangle([4 * 3, 4 * 3, w * 3 - 1 - 4 * 3, h * 3 - 1 - 4 * 3], 22 * 3, fill=255)
+    inner = np.array(mi.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255.0; edge = np.clip(a - inner, 0, 1)[..., None]
+    rgb = f * (1 - edge) + np.float32([255, 255, 255]) * edge
+    return np.dstack([rgb * a[..., None], a])
+
+
 def icons(size=170):
     """icônes holographiques simplifiées : Instagram, Facebook, TikTok (RGBA premultiplié BGR)."""
     res = []; u = 3; sz = size * u
@@ -210,6 +222,17 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         if cfg["swipes"] and any(s_ < t < s_ + SWIPE_DUR for s_ in cfg["swipes"]):                                                    # petit éclat là où ses doigts balaient
             hx2, hy2 = pal["L"]; ph = max((t - s_) / SWIPE_DUR for s_ in cfg["swipes"] if s_ < t < s_ + SWIPE_DUR)
             out = out + np.exp(-(((xx - hx2) / 40) ** 2 + ((yy - (hy2 - 60 * ph)) / 40) ** 2))[..., None] * np.float32([255, 230, 150]) * 0.5
+    # --- photo brute de la semelle : apparaît quand elle en parle (carte « verre » 3D, ombre, lueur bleue)
+    ph = cfg.get("photo")
+    if ph and cards is not None and len(cards) > 3:
+        up = clamp((t - ph[0]) / 0.55); fp = clamp((ph[1] - t) / 0.35)
+        if up > 0 and fp > 0:
+            eb = 1.0 + 2.7 * (up - 1.0) ** 3 + 1.7 * (up - 1.0) ** 2; e = sm(up)                    # rebond à l entrée
+            px = lerp(cx - 120.0 * gr, cx - 330.0 * gr, e); py = lerp(by - 640.0 * gr, by - 745.0 * gr, e) + 6.0 * math.sin(2 * math.pi * 0.6 * t)
+            scp = eb * (0.85 + 0.15 * fp); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, -14.0 + 4.0 * math.sin(t * 1.3))
+            al_ = sm(up * 2.5) * fp; shp = np.zeros((H, W), np.float32); cv2.fillConvexPoly(shp, np.int32(qp + np.float32([12, 26])), 1.0)
+            shp = cv2.GaussianBlur(shp, (0, 0), 18) * 0.62 * al_; out = out * (1 - shp[..., None])
+            blit(out, cards[3], qp, alpha=al_, glow=0.08)
     # --- créatives : naissent dans ses mains, orbitent en tournant, puis partent vers les réseaux
     c = cfg["creas"]
     if c:
@@ -272,8 +295,8 @@ def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
     ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
-    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
-    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas]; icn = icons(); P = np.load(a.phone); n = len(P)
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=600); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true"); ap.add_argument("--photo", default=None); ap.add_argument("--freeze", type=float, nargs=4, default=None, help="t_source t_debut t_fin fondu : fige l image source entre t_debut et t_fin (regard fixé)")
+    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas] + ([photo_tex(a.photo, PW * 2, PH * 2)] if a.photo else []); icn = icons(); P = np.load(a.phone); n = len(P)
     xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
     cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
     def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
