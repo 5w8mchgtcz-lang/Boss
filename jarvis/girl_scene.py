@@ -24,6 +24,9 @@ T_APPEAR = 4.0
 PRESENT = [(25.4, 34.6)]                  # intervalles où elle ouvre les bras
 SITE_T0, SITE_DUR = 27.2, 1.5             # naissance du site dans sa main, durée de croissance
 SITE_END = 34.6
+YAW_GIRL = 30.0                           # elle se tourne vers Lucas (à gauche de l'image) : son côté droit se rapproche
+LISTEN = [(7.0, 14.0)]                    # elle écoute (tête légèrement penchée vers Lucas)
+SPEAK = [(14.0, 24.0), (26.0, 33.0)]      # elle répond (petits hochements)
 
 
 class Rig:
@@ -49,6 +52,8 @@ class Rig:
             m = ((along > -6) & (along < L + 18) & (perp < rad)).astype(np.float32)
             md = cv2.GaussianBlur(m, (0, 0), 2.2); mk = np.clip(md * 1.6, 0, 1)[..., None]
             self.pieces[s] = base * mk; base = base * (1 - np.clip(cv2.dilate(m, np.ones((5, 5), np.uint8)), 0, 1)[..., None])
+        yy2 = np.arange(self.Hc, dtype=np.float32)[:, None, None]; mh = np.clip((300.0 - yy2) / 22.0, 0, 1)             # séparation tête / corps au niveau du cou (fondu de 22 px)
+        self.head = base * mh; self.body = base * (1 - mh); self.neck = (self.w0 / 2.0 + P, 290.0)
         self.base = base; self.q = {"L": 0.0, "R": 0.0}; self.v = {"L": 0.0, "R": 0.0}; self.cur_t = 0.0
         self.delta = {}
         for s in ("L", "R"):
@@ -74,7 +79,10 @@ class Rig:
             self.cur_t += dt
 
     def compose(self, t):
-        self.advance(t); P = self.PAD; out = self.base.copy(); hands = {}
+        self.advance(t); P = self.PAD; hands = {}
+        listen = max([sm((t - a) / 0.7) * (1 - sm((t - b) / 0.7)) for a, b in LISTEN] + [0.0]); speak = max([sm((t - a) / 0.5) * (1 - sm((t - b) / 0.5)) for a, b in SPEAK] + [0.0])
+        ah = 2.0 * math.sin(2 * math.pi * 0.37 * t) + 3.2 * listen + speak * (1.3 * math.sin(2 * math.pi * 2.1 * t) + 1.0 * math.sin(2 * math.pi * 0.9 * t + 0.7))        # tête : respiration, penchée vers Lucas en écoutant, petits hochements en parlant
+        Mh = cv2.getRotationMatrix2D(self.neck, ah, 1.0); out = np.maximum(self.body, cv2.warpAffine(self.head, Mh, (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
         for s in ("L", "R"):
             sway = (2.2 if s == "L" else -2.2) * math.sin(2 * math.pi * 0.42 * t + (0.0 if s == "L" else 1.6))        # léger balancement des bras au repos
             ang = self.q[s] * math.degrees(self.delta[s]) + sway * (1.0 - clamp(self.q[s]))
@@ -115,11 +123,11 @@ def site_card(site_cap, t_site, w=330, h=560):
     return np.dstack([rgb * a[..., None], a])
 
 
-def build(frame, t, anchor, rig, site_cap):
+def build_one(frame, t, anchor, rig, site_cap):
     base = frame.astype(np.float32); ax, ay = anchor
     ap = sm((t - T_APPEAR + 0.5) / 0.8); u = clamp((t - T_APPEAR) / 1.3)
     canvas, hands = rig.compose(t)
-    x0, y0, k = rig.place(ax - 40 + 3 * math.sin(2 * math.pi * 0.31 * t + 1.0), ay - 24 + 5 * math.sin(2 * math.pi * 0.55 * t))
+    x0, y0, k = rig.place(ax - 120 + 3 * math.sin(2 * math.pi * 0.31 * t + 1.0), ay - 24 + 5 * math.sin(2 * math.pi * 0.55 * t))
     cx, by = x0 + rig.Wc * k / 2, y0 + rig.Hc * k
     spr = cv2.resize(canvas, (int(rig.Wc * k), int(rig.Hc * k)), interpolation=cv2.INTER_AREA); gh, gw = spr.shape[:2]
     X0, Y0 = int(x0), int(y0)
@@ -130,7 +138,10 @@ def build(frame, t, anchor, rig, site_cap):
     cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 22) * ap * 0.55
     out = out + (glow[..., None] * np.float32([255, 215, 110]) * 0.70) + (cone[..., None] * np.float32([255, 200, 90]) * 0.40)
     # --- positions des paumes dans l'image
-    pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
+    qg, _ = card_geom(X0 + gw / 2.0, Y0 + gh / 2.0, gw, gh, ax=0.0, ay=YAW_GIRL, T=0.0, f=1100.0)
+    Mg = cv2.getPerspectiveTransform(np.float32([(0, 0), (gw, 0), (gw, gh), (0, gh)]), qg.astype(np.float32))
+    def wp_pt(px_, py_): v_ = Mg @ np.float32([px_, py_, 1.0]); return (float(v_[0] / v_[2]), float(v_[1] / v_[2]))
+    pal = {s: wp_pt(hands[s][0] * k, hands[s][1] * k) for s in hands}
     if u > 0:
         sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
         vis = np.clip((yv - front) / 0.05, 0, 1); bar = np.exp(-((yv - front) / 0.010) ** 2) * (1.0 if u < 1 else 0.0)
@@ -139,8 +150,7 @@ def build(frame, t, anchor, rig, site_cap):
         if (u < 0.9 or r.random() < 0.04) and r.random() < 0.3:
             for _ in range(2): gy_ = int(r.uniform(0, gh - 50)); gh_ = int(r.uniform(8, 36)); sp[gy_:gy_ + gh_] = np.roll(sp[gy_:gy_ + gh_], int(r.choice([-1, 1]) * r.uniform(6, 18)), axis=1)
         speak = 1.0 + (0.10 * (0.5 + 0.5 * math.sin(t * 9.0)) if (14.0 < t < 24.0 or 26.0 < t < 33.0) else 0.0)
-        G = np.zeros((H, W, 3), np.float32); ys0, ye0 = max(0, Y0), min(H, Y0 + gh); xs0, xe0 = max(0, X0), min(W, X0 + gw)
-        G[ys0:ye0, xs0:xe0] = sp[ys0 - Y0: ye0 - Y0, xs0 - X0: xe0 - X0] * flick * speak
+        G = cv2.warpPerspective(sp, Mg, (W, H), flags=cv2.INTER_LINEAR) * flick * speak                                 # elle est tournée vers Lucas
         veil = np.clip(cv2.GaussianBlur(G.max(axis=2) / 255.0, (0, 0), 25) * 0.9, 0, 0.5)
         out = out * (1 - veil[..., None])
         out = 255.0 - (255.0 - np.clip(out, 0, 255)) * (255.0 - np.clip(G * 1.15, 0, 255)) / 255.0
@@ -174,9 +184,18 @@ def build(frame, t, anchor, rig, site_cap):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def build(frame, t, anchor, rig, site_cap, blur=True):
+    """flou de mouvement (obturateur ~180°) : moyenne de 3 instants -> les gestes rapides sont lissés, comme avec une vraie caméra."""
+    if not blur: return build_one(frame, t, anchor, rig, site_cap)
+    d = 1.0 / 90.0; acc = None
+    for dt in (-d, 0.0, d):
+        o = build_one(frame, t + dt, anchor, rig, site_cap).astype(np.float32); acc = o if acc is None else acc + o
+    return np.clip(acc / 3.0, 0, 255).astype(np.uint8)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True); ap.add_argument("--site", required=True)
-    ap.add_argument("--t", type=float, nargs="+", default=[24.0, 26.0, 27.6, 29.0]); ap.add_argument("--out", required=True); ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="735,945"); ap.add_argument("--height", type=int, default=820)
+    ap.add_argument("--t", type=float, nargs="+", default=[24.0, 26.0, 27.6, 29.0]); ap.add_argument("--out", required=True); ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="735,945"); ap.add_argument("--height", type=int, default=820); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true")
     a = ap.parse_args(); rig = Rig(a.sprite, a.height)
     Pn = np.load(a.phone); n = len(Pn); xs, ys = Pn[:, 1].copy(), Pn[:, 2].copy()
     xs = gaussian_filter1d(median_filter(xs, 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(ys, 9, mode="nearest"), 6) * 1.5
@@ -187,9 +206,11 @@ def main():
         for i in range(max(0, f0 - 120), f0): rig.advance(i / fps)                                                      # état initial des bras avant la plage rendue (continuité entre processus)
         for i in range(f0, f1): cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), build(frame_at(i), i / fps, (xs[min(i, n - 1)], ys[min(i, n - 1)]), rig, site), [cv2.IMWRITE_JPEG_QUALITY, 94])
         print("done"); return
-    tiles = []
-    for t in a.t: i = min(n - 1, int(t * fps)); tiles.append(cv2.resize(build(frame_at(i), t, (xs[i], ys[i]), rig, site), (540, 960)))
-    cv2.imwrite(a.out, np.concatenate(tiles, axis=1), [cv2.IMWRITE_JPEG_QUALITY, 92]); print("ok", a.out)
+    tiles = []; tw, th = (540, 960) if not a.cols else (360, 640)
+    for t in a.t:
+        i = min(n - 1, int(t * fps)); im_ = cv2.resize(build(frame_at(i), t, (xs[i], ys[i]), rig, site, blur=not a.noblur), (tw, th)); cv2.putText(im_, f"{t:.1f} s", (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA); tiles.append(im_)
+    cols = a.cols or len(tiles); rows = [np.concatenate(tiles[r:r + cols] + [np.zeros_like(tiles[0])] * (cols - len(tiles[r:r + cols])), axis=1) for r in range(0, len(tiles), cols)]
+    cv2.imwrite(a.out, np.concatenate(rows, axis=0), [cv2.IMWRITE_JPEG_QUALITY, 92]); print("ok", a.out)
 
 
 if __name__ == "__main__": main()
