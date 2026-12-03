@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Scène 2 : la petite fille-hologramme (sprite T3, tournée vers Lucas), debout SUR le téléphone.
+- plan 1 : elle écoute, répond (panneaux), puis le site Shopify naît dans sa main ;
+- plan 2 : elle FAIT DÉFILER le site de la main (chaque balayage de la main fait avancer ton enregistrement), puis crée 3 créatives Meta Ads
+           qui naissent dans ses mains, flottent en tournant, puis partent vers Facebook / Instagram / TikTok.
+Images fixes : python girl_scene2.py --scene 2 --clip clip2.mov --phone phone2_raw.npy --sprite girl_T3_presente.jpg --site site_small.mp4 --creas crea1.jpg crea2.jpg crea3.jpg --t 1.5 22 34 --out planche.jpg
+Vidéo (images k_XXXX.jpg) : ajouter --video --range 0,300
+"""
+import argparse, math, os, sys
+import cv2, numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter1d, median_filter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from girl_scene import panel, site_card, F, clamp, lerp, sm, S
+
+W, H = 1080, 1920
+# ---------------------------------------------------------------- script (secondes de chaque plan)
+SCN = {
+    1: dict(appear=4.0, present=[(30.2, 999.0)], listen=[(7.0, 14.0)], speak=[(5.0, 7.2), (16.0, 21.3), (31.2, 33.4)],
+            site=(31.0, 1.5, 999.0), swipes=[], creas=None,
+            status=[(5.5, "J'écoute…"), (14.0, "Je traite…"), (25.0, "Création…")]),
+    2: dict(appear=None, present=[(-9.0, 7.0), (19.4, 38.9)], listen=[(8.7, 19.7), (27.7, 37.7)], speak=[(0.3, 2.4), (20.4, 23.9), (38.0, 40.2)],
+            site=(-5.0, 0.1, 7.4), swipes=[0.3, 1.4, 2.5, 3.5], creas=dict(t0=20.4, gap=0.55, grow=1.1, send=33.0, sgap=0.45, fly=0.95, end=40.5),
+            status=[(0.0, "Boutique prête"), (8.7, "J'écoute…"), (20.0, "Création…"), (33.0, "Envoi…"), (38.6, "Envoyé ✓")]),
+}
+SWIPE_DUR, SWIPE_ADV = 0.85, 2.7                       # un balayage de la main = 0,85 s, il fait avancer le site de 2,7 s d'enregistrement
+CW, CH = 190, 238                                      # taille d'une créative en orbite
+ORBIT = (640.0, 790.0, 118.0, 26.0)                    # centre x, y, rayon horizontal, rayon vertical de l orbite
+ICONS = [(640.0, 130.0), (820.0, 105.0), (1000.0, 130.0)]   # Instagram, Facebook, TikTok (positions dans l image)
+
+
+class Rig:
+    """sprite T3 articulée : base + 2 avant-bras pivotant aux coudes (poupée), repos = bras le long du corps."""
+    ELB = {"L": (240.0, 535.0), "R": (468.0, 540.0)}
+    TIP = {"L": (32.0, 516.0), "R": (298.0, 510.0)}
+    PALM = {"L": (80.0, 512.0), "R": (335.0, 520.0)}
+    REST = {"L": 95.0, "R": 100.0}                     # rotation (° antihoraire à l'écran) de « bras ouvert » vers « bras le long du corps »
+    NECK = (335.0, 300.0)
+    PAD = 330
+
+    def __init__(self, path, height, cfg):
+        self.cfg = cfg; im = cv2.imread(path); mx = im.max(axis=2); ys, xs = np.where(mx > 35)
+        x0, x1, y0, y1 = max(0, xs.min() - 20), xs.max() + 20, max(0, ys.min() - 10), ys.max() + 10
+        crop = np.maximum(im[y0:y1, x0:x1].astype(np.float32) - 20.0, 0) * (255.0 / 235.0); self.h0, self.w0 = crop.shape[:2]; self.k = height / self.h0
+        P = self.PAD; self.Wc, self.Hc = self.w0 + 2 * P, self.h0
+        base = np.zeros((self.Hc, self.Wc, 3), np.float32); base[:, P:P + self.w0] = crop
+        yy, xx = np.mgrid[0:self.Hc, 0:self.Wc].astype(np.float32); self.pieces = {}; inp = np.zeros((self.Hc, self.Wc), np.uint8)
+        for s in ("L", "R"):
+            ex, ey = self.ELB[s][0] + P, self.ELB[s][1]; tx, ty = self.TIP[s][0] + P, self.TIP[s][1]
+            d = np.float32([tx - ex, ty - ey]); L = float(np.hypot(*d)); dn = d / L
+            px, py = xx - ex, yy - ey; along = px * dn[0] + py * dn[1]; perp = np.abs(-px * dn[1] + py * dn[0])
+            rad = np.where(along > 0.60 * L, 46.0, 30.0)
+            m = ((along > -6) & (along < L + 20) & (perp < rad)).astype(np.float32)
+            md = cv2.GaussianBlur(m, (0, 0), 2.0); mk = np.clip(md * 1.6, 0, 1)[..., None]
+            self.pieces[s] = base * mk; cut = np.clip(cv2.dilate(m, np.ones((7, 7), np.uint8)), 0, 1)
+            base = base * (1 - cut[..., None])
+            if s == "R": inp = (cut * 255).astype(np.uint8)                                  # la main droite recouvre la robe : on bouche le trou
+        b8 = np.clip(base, 0, 255).astype(np.uint8); b8 = cv2.inpaint(b8, inp, 7, cv2.INPAINT_TELEA); base = np.where(inp[..., None] > 0, b8.astype(np.float32), base)
+        scan = (0.92 + 0.08 * np.sin(np.arange(self.Hc, dtype=np.float32) * 1.7))[:, None, None]; base = np.where(inp[..., None] > 0, base * scan, base)
+        yy2 = np.arange(self.Hc, dtype=np.float32)[:, None, None]; mh = np.clip((300.0 - yy2) / 22.0, 0, 1)
+        self.head = base * mh; self.body = base * (1 - mh); self.neck = (self.NECK[0] + P, self.NECK[1])
+        self.q = {"L": 0.0, "R": 0.0}; self.v = {"L": 0.0, "R": 0.0}; self.cur_t = -1e9; self.reset()
+
+    def reset(self):
+        q0 = self.target(0.0); self.q = {"L": q0, "R": q0}; self.v = {"L": 0.0, "R": 0.0}; self.cur_t = 0.0
+
+    def target(self, t):                               # 1 = bras ouverts, 0 = au repos (rampes de 0,8 s)
+        v = 0.0
+        for a, b in self.cfg["present"]: v = max(v, sm((t - a) / 0.8) * (1.0 - sm((t - b) / 0.8)))
+        return v
+
+    def advance(self, t):
+        if t < self.cur_t - 1e-6: self.reset()
+        w, z, dt = 6.0, 0.86, 1.0 / 60.0
+        while self.cur_t < t - 1e-9:
+            for s in ("L", "R"):
+                tg = self.target(self.cur_t - (0.07 if s == "R" else 0.0)); a = w * w * (tg - self.q[s]) - 2 * z * w * self.v[s]
+                self.v[s] += a * dt; self.q[s] += self.v[s] * dt
+            self.cur_t += dt
+
+    def extras(self, t):
+        """gestes en plus (degrés) : balayages de la main gauche (défilement) et geste d'envoi des deux mains."""
+        ex = {"L": 0.0, "R": 0.0}
+        for s0 in self.cfg["swipes"]:
+            ph = (t - s0) / SWIPE_DUR
+            if 0 < ph < 1: ex["L"] += 13.0 * math.sin(math.pi * ph) * (1.0 - 0.5 * ph)                  # la main monte et balaie vers le haut
+        c = self.cfg["creas"]
+        if c:
+            for i, s in enumerate(("L", "R")):
+                ph = (t - (c["send"] - 0.1 + 0.12 * i)) / 0.8
+                if 0 < ph < 1: ex[s] += 16.0 * math.sin(math.pi * ph) ** 2
+        return ex
+
+    def compose(self, t):
+        self.advance(t); P = self.PAD; hands = {}
+        listen = max([sm((t - a) / 0.7) * (1 - sm((t - b) / 0.7)) for a, b in self.cfg["listen"]] + [0.0])
+        speak = max([sm((t - a) / 0.5) * (1 - sm((t - b) / 0.5)) for a, b in self.cfg["speak"]] + [0.0])
+        ah = 1.6 * math.sin(2 * math.pi * 0.37 * t) + 3.0 * listen + speak * (1.2 * math.sin(2 * math.pi * 2.1 * t) + 0.9 * math.sin(2 * math.pi * 0.9 * t + 0.7))
+        out = np.maximum(self.body, cv2.warpAffine(self.head, cv2.getRotationMatrix2D(self.neck, ah, 1.0), (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
+        ex = self.extras(t)
+        for s in ("L", "R"):
+            sway = (2.0 if s == "L" else -2.0) * math.sin(2 * math.pi * 0.42 * t + (0.0 if s == "L" else 1.6)); q = self.q[s]
+            ang = (1.0 - q) * self.REST[s] + sway * (1.0 - clamp(q)) + ex[s] * clamp(q)
+            exx, eyy = self.ELB[s][0] + P, self.ELB[s][1]; M = cv2.getRotationMatrix2D((exx, eyy), ang, 1.0)
+            out = np.maximum(out, cv2.warpAffine(self.pieces[s], M, (self.Wc, self.Hc), flags=cv2.INTER_LINEAR))
+            hands[s] = M @ np.float32([self.PALM[s][0] + P, self.PALM[s][1], 1.0])
+        return out, hands
+
+    def place(self, cx, by): return cx - self.Wc * self.k / 2, by - self.Hc * self.k
+
+
+# ---------------------------------------------------------------- cartes holographiques (quad perspective local)
+def quad(cx, cy, w, h, yaw, f=900.0):
+    """coins d'une carte qui tourne autour de son axe vertical (yaw en degrés) -> (4,2) + profondeur moyenne."""
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); pts = []
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        x = sx * w / 2 * c; z = sx * w / 2 * s_; k = f / (f - z); pts.append((cx + x * k, cy + sy * h / 2 * k))
+    return np.float32(pts), math.sin(math.radians(yaw))
+
+
+def blit(out, tex, q, alpha=1.0, glow=0.5):
+    """tex RGBA prémultiplié (h,w,4) warpée dans le quad q, composée sur out (float BGR) avec halo cyan."""
+    th, tw = tex.shape[:2]; x0, y0 = int(max(0, q[:, 0].min() - 40)), int(max(0, q[:, 1].min() - 40)); x1, y1 = int(min(W, q[:, 0].max() + 40)), int(min(H, q[:, 1].max() + 40))
+    if x1 <= x0 or y1 <= y0 or alpha <= 0: return
+    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (tw, 0), (tw, th), (0, th)]), (q - np.float32([x0, y0])).astype(np.float32))
+    wp = cv2.warpPerspective(tex, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR); a = np.clip(wp[..., 3:4], 0, 1) * alpha
+    roi = out[y0:y1, x0:x1]; hal = np.clip(cv2.GaussianBlur(a[..., 0], (0, 0), 14) * glow, 0, 1)[..., None] * np.float32([255, 215, 120])
+    out[y0:y1, x0:x1] = roi * (1 - a * 0.92) + wp[..., :3] * alpha + hal
+
+
+def crea_tex(path, w, h):
+    f = cv2.imread(path); f = cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+    yv = np.arange(h, dtype=np.float32)[:, None]; xv = np.arange(w, dtype=np.float32)[None, :]
+    feather = np.clip(np.minimum(xv, w - 1 - xv) / 5.0, 0, 1) * np.clip(np.minimum(yv, h - 1 - yv) / 5.0, 0, 1)
+    scan = 0.93 + 0.07 * np.sin(yv * 1.9); rgb = f * np.float32([1.0, 0.97, 0.90]) * scan[..., None]
+    edge = np.clip(1.0 - np.minimum(np.minimum(xv, w - 1 - xv), np.minimum(yv, h - 1 - yv)) / 2.5, 0, 1)[..., None]
+    rgb = rgb * (1 - edge) + np.float32([255, 235, 150]) * edge; a = 0.90 * feather
+    return np.dstack([rgb * a[..., None], a])
+
+
+def icons(size=170):
+    """icônes holographiques simplifiées : Instagram, Facebook, TikTok (RGBA premultiplié BGR)."""
+    res = []; u = 3; sz = size * u
+    for kind in ("ig", "fb", "tt"):
+        im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        if kind == "ig":
+            for y in range(sz):
+                t = y / sz; c = (int(lerp(110, 250, t)), int(lerp(60, 190, t)), int(lerp(220, 60, t)), 255); d.line([(0, y), (sz, y)], fill=c)
+            mask = Image.new("L", (sz, sz), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, sz - 1, sz - 1], sz * 0.26, fill=255); im.putalpha(mask); d = ImageDraw.Draw(im)
+            d.rounded_rectangle([sz * .22, sz * .22, sz * .78, sz * .78], sz * .16, outline=(255, 255, 255, 255), width=int(sz * .055)); d.ellipse([sz * .36, sz * .36, sz * .64, sz * .64], outline=(255, 255, 255, 255), width=int(sz * .055)); d.ellipse([sz * .64, sz * .27, sz * .72, sz * .35], fill=(255, 255, 255, 255))
+        elif kind == "fb":
+            d.ellipse([0, 0, sz - 1, sz - 1], fill=(24, 119, 242, 255)); d.text((sz * .56, sz * .56), "f", font=F(sz * .86, "Bold"), fill=(255, 255, 255, 255), anchor="mm")
+        else:
+            d.rounded_rectangle([0, 0, sz - 1, sz - 1], sz * 0.26, fill=(12, 12, 16, 255))
+            for dx, col in ((-sz * .03, (37, 244, 238, 255)), (sz * .03, (254, 44, 85, 255)), (0, (255, 255, 255, 255))):
+                x = sz * .5 + dx; w_ = int(sz * .075); d.line([(x + sz * .02, sz * .24), (x + sz * .02, sz * .66)], fill=col, width=w_); d.ellipse([x - sz * .2, sz * .56, x + sz * .04, sz * .8], fill=col)
+                d.line([(x + sz * .02, sz * .24), (x + sz * .2, sz * .36)], fill=col, width=w_)
+        im = im.resize((size, size), Image.LANCZOS); a = np.array(im).astype(np.float32); al = a[..., 3:4] / 255.0
+        res.append(np.dstack([a[..., :3][..., ::-1] * al, al[..., 0]]))
+    return res
+
+
+def crea_state(c, t, i):
+    """position/échelle/angle de la créative i : naît dans une main, orbite en tournant, puis part vers son réseau. -> dict ou None"""
+    tb = c["t0"] + i * c["gap"]; ts = c["send"] + i * c["sgap"]
+    if t < tb: return None
+    return dict(tb=tb, ts=ts, u=clamp((t - tb) / c["grow"]), v=clamp((t - ts) / c["fly"]))
+
+
+def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
+    base = frame.astype(np.float32); ax, ay = anchor; out = base
+    if cfg["appear"] is None: ap, u = 1.0, 1.0
+    else: ap = sm((t - cfg["appear"] + 0.5) / 0.8); u = clamp((t - cfg["appear"]) / 1.3)
+    canvas, hands = rig.compose(t)
+    cx = ax - 60 + 3 * math.sin(2 * math.pi * 0.31 * t + 1.0); by = ay + 10 + 5 * math.sin(2 * math.pi * 0.55 * t); x0, y0 = rig.place(cx, by); k = rig.k
+    spr = cv2.resize(canvas, (int(rig.Wc * k), int(rig.Hc * k)), interpolation=cv2.INTER_AREA); gh, gw = spr.shape[:2]; X0, Y0 = int(x0), int(y0)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    glow = np.exp(-(((xx - ax) / 170) ** 2 + ((yy - ay) / 70) ** 2)) * ap
+    cone = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(cone, np.int32([(ax - 60, ay - 10), (ax + 60, ay - 10), (cx + 110, by - gh * 0.55), (cx - 110, by - gh * 0.55)]), 255)
+    cone = cv2.GaussianBlur(cone.astype(np.float32) / 255.0, (0, 0), 22) * ap * 0.55
+    out = out + glow[..., None] * np.float32([255, 215, 110]) * 0.70 + cone[..., None] * np.float32([255, 200, 90]) * 0.40
+    pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
+    if u > 0:
+        sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
+        vis = np.clip((yv - front) / 0.05, 0, 1); bar = np.exp(-((yv - front) / 0.010) ** 2) * (1.0 if u < 1 else 0.0)
+        sp = sp * vis[:, None, None] + bar[:, None, None] * np.float32([255, 240, 160])
+        r = np.random.default_rng(int(t * 30) + 11); flick = 1.0 - (0.35 * (1 - u) * float(r.random() > 0.5)) - 0.04 * math.sin(t * 41)
+        if (u < 0.9 or r.random() < 0.04) and r.random() < 0.3:
+            for _ in range(2): gy_ = int(r.uniform(0, gh - 50)); gh_ = int(r.uniform(8, 36)); sp[gy_:gy_ + gh_] = np.roll(sp[gy_:gy_ + gh_], int(r.choice([-1, 1]) * r.uniform(6, 18)), axis=1)
+        sk = any(a <= t <= b for a, b in cfg["speak"]); G = np.zeros((H, W, 3), np.float32)
+        xa, ya, xb, yb = max(0, X0), max(0, Y0), min(W, X0 + gw), min(H, Y0 + gh)
+        G[ya:yb, xa:xb] = sp[ya - Y0: yb - Y0, xa - X0: xb - X0] * flick * (1.0 + (0.10 * (0.5 + 0.5 * math.sin(t * 9.0)) if sk else 0.0))
+        veil = np.clip(cv2.GaussianBlur(np.clip(G.max(axis=2) / 255.0 - 0.05, 0, 1), (0, 0), 25) * 0.9, 0, 0.5); out = out * (1 - veil[..., None])
+        out = 255.0 - (255.0 - np.clip(out, 0, 255)) * (255.0 - np.clip(G * 1.15, 0, 255)) / 255.0
+    # --- le site Shopify : naît dans la paume gauche, grossit de façon exponentielle, puis défile sous ses balayages
+    st0, sdur, send = cfg["site"]; us = clamp((t - st0) / sdur); fo = clamp((send - t) / 0.7)
+    if us > 0 and fo > 0:
+        s0 = 0.03; scl = s0 ** (1.0 - us); e = (scl - s0) / (1.0 - s0); hx, hy = pal["L"]; fx, fy = 650.0, 640.0
+        cxs = lerp(hx, fx, e); cys = lerp(hy, fy, e) - 70 * math.sin(math.pi * e); yaw = -24.0 * sm(us * 1.4)
+        if send - t < 0.7: cxs, cys = lerp(hx, cxs, fo), lerp(hy, cys, fo); scl *= (0.2 + 0.8 * fo)                               # il se range dans sa main
+        tt = sum(SWIPE_ADV * sm((t - s0_) / SWIPE_DUR) for s0_ in cfg["swipes"]) if cfg["swipes"] else (0.0 if cfg["appear"] is not None else SWIPE_ADV * len(SCN[2]["swipes"]))
+        tex = site_card(site_cap, tt / 1.3, 300, 510); q, _ = quad(cxs, cys, 300 * scl, 510 * scl, yaw + 24.0 * (1 - sm(us)))
+        blit(out, tex, q, alpha=sm(us * 3.0) * fo, glow=0.35)
+        trail = np.zeros((H, W, 3), np.uint8); cv2.line(trail, (int(hx), int(hy)), (int(cxs), int(cys)), (255, 225, 120), 3, cv2.LINE_AA); cv2.circle(trail, (int(hx), int(hy)), int(10 + 16 * (1 - us)), (255, 245, 200), -1, cv2.LINE_AA)
+        out = out + (cv2.GaussianBlur(trail.astype(np.float32), (0, 0), 6) * 0.9 + trail.astype(np.float32) * 0.5) * (1 - us) * fo
+        if cfg["swipes"] and any(s_ < t < s_ + SWIPE_DUR for s_ in cfg["swipes"]):                                                    # petit éclat là où ses doigts balaient
+            hx2, hy2 = pal["L"]; ph = max((t - s_) / SWIPE_DUR for s_ in cfg["swipes"] if s_ < t < s_ + SWIPE_DUR)
+            out = out + np.exp(-(((xx - hx2) / 40) ** 2 + ((yy - (hy2 - 60 * ph)) / 40) ** 2))[..., None] * np.float32([255, 230, 150]) * 0.5
+    # --- créatives : naissent dans ses mains, orbitent en tournant, puis partent vers les réseaux
+    c = cfg["creas"]
+    if c:
+        order = []; st = []
+        for i in range(3):
+            s_ = crea_state(c, t, i)
+            if s_: st.append((i, s_))
+        for i, s_ in st:
+            th = 2 * math.pi * (t - c["t0"]) / 4.2 + i * 2 * math.pi / 3; ox, oy, rx, ry = ORBIT
+            tx, ty = ox + rx * math.sin(th), oy - ry * math.cos(th) - 40 * math.sin(2 * math.pi * 0.7 * t + i)
+            depth = math.cos(th); sc = 0.88 + 0.16 * depth; yaw = 62.0 * math.sin(th * 0.9 + 0.6) + 14.0 * math.sin(t * 1.7 + i)
+            hx, hy = pal["L" if i != 1 else "R"]; e0 = s_["u"]; sg = 0.04 ** (1.0 - e0); eg = (sg - 0.04) / 0.96
+            px, py = lerp(hx, tx, eg), lerp(hy, ty, eg) - 50 * math.sin(math.pi * eg); sc *= sg
+            if s_["v"] > 0:                                                              # envoi vers l'icône
+                v = s_["v"]; ev = sm(v); gx, gy = ICONS[i]; px = lerp(px, gx, ev); py = lerp(py, gy, ev) - 110 * math.sin(math.pi * ev); sc = lerp(sc, 0.42, ev) * (1.0 - 0.7 * clamp((v - 0.8) / 0.2))
+                yaw = lerp(yaw, 0.0, ev)
+            order.append((depth if s_["v"] <= 0 else 2.0, i, px, py, sc, yaw, s_))
+        for _, i, px, py, sc, yaw, s_ in sorted(order):
+            q, _ = quad(px, py, CW * sc, CH * sc, yaw); blit(out, cards[i], q, alpha=sm(s_["u"] * 3.0) * (1.0 - clamp((s_["v"] - 0.85) / 0.15)), glow=0.55)
+            if 0 < s_["u"] < 1:                                                          # halo à la naissance dans la paume
+                hx, hy = pal["L" if i != 1 else "R"]; out = out + np.exp(-(((xx - hx) / 45) ** 2 + ((yy - hy) / 45) ** 2))[..., None] * np.float32([255, 240, 170]) * (1 - s_["u"]) * 0.9
+        for i in range(3):                                                               # icônes des réseaux : apparaissent quand la carte s'envole
+            s_ = crea_state(c, t, i)
+            if not s_ or t < s_["ts"] - 0.4: continue
+            gx, gy = ICONS[i]; a_in = sm((t - (s_["ts"] - 0.4)) / 0.4) * (1.0 - clamp((t - c["end"] + 1.2) / 0.8)); arr = clamp((t - (s_["ts"] + c["fly"] * 0.85)) / 0.5)
+            pul = 1.0 + 0.25 * math.sin(math.pi * clamp(arr * 1.2)) * (1 - arr) * 2
+            icq, _ = quad(gx, gy, 96 * pul, 96 * pul, 0.0); blit(out, icn[i], icq, alpha=a_in, glow=0.55 + 0.6 * arr)
+            if arr > 0:
+                rad = 30 + 110 * arr; ring = np.zeros((H, W, 3), np.uint8); cv2.circle(ring, (int(gx), int(gy)), int(rad), (255, 235, 150), 3, cv2.LINE_AA)
+                out = out + cv2.GaussianBlur(ring.astype(np.float32), (0, 0), 3) * (1 - arr) * 1.2 * a_in
+                if t > s_["ts"] + c["fly"] + 0.3:
+                    ck = np.zeros((H, W, 3), np.uint8); p0 = (int(gx + 42), int(gy + 40)); cv2.circle(ck, p0, 17, (90, 210, 70), -1, cv2.LINE_AA); cv2.polylines(ck, [np.int32([(p0[0] - 8, p0[1]), (p0[0] - 2, p0[1] + 7), (p0[0] + 9, p0[1] - 7)])], False, (255, 255, 255), 3, cv2.LINE_AA)
+                    kk = sm((t - s_["ts"] - c["fly"] - 0.3) / 0.25) * a_in; out = np.where(ck.max(axis=2, keepdims=True) > 0, out * (1 - kk) + ck.astype(np.float32) * kk, out)
+    # --- panneaux de requêtes
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); PS = 1.32
+    def put(p, x, y, t0, dur=99.0):
+        a = clamp((t - t0) / 0.35) * clamp((t0 + dur - t) / 0.35)
+        if a <= 0: return
+        s_ = lerp(0.92, 1.0, sm((t - t0) / 0.35)); img = p.resize((int(p.width / S * s_ * PS), int(p.height / S * s_ * PS)), Image.LANCZOS); r_, g_, b_, a_ = img.split()
+        a_ = a_.point(lambda q_: int(q_ * a * (0.93 + 0.07 * math.sin(t * 37)))); lay.alpha_composite(Image.merge("RGBA", (r_, g_, b_, a_)), (int(x), int(y)))
+    stt = None
+    for ts_, txt in cfg["status"]:
+        if t >= ts_: stt = txt
+    if stt and (cfg["appear"] is None or t > cfg["appear"] + 1.5): put(panel(270, 74, "CLAUDE  ·  EN LIGNE", [("Statut", stt, 0.0)], 99), 690, 250, -9.0 if cfg["appear"] is None else 5.5, 999)
+    if cfg["appear"] is not None:
+        put(panel(330, 170, "PRODUIT VIRAL", [("Produit", "Semelles Cloud 4D", 0.2), ("Marge estimée", "62 %", 0.8), ("Tendance", "+180 %", 1.4)], t - 15.0), 560, 372, 15.0, 6.2)
+        put(panel(330, 126, "AUDIENCE", [("Public", "18 – 45 ans", 0.2), ("Livraison", "Offerte", 0.8)], t - 21.4), 560, 372, 21.4, 4.0)
+    L = np.array(lay).astype(np.float32); la = L[..., 3:4] / 255.0; out = out * (1 - 0.30 * la) + L[..., :3][..., ::-1] * la
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
+    if not blur: return build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg)
+    d = 1.0 / 90.0; acc = None
+    for dt in (-d, 0.0, d):
+        o = build_one(frame, t + dt, anchor, rig, site_cap, cards, icn, cfg).astype(np.float32); acc = o if acc is None else acc + o
+    return np.clip(acc / 3.0, 0, 255).astype(np.uint8)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--scene", type=int, required=True); ap.add_argument("--clip", required=True); ap.add_argument("--sprite", required=True); ap.add_argument("--phone", required=True)
+    ap.add_argument("--site", required=True); ap.add_argument("--creas", nargs=3, required=True); ap.add_argument("--t", type=float, nargs="+", default=[1.5, 22.0, 34.0]); ap.add_argument("--out", required=True)
+    ap.add_argument("--video", action="store_true"); ap.add_argument("--range", default="0,300"); ap.add_argument("--height", type=int, default=820); ap.add_argument("--cols", type=int, default=0); ap.add_argument("--noblur", action="store_true")
+    a = ap.parse_args(); cfg = SCN[a.scene]; rig = Rig(a.sprite, a.height, cfg); cards = [crea_tex(p, CW * 2, CH * 2) for p in a.creas]; icn = icons(); P = np.load(a.phone); n = len(P)
+    xs = gaussian_filter1d(median_filter(P[:, 1], 9, mode="nearest"), 6) * 1.5; ys = gaussian_filter1d(median_filter(P[:, 2], 9, mode="nearest"), 6) * 1.5
+    cap = cv2.VideoCapture(a.clip); fps = cap.get(cv2.CAP_PROP_FPS) or 30; site = cv2.VideoCapture(a.site)
+    def frame_at(i): cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, f = cap.read(); return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
+    if a.video:
+        os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(",")]
+        for i in range(max(0, f0 - 120), f0): rig.advance(i / fps)
+        for i in range(f0, f1): cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), build(frame_at(i), i / fps, (xs[min(i, n - 1)], ys[min(i, n - 1)]), rig, site, cards, icn, cfg), [cv2.IMWRITE_JPEG_QUALITY, 94])
+        print("done"); return
+    tiles = []; tw, th = (540, 960) if not a.cols else (360, 640)
+    for t in a.t:
+        i = min(n - 1, int(t * fps)); im_ = cv2.resize(build(frame_at(i), t, (xs[i], ys[i]), rig, site, cards, icn, cfg, blur=not a.noblur), (tw, th)); cv2.putText(im_, f"{t:.1f} s", (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA); tiles.append(im_)
+    cols = a.cols or len(tiles); rows = [np.concatenate(tiles[r:r + cols] + [np.zeros_like(tiles[0])] * (cols - len(tiles[r:r + cols])), axis=1) for r in range(0, len(tiles), cols)]
+    cv2.imwrite(a.out, np.concatenate(rows, axis=0), [cv2.IMWRITE_JPEG_QUALITY, 92]); print("ok", a.out)
+
+
+if __name__ == "__main__": main()
