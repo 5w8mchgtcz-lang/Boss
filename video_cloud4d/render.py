@@ -11,6 +11,7 @@ T = json.load(open(TJ)); EV = T["events"]; CH = T["chunks"]; SH = T["shots"]; CU
 NF = int(round(T["total"] * FPS))
 FB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"; FM = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 YEL = (255, 222, 0)
+CAPY = int(os.environ.get('CAPY', 1390)); CARDY = int(os.environ.get('CARDY', 300)); CTAY = int(os.environ.get('CTAY', 1020))   # Reels : CAPY=1200 CARDY=420 CTAY=800 (zones sûres)
 KEY = {"CARTON", "ZÉRO", "FEU", "NUAGE", "MOUSSE", "MÉMOIRE", "RESPIRE", "35", "46", "BASKETS", "TROIS", "10", "97",
        "OFFERTE", "LIEN", "DESSOUS", "AMORTI", "SOUTIEN"}
 def ease_out(x): x = min(max(x, 0), 1); return 1 - (1 - x) ** 3
@@ -112,7 +113,7 @@ def draw_caption(img, t):
             a = cap_img(i); age = t - c["t0"]
             s = 1.0 if age > .17 else (.82 + .34 * ease_out(age / .1) if age < .1 else 1.16 - .16 * ((age - .1) / .07))
             if abs(s - 1) > .005: a = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
-            return paste_rgba(img, a, W // 2, 1390)
+            return paste_rgba(img, a, W // 2, CAPY)
     return img
 CARD = {}
 def check_img(label):
@@ -129,7 +130,7 @@ def check_card(img, label, a):
     arr = check_img(label); s = 1 + .22 * (1 - ease_out(a / .22)) if a < .22 else 1.0
     if s != 1.0: arr = cv2.resize(arr, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
     if a < .08: arr = arr.copy(); arr[..., 3] = (arr[..., 3] * (a / .08)).astype(np.uint8)
-    return paste_rgba(img, arr, W // 2, 300)
+    return paste_rgba(img, arr, W // 2, CARDY)
 LAB = {}
 def label_img(text):
     if text in LAB: return LAB[text]
@@ -187,7 +188,7 @@ def render(fi):
     cta = [e for e in EV if e["kind"] == "cta"]
     if cta and t >= cta[0]["t"]:
         a = t - cta[0]["t"]; arr = cta_img(); s = 1 + .25 * (1 - ease_out(a / .25)) if a < .25 else 1 + .015 * math.sin(a * 7)
-        arr = cv2.resize(arr, None, fx=s * 1.12, fy=s * 1.12, interpolation=cv2.INTER_LINEAR); img = paste_rgba(img, arr, W // 2, 1020)
+        arr = cv2.resize(arr, None, fx=s * 1.12, fy=s * 1.12, interpolation=cv2.INTER_LINEAR); img = paste_rgba(img, arr, W // 2, CTAY)
         if a < .12: fl = max(fl, .5 * (1 - a / .12))
     if not (full and full[0] == "card"): img = draw_caption(img, t)
     img = flash(img, fl)
