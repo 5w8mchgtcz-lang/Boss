@@ -26,8 +26,8 @@ SCN = {
 SWIPE_DUR, SWIPE_ADV = 0.85, 2.7                       # un balayage de la main = 0,85 s, il fait avancer le site de 2,7 s d'enregistrement
 CW, CH = 190, 238                                      # taille d'une créative en orbite
 ORBIT = (640.0, 790.0, 118.0, 26.0)                    # centre x, y, rayon horizontal, rayon vertical de l orbite
-ICON_OFF = [(-95.0, 28.0), (0.0, -2.0), (95.0, 28.0)]   # Instagram, Facebook, TikTok : décalage (px à taille 820) par rapport au dessus de sa tête
-ICON_SZ = 66.0
+ICON_OFF = [(-125.0, 34.0), (0.0, -10.0), (125.0, 34.0)]   # Instagram, Facebook, TikTok : décalage (px à taille 820) par rapport au dessus de sa tête
+ICON_SZ = 92.0
 
 
 class Rig:
@@ -182,7 +182,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     out = out + glow[..., None] * np.float32([255, 215, 110]) * 0.70 + cone[..., None] * np.float32([255, 200, 90]) * 0.40
     pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
     gr = rig.h0 * rig.k / 820.0; szk = min(1.0, max(0.8, gr * 1.25))               # échelle de la fille ; les cartes la suivent (positions relatives à ses pieds)
-    hcx, hcy = X0 + (rig.PAD + 330.0) * k, Y0 - 62.0 * gr; ICONS = [(hcx + dx * gr, hcy + dy * gr) for dx, dy in ICON_OFF]; isz = ICON_SZ * max(gr, 0.85)      # logos juste au-dessus de sa tête
+    hcx, hcy = X0 + (rig.PAD + 330.0) * k, Y0 - 140.0 * gr; ICONS = [(hcx + dx * gr, hcy + dy * gr) for dx, dy in ICON_OFF]; isz = ICON_SZ * max(gr, 0.85)      # logos juste au-dessus de sa tête
     orb = (cx - 217.0 * gr, by - 655.0 * gr, ORBIT[2] * gr, ORBIT[3] * gr); site_fin = (cx - 207.0 * gr, by - 805.0 * gr)
     if u > 0:
         sp = spr.copy(); yv = np.linspace(0, 1, gh, dtype=np.float32); front = 1.0 - u ** 0.8
