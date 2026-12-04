@@ -27,7 +27,7 @@ HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 32                 # police cond
 CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 34
 NAVY, EDGE, EDGE_HI = (6, 18, 42), (70, 170, 255), (170, 225, 255)  # RGB : fond bleu nuit, liseré bleu lumineux, reflet clair
 TXT_COL = (214, 240, 255)
-FRAME_OP = 0.20                                   # opacité du cadre de Claude (fond, liseré, lueur, équerres) ; le texte reste à 100 %
+FRAME_OP = 0.80                                   # opacité du cadre de Claude (fond, liseré, lueur, équerres) ; le texte reste à 100 %
 OPEN, CLOSE, PRE, POST = 0.20, 0.16, 0.14, 0.40   # ouverture, fermeture, avance sur la 1re parole, maintien après la dernière
 
 
