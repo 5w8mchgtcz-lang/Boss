@@ -43,36 +43,35 @@ LAST = {}                                              # mains, masque de la fil
 
 
 def divine_beam(out, hands, q, a, t):
-    """faisceaux de lumière blanche : de chaque main vers une moitié du bas de la carte q (4 coins), rayons qui bougent,
-    paumes lumineuses, poussière de lumière qui monte, aura blanche derrière la carte. Passe DERRIÈRE la fille (masque)."""
+    """projection blanche « divine » : un cône de lumière lisse (aucune rayure) part de ses mains et ENVELOPPE toute la carte q
+    (4 coins), aura blanche tout autour de la carte, paumes lumineuses, poussière de lumière. Passe DERRIÈRE la fille (masque)."""
     if a <= 0.01 or not hands: return out
-    hs = sorted(hands, key=lambda p: p[0]); bl, br = np.float32(q[3]), np.float32(q[2]); mid = (bl + br) / 2
-    segs = [(bl, mid), (mid, br)] if len(hs) == 2 else [(bl, br)]
-    xs = [p[0] for p in hs] + list(q[:, 0]); ys = [p[1] for p in hs] + list(q[:, 1])
-    x0, y0 = int(max(0, min(xs) - 120)), int(max(0, min(ys) - 120)); x1, y1 = int(min(W, max(xs) + 120)), int(min(H, max(ys) + 120))
+    hs = sorted(hands, key=lambda p: p[0]); q = np.float32(q); qc = q.mean(axis=0)
+    qe = qc + (q - qc) * np.float32([1.0 + 70.0 / max(1.0, np.ptp(q[:, 0])), 1.0 + 70.0 / max(1.0, np.ptp(q[:, 1]))])   # carte agrandie de 35 px
+    pts = np.float32([p for p in hs] + list(qe))
+    x0, y0 = int(max(0, pts[:, 0].min() - 140)), int(max(0, pts[:, 1].min() - 140)); x1, y1 = int(min(W, pts[:, 0].max() + 140)), int(min(H, pts[:, 1].max() + 140))
     if x1 <= x0 or y1 <= y0: return out
-    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); acc = np.zeros(yy.shape, np.float32); dust = np.zeros(yy.shape, np.float32)
-    rr = np.random.default_rng(3)
-    for (hx, hy), (pa, pb) in zip(hs, segs):
-        m = np.zeros(yy.shape, np.float32)
-        cv2.fillConvexPoly(m, np.int32([(hx - 8 - x0, hy - y0), (hx + 8 - x0, hy - y0), (pb[0] - x0, pb[1] - y0), (pa[0] - x0, pa[1] - y0)]), 1.0, cv2.LINE_AA)
-        m = cv2.GaussianBlur(m, (0, 0), 8)
-        ang = np.arctan2(xx - hx, hy - yy + 1e-3); top = min(pa[1], pb[1])
-        rays = 0.70 + 0.18 * np.sin(ang * 57.0 + t * 2.3) + 0.12 * np.sin(ang * 21.0 - t * 1.7 + 1.3)
-        sv = np.clip((hy - yy) / max(1.0, hy - top), 0, 1); lon = 0.50 + 0.50 * np.exp(-sv * 3.5) + 0.30 * sv ** 5
-        acc = np.maximum(acc, m * rays * lon)
-        for _ in range(26):                                                                       # poussière de lumière qui monte de la main vers la carte
-            ph = (t * 0.55 + rr.random()) % 1.0; e = rr.random(); tx_, ty_ = pa[0] + (pb[0] - pa[0]) * e, pa[1] + (pb[1] - pa[1]) * e
-            px_, py_ = hx + (tx_ - hx) * ph + rr.uniform(-6, 6), hy + (ty_ - hy) * ph
-            cv2.circle(dust, (int(px_ - x0), int(py_ - y0)), int(rr.integers(1, 4)), float(math.sin(math.pi * ph) ** 0.6), -1, cv2.LINE_AA)
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); o = np.float32([x0, y0])
+    cone = np.zeros(yy.shape, np.float32); cv2.fillConvexPoly(cone, np.int32(cv2.convexHull(pts) - o), 1.0, cv2.LINE_AA)
+    cone = cv2.GaussianBlur(cone, (0, 0), 16)
+    hy = float(np.mean([p[1] for p in hs])); cb = float(q[:, 1].max())
+    sv = np.clip((hy - yy) / max(1.0, hy - cb), 0, 1.4)
+    lon = 0.40 + 0.45 * np.exp(-sv * 4.0) + 0.45 * np.clip(sv - 0.75, 0, 1) / 0.25           # fort près des mains et autour de la carte, plus doux entre les deux
+    acc = cone * np.minimum(lon, 1.0)
     gm = LAST.get("gm")
     if gm is not None: acc = acc * (1.0 - 0.80 * gm[y0:y1, x0:x1])                                  # la lumière passe derrière son corps
-    halo = np.zeros(yy.shape, np.float32); cv2.fillConvexPoly(halo, np.int32(q - np.float32([x0, y0])), 1.0, cv2.LINE_AA)
-    halo = cv2.GaussianBlur(halo, (0, 0), 26) * 0.55                                                # aura blanche autour de la carte
+    ring = np.zeros(yy.shape, np.float32); cv2.fillConvexPoly(ring, np.int32(qe - o), 1.0, cv2.LINE_AA)
+    aura = cv2.GaussianBlur(ring, (0, 0), 14) * 0.85 + cv2.GaussianBlur(ring, (0, 0), 45) * 0.55       # halo blanc qui entoure la carte
+    dust = np.zeros(yy.shape, np.float32); rr = np.random.default_rng(3)
+    for hx, hy_ in hs:
+        for _ in range(24):                                                                       # poussière de lumière qui monte de la main vers la carte
+            ph = (t * 0.55 + rr.random()) % 1.0; tx_, ty_ = qe[3] + (qe[2] - qe[3]) * rr.random()
+            cv2.circle(dust, (int(hx + (tx_ - hx) * ph + rr.uniform(-8, 8) - x0), int(hy_ + (ty_ - hy_) * ph - y0)), int(rr.integers(1, 3)), float(math.sin(math.pi * ph) ** 0.6), -1, cv2.LINE_AA)
     palm = np.zeros(yy.shape, np.float32)
-    for hx, hy in hs:
-        d2 = (xx - hx) ** 2 + (yy - hy) ** 2; palm = palm + np.exp(-d2 / (2 * 13.0 ** 2)) * 1.1 + np.exp(-d2 / (2 * 42.0 ** 2)) * 0.45
-    L = acc * 1.05 + cv2.GaussianBlur(acc, (0, 0), 20) * 0.65 + cv2.GaussianBlur(acc, (0, 0), 60) * 0.35 + halo + palm + (dust + 1.5 * cv2.GaussianBlur(dust, (0, 0), 3)) * 0.8
+    for hx, hy_ in hs:
+        d2 = (xx - hx) ** 2 + (yy - hy_) ** 2; palm = palm + np.exp(-d2 / (2 * 13.0 ** 2)) * 1.1 + np.exp(-d2 / (2 * 42.0 ** 2)) * 0.45
+    br = 1.0 + 0.06 * math.sin(t * 2.6)                                                             # la lumière « respire » doucement
+    L = (acc * 0.85 + cv2.GaussianBlur(acc, (0, 0), 40) * 0.45 + aura) * br + palm + (dust + 1.5 * cv2.GaussianBlur(dust, (0, 0), 3)) * 0.6
     out[y0:y1, x0:x1] = out[y0:y1, x0:x1] + (L * a)[..., None] * np.float32([242, 250, 255])
     return out
 

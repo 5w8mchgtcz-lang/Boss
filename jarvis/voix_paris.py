@@ -14,7 +14,7 @@ VOIX = [("L1", "C", 13.70, "Bonjour Nosleepin, je t'écoute."),
         ("L3", "A", 2.75, "Je construis ta boutique."),
         ("L4", "A", 11.00, "Voilà ton site. Regarde."),
         ("L5", "A", 25.45, "Tes trois pubs sont prêtes."),
-        ("L6", "D", 12.20, "C'est envoyé, Nosleepin.")]
+        ("L6", "D", 12.12, "C'est envoyé, Nosleepin.")]
 
 
 def dur(p): return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], capture_output=True, text=True).stdout)

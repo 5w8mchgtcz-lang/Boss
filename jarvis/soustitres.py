@@ -75,9 +75,9 @@ PARIS = [
     ("L", 48.90, 50.40, "Ok."),
     ("L", 51.60, 63.80, "C'est lourd, j'aime trop. Vas-y, maintenant poste sur tous les réseaux, comme ça le maximum de personnes vont voir mes pubs, "
                         "ils vont venir sur mon site et après ils vont acheter."),
-    ("C", 63.83, 65.70, "C'est envoyé, Nosleepin."),
-    ("L", 65.80, 68.25, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
-    ("L", 68.30, 71.80, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
+    ("C", 63.75, 65.80, "C'est envoyé, Nosleepin."),
+    ("L", 65.90, 68.35, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
+    ("L", 68.40, 71.90, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
 
 
