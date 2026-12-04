@@ -21,12 +21,14 @@ SERIF = f"{SP}/fonts/InstrumentSerif-Regular.ttf"; SANS = "/usr/share/fonts/open
 L_SIZE, L_CX, L_CY = 120, 560, 1010            # Lucas, avant que Claude apparaisse : taille, centre du mot
 SMALL_FROM = 9.37                               # secondes (timeline continue) : Claude apparaît -> ses mots passent dans la petite zone
 S_SIZE, S_CX, S_CY = 66, 530, 1382              # zone rouge demandée : x 290-770, y 1295-1470
-SCR = dict(cx=676, cy=985, w=360, h=134)       # écran HUD de Claude (centre, taille) : petit, juste devant sa bouche (bouche ≈ (908, 985))
+SCR = dict(cx=668, cy=985, w=384, h=142)       # écran HUD de Claude (centre, taille) : petit, juste devant sa bouche (bouche ≈ (908, 985))
 MOUTH = (884, 985)                              # bout du petit trait qui relie l'écran à sa bouche
-HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 32                 # police condensée du HUD, hauteur de l'en-tête
+HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 30; BOW, TILT = 11.0, 5.0                 # police condensée du HUD, hauteur de l'en-tête
 CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 34
-NAVY, EDGE, EDGE_HI = (6, 18, 42), (70, 170, 255), (170, 225, 255)  # RGB : fond bleu nuit, liseré bleu lumineux, reflet clair
-TXT_COL = (214, 240, 255)
+NAVY, EDGE, EDGE_HI = (6, 18, 42), (90, 180, 255), (185, 230, 255)  # RGB : fond bleu nuit, liseré bleu lumineux, reflet clair
+TXT_COL = (226, 245, 255)
+GLASS_TOP, GLASS_BOT = (70, 140, 235), (28, 78, 185)   # verre bleu translucide
+LIP_IN, LIP_OUT = (130, 205, 255), (205, 160, 255)    # tranche de verre : bleu clair, avec un soupçon de rose tout au bord
 FRAME_OP = 0.80                                   # opacité du cadre de Claude (fond, liseré, lueur, équerres) ; le texte reste à 100 %
 OPEN, CLOSE, PRE, POST = 0.20, 0.16, 0.14, 0.40   # ouverture, fermeture, avance sur la 1re parole, maintien après la dernière
 
@@ -93,51 +95,58 @@ _cache = {}
 
 
 def base_panel():
-    """écran HUD façon Jarvis : fond bleu nuit translucide, coins coupés, liseré bleu lumineux, équerres, en-tête « CLAUDE » + croix,
-    fine trame -> RGBA float (h, w, 4), non prémultiplié. L'en-tête est dessiné une fois pour toutes ici."""
+    """écran de verre COURBE façon « futuristic HUD » (réf. utilisateur) : verre bleu translucide, deux tranches de verre lumineuses à gauche
+    et à droite (bleu, à peine rosé), liseré bleu, petits pictogrammes HUD (cadre, jauges, barres, hexagone) en bleu clair, étiquette « CLAUDE ».
+    Dessiné à plat ici ; la courbure est appliquée dans curve() une fois le texte posé -> RGBA float (h, w, 4), non prémultiplié."""
     if "panel" in _cache: return _cache["panel"]
     w, h = SCR["w"], SCR["h"]; k = 3; m = 26; Wk, Hk = (w + 2 * m) * k, (h + 2 * m) * k
-    x0, y0, x1, y1 = m * k, m * k, (m + w) * k, (m + h) * k; C = 17 * k
-    poly = [(x0 + C, y0), (x1, y0), (x1, y1 - C), (x1 - C, y1), (x0, y1), (x0, y0 + C)]                   # coins haut-gauche et bas-droit coupés
+    x0, y0, x1, y1 = m * k, m * k, (m + w) * k, (m + h) * k; R = 10 * k
 
     def mask(draw):
         im = Image.new("L", (Wk, Hk), 0); draw(ImageDraw.Draw(im)); return np.array(im, np.float32) / 255.0
-    outline = lambda d, wd: d.line(poly + [poly[0]], fill=255, width=wd, joint="curve")
-    body = mask(lambda d: d.polygon(poly, fill=255)); rim = mask(lambda d: outline(d, 2 * k))
-    glow = cv2.GaussianBlur(mask(lambda d: outline(d, 5 * k)), (0, 0), 9 * k)
-    L = 30 * k
-
-    def brackets(d):
-        for (cx, cy, sx, sy) in ((x1, y0, -1, 1), (x0, y1, 1, -1)):                                   # équerres sur les deux coins droits
-            d.line([(cx, cy + sy * 1.5 * k), (cx + sx * L, cy + sy * 1.5 * k)], fill=255, width=4 * k); d.line([(cx + sx * 1.5 * k, cy), (cx + sx * 1.5 * k, cy + sy * L)], fill=255, width=4 * k)
-        d.line([(x0 + C + 5 * k, y0 + 1.5 * k), (x0 + C + 5 * k + 22 * k, y0 + 1.5 * k)], fill=255, width=4 * k)                    # traits sur les coins coupés
-        d.line([(x1 - C - 5 * k, y1 - 1.5 * k), (x1 - C - 5 * k - 22 * k, y1 - 1.5 * k)], fill=255, width=4 * k)
-        d.line([(x0 + 1.5 * k, y0 + C + 5 * k), (x0 + 1.5 * k, y0 + C + 5 * k + 22 * k)], fill=255, width=4 * k)
-        d.line([(x1 - 1.5 * k, y1 - C - 5 * k), (x1 - 1.5 * k, y1 - C - 5 * k - 22 * k)], fill=255, width=4 * k)
-    br = mask(brackets)
-    hy = y0 + HD * k
-
-    def header(d):
-        d.line([(x0 + 12 * k, hy), (x1 - 12 * k, hy)], fill=140, width=2 * k)                         # séparateur sous l'en-tête
-        d.line([(x0 + 12 * k, hy), (x0 + 12 * k + 54 * k, hy)], fill=255, width=2 * k)
-        f = ImageFont.truetype(HUD, 19 * k); x = x0 + 14 * k + (C // 2 if False else 0)
-        for ch in "CLAUDE": d.text((x, y0 + HD * k / 2 + 1 * k), ch, font=f, fill=255, anchor="lm"); x += f.getlength(ch) + 3.4 * k             # lettres espacées
-        cx, cy, r = x1 - 20 * k, y0 + HD * k / 2, 5 * k                                               # petite croix de fermeture
-        d.line([(cx - r, cy - r), (cx + r, cy + r)], fill=255, width=2 * k); d.line([(cx - r, cy + r), (cx + r, cy - r)], fill=255, width=2 * k)
-        d.ellipse([x1 - 62 * k, cy - 2.4 * k, x1 - 62 * k + 4.8 * k, cy + 2.4 * k], fill=255)       # voyant
-    hd = mask(header)
-    yy = np.linspace(0, 1, Hk, dtype=np.float32)[:, None, None]
-    fill = np.float32(NAVY[::-1]) * (1 - 0.25 * yy) + np.float32((10, 36, 78)[::-1]) * (0.25 * yy)           # BGR, un peu plus clair vers le bas
+    body = mask(lambda d: d.rounded_rectangle([x0, y0, x1, y1], R, fill=255))
+    rim = mask(lambda d: d.rounded_rectangle([x0, y0, x1, y1], R, outline=255, width=2 * k))
+    glow = cv2.GaussianBlur(mask(lambda d: d.rounded_rectangle([x0, y0, x1, y1], R, outline=255, width=5 * k)), (0, 0), 8 * k)
+    xs = np.arange(Wk, dtype=np.float32)[None, :]; yy = np.linspace(0, 1, Hk, dtype=np.float32)[:, None]
+    lip_w = 22 * k
+    lipL = np.exp(-np.clip(xs - x0, 0, None) / (7 * k)) * (xs >= x0) * (xs <= x0 + lip_w)
+    lipR = np.exp(-np.clip(x1 - xs, 0, None) / (7 * k)) * (xs <= x1) * (xs >= x1 - lip_w)
+    lips = np.clip(lipL + lipR, 0, 1) * body                                                          # tranches de verre : lumineuses au bord, vite transparentes
+    edge = np.clip(np.maximum(np.exp(-np.clip(xs - x0, 0, None) / (2 * k)), np.exp(-np.clip(x1 - xs, 0, None) / (2 * k))), 0, 1)[..., None]   # 1 au bord extérieur
+    lip_col = np.float32(LIP_IN[::-1]) * (1 - edge) + np.float32(LIP_OUT[::-1]) * edge                # bleu clair -> un soupçon de rose à l'extrême bord
+    # pictogrammes HUD (traits fins bleu clair)
+    dec = Image.new("L", (Wk, Hk), 0); d = ImageDraw.Draw(dec); lw = max(1, int(1.2 * k)); X0, Y0 = x0 + 24 * k, y0
+    d.rectangle([X0, y0 + 9 * k, X0 + 46 * k, y0 + 17 * k], outline=255, width=lw); d.line([(X0 + 46 * k, y0 + 13 * k), (X0 + 58 * k, y0 + 13 * k), (X0 + 58 * k, y0 + 24 * k)], fill=255, width=lw)
+    for i, cx in enumerate((x1 - 74 * k, x1 - 52 * k)):                                              # deux petites jauges
+        cy = y0 + 17 * k; d.arc([cx - 6 * k, cy - 6 * k, cx + 6 * k, cy + 6 * k], 40 + 90 * i, 300 + 30 * i, fill=255, width=int(1.8 * k))
+    for i in range(6): d.line([(x0 + 26 * k + i * 4 * k, y1 - 8 * k), (x0 + 26 * k + i * 4 * k, y1 - (8 + 4 + (i * 5) % 9) * k)], fill=255, width=lw)   # barres
+    hx, hy_, r = x1 - 38 * k, y1 - 14 * k, 6 * k
+    d.polygon([(hx + r * math.cos(math.pi / 3 * j), hy_ + r * math.sin(math.pi / 3 * j)) for j in range(6)], outline=255, width=lw)
+    d.line([(x1 - 30 * k, y1 - 7 * k), (x1 - 80 * k, y1 - 7 * k), (x1 - 86 * k, y1 - 13 * k)], fill=255, width=lw)
+    d.line([(x0 + 70 * k, y1 - 7 * k), (x0 + 110 * k, y1 - 7 * k)], fill=255, width=lw)
+    f = ImageFont.truetype(HUD, 15 * k); lab = "CLAUDE"; tx = (x0 + x1) / 2 - (sum(f.getlength(c) for c in lab) + 3.4 * k * (len(lab) - 1)) / 2
+    for c in lab: d.text((tx, y0 + 11 * k), c, font=f, fill=255, anchor="lm"); tx += f.getlength(c) + 3.4 * k
+    d.line([(x0 + 150 * k, y0 + 11 * k), (x0 + 172 * k, y0 + 11 * k)], fill=255, width=lw); d.line([(x1 - 150 * k, y0 + 11 * k), (x1 - 172 * k, y0 + 11 * k)], fill=255, width=lw)
+    dec = np.array(dec, np.float32) / 255.0
+    fill = np.float32(GLASS_TOP[::-1]) * (1 - yy[..., None]) + np.float32(GLASS_BOT[::-1]) * yy[..., None]                   # BGR, verre un peu plus clair en haut
     scan = 0.5 + 0.5 * np.sin(np.arange(Hk, dtype=np.float32)[:, None] * (2 * math.pi / (3.0 * k)))
     F = FRAME_OP
-    layers = [(np.float32(EDGE[::-1]), np.clip(glow * 0.85, 0, 1) * F), (fill, body * (0.70 + 0.04 * scan) * F), (np.float32(EDGE[::-1]), body * 0.10 * F),
-              (np.float32(EDGE[::-1]), rim * 0.95 * F), (np.float32(EDGE_HI[::-1]), br * 0.95 * F), (np.float32(EDGE_HI[::-1]), hd * 0.80)]   # en-tête un peu plus lisible
+    layers = [(np.float32(EDGE[::-1]), np.clip(glow * 0.80, 0, 1) * F), (fill, body * (0.52 + 0.03 * scan) * F), (lip_col, np.clip(lips * 1.25, 0, 1) * F),
+              (np.float32(EDGE[::-1]), rim * 0.95 * F), (np.float32(EDGE_HI[::-1]), dec * 0.80 * F)]
     pm = np.zeros((Hk, Wk, 3), np.float32); al = np.zeros((Hk, Wk), np.float32)
     for col, a in layers:
         a3 = a[..., None] if a.ndim == 2 else a; pm = col * a3 + pm * (1 - a3); al = a + al * (1 - a)
     rgb = pm / np.maximum(al, 1e-3)[..., None]
     out = cv2.resize(np.dstack([rgb, al * 255.0]).astype(np.float32), (w + 2 * m, h + 2 * m), interpolation=cv2.INTER_AREA)
     _cache["panel"] = out; _cache["m"] = m; return out
+
+
+def curve(P):
+    """courbure de l'écran : les bords haut et bas montent au milieu (écran concave vu un peu d'en haut), le côté droit un peu plus bas."""
+    h, w = P.shape[:2]; u = np.arange(w, dtype=np.float32) / (w - 1)
+    off = -BOW * (1 - (2 * u - 1) ** 2) + TILT * (2 * u - 1)
+    mx = np.tile(np.arange(w, dtype=np.float32), (h, 1)); my = np.tile(np.arange(h, dtype=np.float32)[:, None], (1, w)) - off[None, :]
+    return cv2.remap(P, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
 
 
 def text_word(w):
@@ -180,7 +189,7 @@ def draw_screen(frame, sess, t):
     if s <= 0.02: return
     base = base_panel(); m = _cache["m"]; m_ = m; w, h = SCR["w"], SCR["h"]; P = base.copy()
     rows = wrap(words, w - 40); f = ImageFont.truetype(HUD, TXT); sp = f.getlength(" "); lh = 37
-    tot = len(rows) * lh; y0 = m + HD + (h - HD - tot) / 2 + lh / 2 - 1                         # sous l'en-tête, texte centré dans le reste de l'écran
+    tot = len(rows) * lh; y0 = m + HD + (h - HD - 12 - tot) / 2 + lh / 2 - 1                         # sous l'en-tête, texte centré dans le reste de l'écran
     last_on = None
     for r, idx in enumerate(rows):
         rw = sum(f.getlength(words[i][0]) for i in idx) + sp * (len(idx) - 1); x = m + (w - rw) / 2
@@ -197,6 +206,7 @@ def draw_screen(frame, sess, t):
         cxk, cyk = int(last_on[0] + 8), int(last_on[1]); cv2.rectangle(P, (cxk, cyk - 13), (cxk + 3, cyk + 13), (*TXT_COL[::-1], 255), -1)
     yb_ = (t * 0.55 % 1.0) * (h + 40) - 20; bb = np.exp(-((np.arange(P.shape[0], dtype=np.float32) - m - yb_) / 14.0) ** 2)[:, None]                       # bande de lumière qui balaie l'écran
     inside = (P[..., 3:4] > 20).astype(np.float32); P[..., :3] = np.clip(P[..., :3] + (bb * 55.0 * FRAME_OP)[..., None] * inside, 0, 255); P[..., 3:4] = np.clip(P[..., 3:4] + (bb * 38.0 * FRAME_OP)[..., None] * inside, 0, 255)
+    P = curve(P)
     sy = max(0.04, s); P = cv2.resize(P, (P.shape[1], max(2, int(P.shape[0] * sy))), interpolation=cv2.INTER_LINEAR)
     fl = 1.0 - 0.04 * (math.sin(t * 53.0) > 0.7) + (0.5 * math.exp(-((t - ta) / 0.08) ** 2))                                                       # scintillement + éclat à l'ouverture
     al = clamp(s * 3.0) * (1.0 if cl >= 1 else cl)
