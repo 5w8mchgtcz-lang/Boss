@@ -3,7 +3,7 @@
 petits, sans contour ni fond, ombre légère, police Inter SemiBold. Aucun halo, aucun dégradé, aucune animation lettre par lettre.
 
   Lucas  : blanc.
-  Claude : bleu de la boutique Cocoon & Cie (#1E5EFF éclairci en #78A3FF pour la lisibilité).
+  Claude : néon bleu (cœur presque blanc, lueur bleue #1E5EFF de la boutique autour).
 
 Les mots à venir de la phrase restent affichés en transparence ; le mot dit s'allume au moment où il est prononcé
 (horodatage faster-whisper, recalé sur le texte corrigé par alignement difflib).
@@ -22,12 +22,13 @@ SIZE, STROKE, Y_C, MAXW = 54, 0, 1690, 960
 CHUNK_MAX = 20          # caractères max par bloc
 CHUNK_WORDS = 3        # mots max par bloc
 WEAK = {"me", "te", "est", "va", "vais", "pour", "à", "a", "de", "du", "un", "une", "le", "la", "les", "mon", "ma", "mes", "ta", "qui", "que", "et", "sur", "des", "aux", "ce", "en", "je", "tu", "il", "on"}
-ACCENT = (120, 163, 255)   # #78A3FF : bleu #1E5EFF de la boutique éclairci pour rester lisible sur fond sombre
+ACCENT = (30, 94, 255)   # #1E5EFF, bleu de la boutique
+NEON_FAR, NEON_NEAR, NEON_CORE = (30, 94, 255), (70, 150, 255), (232, 242, 255)   # lueur large, lueur proche, cœur du néon
 
 # (locuteur, début, fin, texte corrigé) — temps du montage v8
 MONTAGE = [
     ("L", 0.00, 3.80, "Donc là, j'ai parlé à mon meilleur ami, qui est aussi mon date de ce soir : c'est Claude."),
-    ("C", 4.70, 7.30, "Bonjour No Sleepin, je t'écoute."),
+    ("C", 4.70, 7.30, "Bonjour Nosleepin, je t'écoute."),
     ("L", 7.45, 13.70, "Claude, est-ce que tu peux me trouver un produit qui est viral, qui va faire de grosses marges "
                        "et qui va me rapporter beaucoup d'argent, s'il te plaît ?"),
     ("C", 14.45, 20.95, "J'ai trouvé : les semelles Cloud 4D. 62 % de marge, et la tendance explose."),
@@ -45,7 +46,7 @@ MONTAGE = [
     ("L", 57.50, 59.00, "Ok, on va autoriser."),
     ("L", 60.20, 61.75, "Bien sûr, vas-y."),
     ("L", 61.85, 66.30, "Maintenant, poste sur Facebook et Instagram."),
-    ("C", 66.38, 69.50, "C'est envoyé, No Sleepin."),
+    ("C", 66.38, 69.50, "C'est envoyé, Nosleepin."),
 ]
 FINALE = [
     ("L", 0.00, 1.64, "Tout à l'heure, je vais parler à mon meilleur ami"),
@@ -121,12 +122,24 @@ PAD = 30
 
 
 def word_img(w, who, state):
-    """-> RGBA numpy : texte plein (blanc pour Lucas, #1E5EFF pour Claude), sans contour, ombre portée légère."""
-    f = _F; tw = int(f.getlength(w)) + 1; ph = int(SIZE * 1.4); sz = (tw + 2 * PAD, ph + 2 * PAD); org = (PAD, PAD + ph // 2)
-    sh = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((org[0], org[1] + 3), w, font=f, fill=(0, 0, 0, 255), anchor="lm")
-    a = np.array(sh.filter(ImageFilter.GaussianBlur(4))); a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8)
-    tx = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255) if who == "L" else ACCENT, anchor="lm")
-    return np.array(Image.alpha_composite(Image.fromarray(a, "RGBA"), tx))
+    """-> RGBA numpy. Lucas : blanc, ombre légère. Claude : néon bleu (cœur clair, lueur proche + lueur large)."""
+    f = _F; tw = int(f.getlength(w)) + 1; ph = int(SIZE * 1.4); P = PAD + (34 if who == "C" else 0)
+    sz = (tw + 2 * P, ph + 2 * P); org = (P, P + ph // 2)
+    if who == "L":
+        sh = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((org[0], org[1] + 3), w, font=f, fill=(0, 0, 0, 255), anchor="lm")
+        a = np.array(sh.filter(ImageFilter.GaussianBlur(4))); a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8)
+        tx = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(tx).text(org, w, font=f, fill=(255, 255, 255), anchor="lm")
+        return np.array(Image.alpha_composite(Image.fromarray(a, "RGBA"), tx))
+    m = Image.new("L", sz, 0); ImageDraw.Draw(m).text(org, w, font=f, fill=255, anchor="lm", stroke_width=2, stroke_fill=255)
+    far = np.array(m.filter(ImageFilter.GaussianBlur(SIZE * 0.50)), np.float32) / 255.0
+    near = np.array(m.filter(ImageFilter.GaussianBlur(SIZE * 0.13)), np.float32) / 255.0
+    rgb = np.zeros((sz[1], sz[0], 3), np.float32); al = np.zeros((sz[1], sz[0]), np.float32)
+    for lay, col, k in ((far, NEON_FAR, 2.8), (near, NEON_NEAR, 2.4)):
+        la = np.clip(lay * k, 0, 1); rgb = rgb * (1 - la[..., None]) + np.float32(col) * la[..., None]; al = al + la * (1 - al)
+    core = Image.new("RGBA", sz, (0, 0, 0, 0)); ImageDraw.Draw(core).text(org, w, font=f, fill=NEON_CORE, anchor="lm")
+    c = np.array(core).astype(np.float32); ca = c[..., 3] / 255.0
+    rgb = rgb * (1 - ca[..., None]) + c[..., :3] * ca[..., None]; al = al + ca * (1 - al)
+    return np.dstack([np.clip(rgb, 0, 255), np.clip(al * 255, 0, 255)]).astype(np.uint8)
 
 
 def pill_img(w, h):
@@ -185,7 +198,19 @@ def draw_block(frame, blk, t):
     who, ton, toff, words = blk
     a_blk = min(1.0, (t - ton) / 0.06, max(0.0, (toff - t) / 0.06))
     if a_blk <= 0: return
-    for (w, _, _), (cx, cy) in zip(words, layout([w for w, _, _ in words])):
+    pos = layout([w for w, _, _ in words])
+    if who == "C":                                       # éclairage : le néon diffuse une lumière bleue sur le décor autour du texte
+        for rw, ry in layout.rows:
+            k = (int(rw), "light")
+            if k not in _cache:
+                hw, hh = int(rw / 2 + 170), 150; yy, xx = np.mgrid[-hh:hh, -hw:hw].astype(np.float32)
+                _cache[k] = np.exp(-((xx / (rw / 2 + 60)) ** 2 + (yy / 62.0) ** 2))[..., None] * np.float32(NEON_FAR[::-1]) * 0.55
+            L = _cache[k]; h2, w2 = L.shape[:2]; x0, y0 = int(W / 2 - w2 / 2), int(ry - h2 / 2)
+            xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w2), min(H, y0 + h2)
+            if xb > xa and yb > ya:
+                roi = frame[ya:yb, xa:xb].astype(np.float32); add = L[ya - y0:yb - y0, xa - x0:xb - x0] * a_blk
+                frame[ya:yb, xa:xb] = np.clip(255.0 - (255.0 - roi) * (255.0 - add) / 255.0, 0, 255).astype(np.uint8)
+    for (w, _, _), (cx, cy) in zip(words, pos):
         paste(frame, wimg(w, who, "past"), cx, cy, 1.0, a_blk)
 
 
