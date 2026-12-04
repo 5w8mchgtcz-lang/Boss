@@ -33,6 +33,7 @@ CW, CH = 190, 238                                      # taille d'une créative 
 ORBIT = (640.0, 790.0, 118.0, 26.0)                    # centre x, y, rayon horizontal, rayon vertical de l orbite
 ICON_OFF = [(-125.0, 34.0), (0.0, -10.0), (125.0, 34.0)]   # Instagram, Facebook, TikTok : décalage (px à taille 820) par rapport au dessus de sa tête
 ICON_SZ = 92.0
+ICON_SHIFT = 0.0                                       # décalage horizontal (px) des logos des réseaux en style sobre (fille près du bord droit)
 
 
 class Rig:
@@ -334,7 +335,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
                 out = drop_shadow(out, q, up * fp); blit(out, cards[i], q, alpha=up * fp, glow=0.0)
         sa = clamp((t - (c["send"] - 0.3)) / 0.3) * clamp((c["end"] - t) / 0.5)
         if sa > 0:
-            ICONS = [(hcx + dx * gr * 1.6, hcy + dy * gr * 1.2 - 30 * gr) for dx, dy in ICON_OFF]; isz = isz * 1.5
+            ICONS = [(hcx + ICON_SHIFT + dx * gr * 1.6, hcy + dy * gr * 1.2 - 30 * gr) for dx, dy in ICON_OFF]; isz = isz * 1.5
             for i in range(3):
                 gx, gy = ICONS[i]; q, _ = quad(gx, gy, isz, isz, 0.0); blit(out, icn[i], q, alpha=sa, glow=0.0)
                 ts = c["send"] + i * c["sgap"]; v = clamp((t - ts) / c["fly"])

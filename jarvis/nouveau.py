@@ -45,10 +45,13 @@ COMMENT = (17.4, 21.4)
 LOGO_HIDE = (10.1, 16.4)            # D : le logo Claude laisse la place aux logos des réseaux
 
 
+PHONE_C = (926.0, 1441.0)          # centre du téléphone posé sur la table (image 1080x1920, caméra fixe dans les 3 plans)
+GIRL_DX = 45.0                      # build_one place la fille à ancre - 60 px ; son corps est ~15 px à droite du centre du sprite
+
+
 def anchor_of(k, n):
-    """téléphone posé sur la table, caméra fixe : ancre constante (médiane du suivi)."""
-    P = np.load(f"{N}/phone{'A' if k == 'D' else k}_raw.npy")
-    return float(np.median(P[:, 1])) * 1.5, float(np.median(P[:, 2])) * 1.5
+    """ancre constante : la fille debout au milieu du téléphone."""
+    return PHONE_C[0] + GIRL_DX, PHONE_C[1] - 8.0
 
 
 class SwitchRig:
@@ -75,7 +78,7 @@ def enhance(frame):
 
 class Scene:
     def __init__(self, k):
-        self.k = k; self.cfg = SCN[k]; g2.SOBRE = True
+        self.k = k; self.cfg = SCN[k]; g2.SOBRE = True; g2.ICON_SHIFT = -175.0               # logos des réseaux décalés vers la gauche : la fille est près du bord droit
         self.rig = SwitchRig(self.cfg) if k == "D" else g2.Rig(SPRITE, 600, self.cfg, rest=REST)
         self.cap = cv2.VideoCapture(f"{N}/{k}.mov"); self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)); self.an = anchor_of(k, self.n)
         self.site = cv2.VideoCapture(SITE)
