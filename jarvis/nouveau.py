@@ -33,9 +33,9 @@ CREAS = [f"{G}/crea1.jpg", f"{G}/crea2.jpg", f"{G}/crea3.jpg"]; PHOTO = f"{G}/se
 NONE = dict(creas=None, creas_s=None, swipes=[], status=[], raise_=[])
 SCN = {
     "C": dict(NONE, appear=11.7, present=[(21.0, 26.4)], raise_=[(21.0, 26.2)], listen=[(16.4, 21.0), (26.9, 30.0)],
-              speak=[(13.75, 15.85), (21.0, 24.5)], site=(999.0, 1.5, 999.0), photo_s=(21.0, 22.75), panel_s=(22.75, 26.6)),
+              speak=[(13.7, 15.95), (20.95, 24.4)], site=(999.0, 1.5, 999.0), photo_s=(21.0, 22.75), panel_s=(22.75, 26.6)),
     "A": dict(NONE, appear=None, present=[(2.7, 19.6), (25.3, 99.0)], listen=[(6.7, 10.9), (19.5, 25.3)],
-              speak=[(2.75, 4.2), (11.0, 13.3), (25.45, 26.8)], site=(3.0, 1.5, 19.8), swipes=[11.3, 12.4, 13.5, 14.6],
+              speak=[(2.75, 4.1), (11.0, 12.9), (25.45, 26.6)], site=(3.0, 1.5, 19.8), swipes=[11.3, 12.4, 13.5, 14.6],
               creas_s=dict(t0=25.5, show=4.6, send=999.0, sgap=1.0, fly=1.0, end=999.0)),
     "D": dict(NONE, appear=None, present=[(-9.0, 13.4)], listen=[(0.0, 10.4)], speak=[(12.2, 14.0)], site=(-5.0, 0.1, -4.0),
               creas_s=dict(t0=-5.3, show=5.0, send=10.7, sgap=0.6, fly=0.9, end=16.4)),
@@ -43,6 +43,9 @@ SCN = {
 TURN_AT = 16.85                     # D : elle se tourne vers la caméra (TURN de girl_final, décalé) pendant que la carte « Commentaire » apparaît
 COMMENT = (17.4, 21.4)
 LOGO_HIDE = (10.1, 16.4)            # D : le logo Claude laisse la place aux logos des réseaux
+CARD_C, CARD_K, PANEL_K = (770.0, 520.0), 1.55, 1.2   # générations de Claude : en haut à droite, au-dessus des têtes (ne cachent ni Lucas ni elle), plus grandes
+SITE_C, SITE_K = (770.0, 495.0), 1.4
+TURN_HANDS = [(-104.0, -352.0), (142.0, -352.0)]      # D, de face (après TURN_AT) : ses mains par rapport à ses pieds (px à l'échelle 820)
 
 
 PHONE_C = (926.0, 1441.0)          # centre du téléphone posé sur la table (image 1080x1920, caméra fixe dans les 3 plans)
@@ -79,6 +82,7 @@ def enhance(frame):
 class Scene:
     def __init__(self, k):
         self.k = k; self.cfg = SCN[k]; g2.SOBRE = True; g2.ICON_SHIFT = -175.0               # logos des réseaux décalés vers la gauche : la fille est près du bord droit
+        g2.CARD_C, g2.CARD_K, g2.PANEL_K, g2.SITE_C, g2.SITE_K, g2.BEAM = CARD_C, CARD_K, PANEL_K, SITE_C, SITE_K, True
         self.rig = SwitchRig(self.cfg) if k == "D" else g2.Rig(SPRITE, 600, self.cfg, rest=REST)
         self.cap = cv2.VideoCapture(f"{N}/{k}.mov"); self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)); self.an = anchor_of(k, self.n)
         self.site = cv2.VideoCapture(SITE)
@@ -104,8 +108,12 @@ class Scene:
         rig = self.rig; gr = rig.h0 * rig.k / 820.0
         cx = ax - 60 + 0.8 * math.sin(2 * math.pi * 0.31 * t + 1.0); by = ay + 10 + 1.2 * math.sin(2 * math.pi * 0.55 * t)
         if self.k == "D" and t > COMMENT[0]:                                            # carte plate « Commentaire »
-            al = clamp((t - COMMENT[0]) / 0.35) * clamp((COMMENT[1] - t) / 0.3)
-            im = np.clip(g2.put_pil(im.astype(np.float32), self.pv, cx - 330.0 * gr, by - 745.0 * gr, al, lerp(0.95, 1.0, sm((t - COMMENT[0]) / 0.35))), 0, 255).astype(np.uint8)
+            al = clamp((t - COMMENT[0]) / 0.35) * clamp((COMMENT[1] - t) / 0.3); s_ = lerp(0.95, 1.0, sm((t - COMMENT[0]) / 0.35)) * PANEL_K; px, py = CARD_C
+            hw, hh = (self.pv.width / 2 - self.pv.margin) * s_, (self.pv.height / 2 - self.pv.margin) * s_
+            q = np.float32([(px - hw, py - hh), (px + hw, py - hh), (px + hw, py + hh), (px - hw, py + hh)])
+            hands = [(cx + dx * gr, by + dy * gr) for dx, dy in TURN_HANDS]
+            imf = g2.divine_beam(im.astype(np.float32), hands, q, g2.beam_alpha(t, COMMENT[0], al), t)
+            im = np.clip(g2.put_pil(imf, self.pv, px, py, al, s_), 0, 255).astype(np.uint8)
         la = self.logo_alpha(t)                                                         # logo Claude au-dessus de sa tête
         if la > 0:
             hx, hy, gr2 = lp.head_pos(rig, ax, ay, t); sz = max(8, int(round(lp.SIZE * gr2)))

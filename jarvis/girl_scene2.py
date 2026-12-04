@@ -34,6 +34,52 @@ ORBIT = (640.0, 790.0, 118.0, 26.0)                    # centre x, y, rayon hori
 ICON_OFF = [(-125.0, 34.0), (0.0, -10.0), (125.0, 34.0)]   # Instagram, Facebook, TikTok : décalage (px à taille 820) par rapport au dessus de sa tête
 ICON_SZ = 92.0
 ICON_SHIFT = 0.0                                       # décalage horizontal (px) des logos des réseaux en style sobre (fille près du bord droit)
+CARD_C = None                                          # style sobre : centre (x, y) absolu des cartes (photo, créatives, panneau) ; None = à côté de la fille
+CARD_K = 1.0                                           # style sobre : agrandissement des cartes
+PANEL_K = 1.0                                          # style sobre : agrandissement des panneaux (« Produit viral »)
+SITE_C = None; SITE_K = 1.0                            # idem pour le site
+BEAM = False                                           # projection blanche « divine » qui sort de ses mains vers la carte qu'elle présente
+LAST = {}                                              # mains, masque de la fille… de la dernière image (pour les cartes ajoutées après build)
+
+
+def divine_beam(out, hands, q, a, t):
+    """faisceaux de lumière blanche : de chaque main vers une moitié du bas de la carte q (4 coins), rayons qui bougent,
+    paumes lumineuses, poussière de lumière qui monte, aura blanche derrière la carte. Passe DERRIÈRE la fille (masque)."""
+    if a <= 0.01 or not hands: return out
+    hs = sorted(hands, key=lambda p: p[0]); bl, br = np.float32(q[3]), np.float32(q[2]); mid = (bl + br) / 2
+    segs = [(bl, mid), (mid, br)] if len(hs) == 2 else [(bl, br)]
+    xs = [p[0] for p in hs] + list(q[:, 0]); ys = [p[1] for p in hs] + list(q[:, 1])
+    x0, y0 = int(max(0, min(xs) - 120)), int(max(0, min(ys) - 120)); x1, y1 = int(min(W, max(xs) + 120)), int(min(H, max(ys) + 120))
+    if x1 <= x0 or y1 <= y0: return out
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); acc = np.zeros(yy.shape, np.float32); dust = np.zeros(yy.shape, np.float32)
+    rr = np.random.default_rng(3)
+    for (hx, hy), (pa, pb) in zip(hs, segs):
+        m = np.zeros(yy.shape, np.float32)
+        cv2.fillConvexPoly(m, np.int32([(hx - 8 - x0, hy - y0), (hx + 8 - x0, hy - y0), (pb[0] - x0, pb[1] - y0), (pa[0] - x0, pa[1] - y0)]), 1.0, cv2.LINE_AA)
+        m = cv2.GaussianBlur(m, (0, 0), 8)
+        ang = np.arctan2(xx - hx, hy - yy + 1e-3); top = min(pa[1], pb[1])
+        rays = 0.70 + 0.18 * np.sin(ang * 57.0 + t * 2.3) + 0.12 * np.sin(ang * 21.0 - t * 1.7 + 1.3)
+        sv = np.clip((hy - yy) / max(1.0, hy - top), 0, 1); lon = 0.50 + 0.50 * np.exp(-sv * 3.5) + 0.30 * sv ** 5
+        acc = np.maximum(acc, m * rays * lon)
+        for _ in range(26):                                                                       # poussière de lumière qui monte de la main vers la carte
+            ph = (t * 0.55 + rr.random()) % 1.0; e = rr.random(); tx_, ty_ = pa[0] + (pb[0] - pa[0]) * e, pa[1] + (pb[1] - pa[1]) * e
+            px_, py_ = hx + (tx_ - hx) * ph + rr.uniform(-6, 6), hy + (ty_ - hy) * ph
+            cv2.circle(dust, (int(px_ - x0), int(py_ - y0)), int(rr.integers(1, 4)), float(math.sin(math.pi * ph) ** 0.6), -1, cv2.LINE_AA)
+    gm = LAST.get("gm")
+    if gm is not None: acc = acc * (1.0 - 0.80 * gm[y0:y1, x0:x1])                                  # la lumière passe derrière son corps
+    halo = np.zeros(yy.shape, np.float32); cv2.fillConvexPoly(halo, np.int32(q - np.float32([x0, y0])), 1.0, cv2.LINE_AA)
+    halo = cv2.GaussianBlur(halo, (0, 0), 26) * 0.55                                                # aura blanche autour de la carte
+    palm = np.zeros(yy.shape, np.float32)
+    for hx, hy in hs:
+        d2 = (xx - hx) ** 2 + (yy - hy) ** 2; palm = palm + np.exp(-d2 / (2 * 13.0 ** 2)) * 1.1 + np.exp(-d2 / (2 * 42.0 ** 2)) * 0.45
+    L = acc * 1.05 + cv2.GaussianBlur(acc, (0, 0), 20) * 0.65 + cv2.GaussianBlur(acc, (0, 0), 60) * 0.35 + halo + palm + (dust + 1.5 * cv2.GaussianBlur(dust, (0, 0), 3)) * 0.8
+    out[y0:y1, x0:x1] = out[y0:y1, x0:x1] + (L * a)[..., None] * np.float32([242, 250, 255])
+    return out
+
+
+def beam_alpha(t, a0, card_a):
+    """éclat fort quand la carte naît, puis lumière plus douce tant qu'elle la présente."""
+    return card_a * (0.85 + 0.45 * math.exp(-((t - a0 - 0.25) / 0.55) ** 2))
 
 
 class Rig:
@@ -259,9 +305,11 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
                 cv2.circle(P_, (int(xp), int(yp)), rad_, float((1.0 - ph_) ** 0.7), -1, cv2.LINE_AA)
             out = out + (P_ + 1.6 * cv2.GaussianBlur(P_, (0, 0), 4))[..., None] * np.float32([255, 235, 140]) * fo_ * 0.9
     pal = {s: (X0 + hands[s][0] * k, Y0 + hands[s][1] * k) for s in hands}
+    LAST.clear(); LAST.update(pal=pal, gm=None, cx=cx, by=by)
     gr = rig.h0 * rig.k / 820.0; szk = min(1.0, max(0.8, gr * 1.25))               # échelle de la fille ; les cartes la suivent (positions relatives à ses pieds)
     hcx, hcy = X0 + (rig.PAD + 330.0) * k, Y0 - 140.0 * gr; ICONS = [(hcx + dx * gr, hcy + dy * gr) for dx, dy in ICON_OFF]; isz = ICON_SZ * max(gr, 0.85)      # logos juste au-dessus de sa tête
-    orb = (cx - 217.0 * gr, by - 655.0 * gr, ORBIT[2] * gr, ORBIT[3] * gr); site_fin = (cx - 207.0 * gr, by - 805.0 * gr)
+    orb = (cx - 217.0 * gr, by - 655.0 * gr, ORBIT[2] * gr, ORBIT[3] * gr); site_fin = SITE_C if (SOBRE and SITE_C) else (cx - 207.0 * gr, by - 805.0 * gr)
+    card_c = CARD_C if CARD_C else (cx - 330.0 * gr, by - 745.0 * gr)
     if pj and 0 < u < 1:                                                                                        # elle se déploie depuis l'écran : écrasée au départ, elle s'étire vers le haut
         e_ = sm(u); sy_ = 0.03 + 0.97 * e_ ** 0.85; sx_ = 0.30 + 0.70 * sm(u ** 0.8)
         spr = cv2.warpAffine(spr, np.float32([[sx_, 0, (1 - sx_) * gw / 2], [0, sy_, (1 - sy_) * gh]]), (gw, gh), flags=cv2.INTER_LINEAR)
@@ -279,7 +327,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         xa, ya, xb, yb = max(0, X0), max(0, Y0), min(W, X0 + gw), min(H, Y0 + gh)
         G[ya:yb, xa:xb] = sp[ya - Y0: yb - Y0, xa - X0: xb - X0] * flick * (1.0 + (0.10 * (0.5 + 0.5 * math.sin(t * 9.0)) if sk else 0.0))
         veil = np.clip(cv2.GaussianBlur(np.clip(G.max(axis=2) / 255.0 - 0.05, 0, 1), (0, 0), 25) * 0.9, 0, 0.5); out = out * (1 - veil[..., None])
-        gm = np.clip(G.max(axis=2) / 255.0, 0, 1)
+        gm = np.clip(G.max(axis=2) / 255.0, 0, 1); LAST["gm"] = np.clip(cv2.GaussianBlur(gm, (0, 0), 2) * 2.5, 0, 1)
         sp1 = cv2.GaussianBlur(gm, (0, 0), 34); lum = np.clip(base.mean(axis=2, keepdims=True) / 255.0, 0, 1)
         spill = np.clip(sp1 * 2.4, 0, 1)[..., None] * (0.35 + 0.65 * lum) * 0.55 * u * ap                        # la lumière de l'hologramme éclaire sa main, le téléphone, la table
         out = out + spill * np.float32([255, 205, 80]) * 0.55
@@ -294,7 +342,8 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         if send - t < 0.7: cxs, cys = lerp(hx, cxs, fo), lerp(hy, cys, fo); scl *= (0.2 + 0.8 * fo)                               # il se range dans sa main
         tt = sum(SWIPE_ADV * sm((t - s0_) / SWIPE_DUR) for s0_ in cfg["swipes"]) if cfg["swipes"] else (0.0 if cfg["appear"] is not None else SWIPE_ADV * len(SCN[2]["swipes"]))
         if SOBRE:
-            tex = site_flat(site_cap, tt / 1.3, 300 * 2, 510 * 2); q, _ = quad(cxs, cys, 300 * szk * scl, 510 * szk * scl, 0.0)
+            tex = site_flat(site_cap, tt / 1.3, 300 * 2, 510 * 2); q, _ = quad(cxs, cys, 300 * szk * scl * SITE_K, 510 * szk * scl * SITE_K, 0.0)
+            if BEAM and us > 0.2: out = divine_beam(out, list(pal.values()), q, beam_alpha(t, st0 + 0.3, sm((us - 0.2) * 3.0) * fo), t)
             out = drop_shadow(out, q, sm(us * 3.0) * fo); blit(out, tex, q, alpha=sm(us * 3.0) * fo, glow=0.0)
         else:
             tex = site_card(site_cap, tt / 1.3, 300, 510); q, _ = quad(cxs, cys, 300 * szk * scl, 510 * szk * scl, yaw + 24.0 * (1 - sm(us)))
@@ -310,7 +359,8 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     if SOBRE and ph and cards is not None and len(cards) > 3:
         up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)
         if up > 0 and fp > 0:
-            px = cx - 330.0 * gr; py = by - 745.0 * gr; scp = lerp(0.94, 1.0, sm(up)); qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, 0.0)
+            px, py = card_c; scp = lerp(0.94, 1.0, sm(up)) * CARD_K; qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, 0.0)
+            if BEAM: out = divine_beam(out, list(pal.values()), qp, beam_alpha(t, ph[0], up * fp), t)
             out = drop_shadow(out, qp, up * fp); blit(out, cards[3], qp, alpha=up * fp, glow=0.0)
     elif ph and cards is not None and len(cards) > 3:
         up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)                              # même apparition que les panneaux : fondu + léger grossissement
@@ -327,11 +377,12 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     if c and SOBRE:                                                                      # une créative à la fois, puis chacune part vers son vrai logo
         global CHECK
         if CHECK is None: CHECK = SB.check_tex(48)
-        px = cx - 330.0 * gr; py = by - 745.0 * gr
+        px, py = card_c
         for i in range(3):
             a0 = c["t0"] + i * c["show"]; up = clamp((t - a0) / 0.3); fp = clamp((a0 + c["show"] - t) / 0.3)
             if up > 0 and fp > 0:
-                sc_ = lerp(0.94, 1.0, sm(up)); q, _ = quad(px, py, PW * szk * sc_, PH * szk * sc_, 0.0)
+                sc_ = lerp(0.94, 1.0, sm(up)) * CARD_K; q, _ = quad(px, py, PW * szk * sc_, PH * szk * sc_, 0.0)
+                if BEAM: out = divine_beam(out, list(pal.values()), q, beam_alpha(t, a0, up * fp), t)
                 out = drop_shadow(out, q, up * fp); blit(out, cards[i], q, alpha=up * fp, glow=0.0)
         sa = clamp((t - (c["send"] - 0.3)) / 0.3) * clamp((c["end"] - t) / 0.5)
         if sa > 0:
@@ -390,7 +441,11 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             if a_ > 0:
                 global _PV
                 if _PV is None: _PV = SB.flat_panel(330, 170, "Produit viral", [("Produit", "Semelles Cloud 4D"), ("Marge estimée", "62 %"), ("Tendance", "+180 %")], scale=1.25)
-                out = put_pil(out, _PV, cx - 330.0 * gr, by - 745.0 * gr, a_, lerp(0.95, 1.0, sm((t - ps[0]) / 0.35)))
+                s_ = lerp(0.95, 1.0, sm((t - ps[0]) / 0.35)) * PANEL_K; px, py = card_c
+                if BEAM:
+                    hw, hh = (_PV.width / 2 - _PV.margin) * s_, (_PV.height / 2 - _PV.margin) * s_
+                    out = divine_beam(out, list(pal.values()), np.float32([(px - hw, py - hh), (px + hw, py - hh), (px + hw, py + hh), (px - hw, py + hh)]), beam_alpha(t, ps[0], a_), t)
+                out = put_pil(out, _PV, px, py, a_, s_)
         return np.clip(out, 0, 255).astype(np.uint8)
     stt = None
     for ts_, txt in cfg["status"]:
