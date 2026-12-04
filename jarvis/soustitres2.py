@@ -27,6 +27,7 @@ HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 32                 # police cond
 CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 34
 NAVY, EDGE, EDGE_HI = (6, 18, 42), (70, 170, 255), (170, 225, 255)  # RGB : fond bleu nuit, liseré bleu lumineux, reflet clair
 TXT_COL = (214, 240, 255)
+FRAME_OP = 0.20                                   # opacité du cadre de Claude (fond, liseré, lueur, équerres) ; le texte reste à 100 %
 OPEN, CLOSE, PRE, POST = 0.20, 0.16, 0.14, 0.40   # ouverture, fermeture, avance sur la 1re parole, maintien après la dernière
 
 
@@ -128,8 +129,9 @@ def base_panel():
     yy = np.linspace(0, 1, Hk, dtype=np.float32)[:, None, None]
     fill = np.float32(NAVY[::-1]) * (1 - 0.25 * yy) + np.float32((10, 36, 78)[::-1]) * (0.25 * yy)           # BGR, un peu plus clair vers le bas
     scan = 0.5 + 0.5 * np.sin(np.arange(Hk, dtype=np.float32)[:, None] * (2 * math.pi / (3.0 * k)))
-    layers = [(np.float32(EDGE[::-1]), np.clip(glow * 0.85, 0, 1)), (fill, body * (0.70 + 0.04 * scan)), (np.float32(EDGE[::-1]), body * 0.10),
-              (np.float32(EDGE[::-1]), rim * 0.95), (np.float32(EDGE_HI[::-1]), br * 0.95), (np.float32(EDGE_HI[::-1]), hd * 0.95)]
+    F = FRAME_OP
+    layers = [(np.float32(EDGE[::-1]), np.clip(glow * 0.85, 0, 1) * F), (fill, body * (0.70 + 0.04 * scan) * F), (np.float32(EDGE[::-1]), body * 0.10 * F),
+              (np.float32(EDGE[::-1]), rim * 0.95 * F), (np.float32(EDGE_HI[::-1]), br * 0.95 * F), (np.float32(EDGE_HI[::-1]), hd * 0.80)]   # en-tête un peu plus lisible
     pm = np.zeros((Hk, Wk, 3), np.float32); al = np.zeros((Hk, Wk), np.float32)
     for col, a in layers:
         a3 = a[..., None] if a.ndim == 2 else a; pm = col * a3 + pm * (1 - a3); al = a + al * (1 - a)
@@ -194,7 +196,7 @@ def draw_screen(frame, sess, t):
     if last_on and t < b0 + 0.25 and int(t * 6.0) % 2 == 0:                                      # curseur qui clignote tant qu'elle parle
         cxk, cyk = int(last_on[0] + 8), int(last_on[1]); cv2.rectangle(P, (cxk, cyk - 13), (cxk + 3, cyk + 13), (*TXT_COL[::-1], 255), -1)
     yb_ = (t * 0.55 % 1.0) * (h + 40) - 20; bb = np.exp(-((np.arange(P.shape[0], dtype=np.float32) - m - yb_) / 14.0) ** 2)[:, None]                       # bande de lumière qui balaie l'écran
-    inside = (P[..., 3:4] > 20).astype(np.float32); P[..., :3] = np.clip(P[..., :3] + (bb * 55.0)[..., None] * inside, 0, 255); P[..., 3:4] = np.clip(P[..., 3:4] + (bb * 38.0)[..., None] * inside, 0, 255)
+    inside = (P[..., 3:4] > 20).astype(np.float32); P[..., :3] = np.clip(P[..., :3] + (bb * 55.0 * FRAME_OP)[..., None] * inside, 0, 255); P[..., 3:4] = np.clip(P[..., 3:4] + (bb * 38.0 * FRAME_OP)[..., None] * inside, 0, 255)
     sy = max(0.04, s); P = cv2.resize(P, (P.shape[1], max(2, int(P.shape[0] * sy))), interpolation=cv2.INTER_LINEAR)
     fl = 1.0 - 0.04 * (math.sin(t * 53.0) > 0.7) + (0.5 * math.exp(-((t - ta) / 0.08) ** 2))                                                       # scintillement + éclat à l'ouverture
     al = clamp(s * 3.0) * (1.0 if cl >= 1 else cl)
