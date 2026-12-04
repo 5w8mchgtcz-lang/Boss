@@ -27,7 +27,7 @@ HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 30; BOW, TILT = 11.0, 5.0       
 CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 34
 NAVY, EDGE, EDGE_HI = (6, 18, 42), (90, 180, 255), (185, 230, 255)  # RGB : fond bleu nuit, liseré bleu lumineux, reflet clair
 TXT_COL = (226, 245, 255)
-GLASS_TOP, GLASS_BOT = (70, 140, 235), (28, 78, 185)   # verre bleu translucide
+GLASS_TOP, GLASS_BOT = (135, 200, 255), (95, 165, 245)   # verre bleu clair translucide
 LIP_IN, LIP_OUT = (130, 205, 255), (205, 160, 255)    # tranche de verre : bleu clair, avec un soupçon de rose tout au bord
 FRAME_OP = 0.80                                   # opacité du cadre de Claude (fond, liseré, lueur, équerres) ; le texte reste à 100 %
 OPEN, CLOSE, PRE, POST = 0.20, 0.16, 0.14, 0.40   # ouverture, fermeture, avance sur la 1re parole, maintien après la dernière
@@ -131,7 +131,7 @@ def base_panel():
     fill = np.float32(GLASS_TOP[::-1]) * (1 - yy[..., None]) + np.float32(GLASS_BOT[::-1]) * yy[..., None]                   # BGR, verre un peu plus clair en haut
     scan = 0.5 + 0.5 * np.sin(np.arange(Hk, dtype=np.float32)[:, None] * (2 * math.pi / (3.0 * k)))
     F = FRAME_OP
-    layers = [(np.float32(EDGE[::-1]), np.clip(glow * 0.80, 0, 1) * F), (fill, body * (0.52 + 0.03 * scan) * F), (lip_col, np.clip(lips * 1.25, 0, 1) * F),
+    layers = [(np.float32(EDGE[::-1]), np.clip(glow * 0.80, 0, 1) * F), (fill, body * (0.24 + 0.03 * scan) * F), (lip_col, np.clip(lips * 1.25, 0, 1) * F),
               (np.float32(EDGE[::-1]), rim * 0.95 * F), (np.float32(EDGE_HI[::-1]), dec * 0.80 * F)]
     pm = np.zeros((Hk, Wk, 3), np.float32); al = np.zeros((Hk, Wk), np.float32)
     for col, a in layers:
@@ -156,7 +156,7 @@ def text_word(w):
     f = ImageFont.truetype(HUD, TXT); P = 18; tw = int(f.getlength(w)) + 2 * P; th = TXT + 2 * P
     m = Image.new("L", (tw, th), 0); ImageDraw.Draw(m).text((P, th // 2), w, font=f, fill=255, anchor="lm"); m = np.array(m, np.float32) / 255.0
     g = np.clip(cv2.GaussianBlur(m, (0, 0), 3.4) * 1.7, 0, 1) * 0.85
-    a = m + g * (1 - m); c = (np.float32((255, 150, 40)) * (g * (1 - m))[..., None] + np.float32(TXT_COL[::-1]) * m[..., None]) / np.maximum(a, 1e-3)[..., None]
+    a = m + g * (1 - m); c = (np.float32((230, 110, 20)) * (g * (1 - m))[..., None] + np.float32(TXT_COL[::-1]) * m[..., None]) / np.maximum(a, 1e-3)[..., None]
     _cache[k] = np.dstack([np.clip(c, 0, 255), a * 255.0]).astype(np.float32); return _cache[k]
 
 
