@@ -9,6 +9,7 @@ Les mots à venir de la phrase restent affichés en transparence ; le mot dit s'
 (horodatage faster-whisper, recalé sur le texte corrigé par alignement difflib).
 
 usage : python soustitres.py montage|finale IN.mp4 OUT.mp4
+        python soustitres.py paris IN.mp4 OUT.mp4 words_paris.json
 """
 import difflib, json, math, re, subprocess, sys
 
@@ -51,6 +52,32 @@ MONTAGE = [
 FINALE = [
     ("L", 0.00, 1.64, "Tout à l'heure, je vais parler à mon meilleur ami"),
     ("C", 1.64, 6.30, "Commente PROTOCOLE, et je t'envoie le guide à suivre !"),
+]
+
+# 2e vidéo (Pub Saint-Michel, plans C -> A -> D) — temps du montage montage2.py (alignement fin sur words_paris.json)
+PARIS = [
+    ("L", 0.10, 3.35, "Les gars, je suis à Marseille, j'ai commandé un petit cocktail."),
+    ("L", 3.40, 6.60, "On va tenter de rentabiliser ça avec une partie de roulette."),
+    ("L", 6.80, 8.05, "Non, les gars, je rigole."),
+    ("L", 8.10, 9.80, "On va faire un business avec Claude."),
+    ("L", 10.50, 11.30, "Bonjour Claude !"),
+    ("C", 11.40, 13.50, "Bonjour Nosleepin, je t'écoute."),
+    ("L", 13.65, 18.30, "Salut, ça va ? J'aimerais que tu trouves un produit viral que tout le monde va vouloir acheter."),
+    ("C", 18.30, 21.80, "Les semelles Cloud 4D ! 62 % de marge."),
+    ("L", 21.50, 23.40, "Ok, c'est cool, j'aime beaucoup."),
+    ("L", 23.55, 28.45, "Maintenant, fais-moi une boutique en ligne, un site internet où les gens vont pouvoir payer."),
+    ("C", 28.50, 30.00, "Je construis ta boutique."),
+    ("L", 30.40, 34.70, "Ok, cool. Maintenant, fais-moi un site internet qui va donner aux gens envie de payer."),
+    ("C", 34.75, 37.00, "Voilà ta boutique. Regarde."),
+    ("L", 38.20, 41.30, "Ah ouais, le site, il est banger, les gars ! J'aime trop."),
+    ("L", 41.40, 47.35, "Maintenant, il faut faire des pubs pour que les gens puissent venir sur mon site. Et comme ça, ils vont me donner leur argent."),
+    ("C", 47.40, 48.85, "Tes trois pubs sont prêtes."),
+    ("L", 48.90, 50.40, "Ok."),
+    ("L", 51.60, 63.80, "C'est lourd, j'aime trop. Vas-y, maintenant poste sur tous les réseaux, comme ça le maximum de personnes vont voir mes pubs, "
+                        "ils vont venir sur mon site et après ils vont acheter."),
+    ("C", 63.83, 65.75, "C'est envoyé, Nosleepin."),
+    ("L", 65.78, 68.25, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
+    ("L", 68.30, 71.80, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
 
 
@@ -217,6 +244,7 @@ def draw_block(frame, blk, t):
 def main():
     which, src, out = sys.argv[1], sys.argv[2], sys.argv[3]
     if which == "montage": blocks = align(MONTAGE, f"{G}/fin/words_v8.json")
+    elif which == "paris": blocks = align(PARIS, sys.argv[4])
     else: blocks = align(FINALE, f"{G}/fin/words_finale.json")
     for who, a, b, ws in blocks: print(f"{who} {a:6.2f}-{b:6.2f}  {' '.join(w for w, _, _ in ws)}")
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)

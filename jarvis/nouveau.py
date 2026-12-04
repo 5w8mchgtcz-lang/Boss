@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Deuxième vidéo (Pub Saint-Michel, Paris) : même montage que la première, sur 3 nouveaux plans fixes.
+  C : blague du casino (roulette floutée + croix + chute), il dit « Claude » -> elle sort du téléphone, « Bonjour Nosleepin »,
+      il demande un produit viral -> photo de la semelle puis carte « Produit viral ».
+  A : il demande la boutique -> le site naît dans sa main ; « Voilà ta boutique » -> elle le fait défiler ;
+      il demande des pubs -> « Tes trois pubs sont prêtes », 1re créative.
+  D : 2e et 3e créatives, elles partent vers Instagram / Facebook / TikTok (coches), « C'est envoyé, Nosleepin » ;
+      elle se tourne vers la caméra, carte « Commentaire / PROTOCOLE ».
+Style « sobre » (couleurs de la boutique), logo Claude au-dessus de sa tête.
+
+images fixes : python nouveau.py C --test 8 12 14 22 --out planche.jpg
+vidéo        : python nouveau.py C --range 0,200 --out dossier/      (images k_XXXX.jpg, 30 i/s)
+"""
+import argparse, math, os, sys
+
+import cv2, numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import girl_scene2 as g2
+import girl_final as gf
+import logo_pass as lp
+import roulette as RL
+import sobre as SB
+from girl_scene import clamp, lerp, sm
+
+SP = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad"
+G, N = f"{SP}/girl", f"{SP}/new"
+W, H, FPS = 1080, 1920, 30.0
+SPRITE, REST = f"{G}/girl_T3_presente.jpg", f"{G}/newarms/r1.png"
+SPRITES = [SPRITE, f"{G}/girl_T1_trois_quarts.jpg", f"{G}/girl_A_verre.jpg"]
+CREAS = [f"{G}/crea1.jpg", f"{G}/crea2.jpg", f"{G}/crea3.jpg"]; PHOTO = f"{G}/semelle/s1.png"; SITE = f"{G}/site_small.mp4"
+
+NONE = dict(creas=None, creas_s=None, swipes=[], status=[], raise_=[])
+SCN = {
+    "C": dict(NONE, appear=11.7, present=[(21.0, 26.4)], raise_=[(21.0, 26.2)], listen=[(16.4, 21.0), (26.9, 30.0)],
+              speak=[(13.75, 15.85), (21.0, 24.5)], site=(999.0, 1.5, 999.0), photo_s=(21.0, 22.75), panel_s=(22.75, 26.6)),
+    "A": dict(NONE, appear=None, present=[(2.7, 19.6), (25.3, 99.0)], listen=[(6.7, 10.9), (19.5, 25.3)],
+              speak=[(2.75, 4.2), (11.0, 13.3), (25.45, 26.8)], site=(3.0, 1.5, 19.8), swipes=[11.3, 12.4, 13.5, 14.6],
+              creas_s=dict(t0=25.5, show=4.6, send=999.0, sgap=1.0, fly=1.0, end=999.0)),
+    "D": dict(NONE, appear=None, present=[(-9.0, 13.4)], listen=[(0.0, 10.4)], speak=[(12.2, 14.0)], site=(-5.0, 0.1, -4.0),
+              creas_s=dict(t0=-5.3, show=5.0, send=10.7, sgap=0.6, fly=0.9, end=16.4)),
+}
+TURN_AT = 16.85                     # D : elle se tourne vers la caméra (TURN de girl_final, décalé) pendant que la carte « Commentaire » apparaît
+COMMENT = (17.4, 21.4)
+LOGO_HIDE = (10.1, 16.4)            # D : le logo Claude laisse la place aux logos des réseaux
+
+
+def anchor_of(k, n):
+    """téléphone posé sur la table, caméra fixe : ancre constante (médiane du suivi)."""
+    P = np.load(f"{N}/phone{'A' if k == 'D' else k}_raw.npy")
+    return float(np.median(P[:, 1])) * 1.5, float(np.median(P[:, 2])) * 1.5
+
+
+class SwitchRig:
+    """rig normal (bras, gestes) puis, à partir de TURN_AT, la fille qui se tourne vers la caméra (girl_final.TurnRig)."""
+    PAD = g2.Rig.PAD
+
+    def __init__(self, cfg):
+        self.a = g2.Rig(SPRITE, 600, cfg, rest=REST); gf.SPEAK = []; self.b = gf.TurnRig(SPRITES, 600, rest=REST)
+        self.k, self.Wc, self.Hc, self.h0 = self.a.k, self.a.Wc, self.a.Hc, self.a.h0
+
+    def compose(self, t):
+        if t < TURN_AT: return self.a.compose(t)
+        return self.b.compose(t - TURN_AT)
+
+    def advance(self, t): self.a.advance(t)
+    def place(self, cx, by): return self.a.place(cx, by)
+
+
+def enhance(frame):
+    """même traitement de l'image que build_one quand la fille n'est pas là."""
+    base = frame.astype(np.float32); soft = cv2.GaussianBlur(base, (0, 0), 1.6); base = np.clip(base + 0.55 * (base - soft), 0, 255)
+    lum0 = base.mean(axis=2, keepdims=True) / 255.0; return np.clip((base - 128.0) * 1.07 + 128.0 + 4.0 * (1.0 - lum0), 0, 255).astype(np.uint8)
+
+
+class Scene:
+    def __init__(self, k):
+        self.k = k; self.cfg = SCN[k]; g2.SOBRE = True
+        self.rig = SwitchRig(self.cfg) if k == "D" else g2.Rig(SPRITE, 600, self.cfg, rest=REST)
+        self.cap = cv2.VideoCapture(f"{N}/{k}.mov"); self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)); self.an = anchor_of(k, self.n)
+        self.site = cv2.VideoCapture(SITE)
+        self.cards = [SB.rounded_tex(cv2.imread(p), g2.PW * 2, g2.PH * 2) for p in CREAS] + [SB.rounded_tex(cv2.imread(PHOTO), g2.PW * 2, g2.PH * 2, radius=16)]
+        self.icn = [SB.logo_tex(nm, int(g2.ICON_SZ * 2)) for nm in ("ig", "fb", "tt_app")]
+        self.pv = SB.flat_panel(330, 126, "Commentaire", [("Mot-clé", "PROTOCOLE"), ("Guide", "Envoyé en DM")], scale=1.25)
+        self.logos = {}
+
+    def frame(self, i):
+        self.cap.set(cv2.CAP_PROP_POS_FRAMES, min(i, self.n - 1)); ok, f = self.cap.read()
+        return cv2.resize(f, (W, H), interpolation=cv2.INTER_CUBIC)
+
+    def logo_alpha(self, t):
+        if self.k == "C": return sm((t - (self.cfg["appear"] + 1.4)) / 0.5)
+        if self.k == "D": a, b = LOGO_HIDE; return 1.0 - clamp((t - a) / 0.3) * (1.0 - clamp((t - b) / 0.4))
+        return 1.0
+
+    def render(self, i, blur=True):
+        t = i / FPS; fr = self.frame(i); ax, ay = self.an; cfg = self.cfg
+        if self.k == "C" and t < cfg["appear"] - 0.6:                                 # avant qu'elle apparaisse : image seule (+ roulette)
+            return RL.overlay(enhance(fr), t)
+        im = g2.build(fr, t, (ax, ay), self.rig, self.site, self.cards, self.icn, cfg, blur=blur)
+        rig = self.rig; gr = rig.h0 * rig.k / 820.0
+        cx = ax - 60 + 0.8 * math.sin(2 * math.pi * 0.31 * t + 1.0); by = ay + 10 + 1.2 * math.sin(2 * math.pi * 0.55 * t)
+        if self.k == "D" and t > COMMENT[0]:                                            # carte plate « Commentaire »
+            al = clamp((t - COMMENT[0]) / 0.35) * clamp((COMMENT[1] - t) / 0.3)
+            im = np.clip(g2.put_pil(im.astype(np.float32), self.pv, cx - 330.0 * gr, by - 745.0 * gr, al, lerp(0.95, 1.0, sm((t - COMMENT[0]) / 0.35))), 0, 255).astype(np.uint8)
+        la = self.logo_alpha(t)                                                         # logo Claude au-dessus de sa tête
+        if la > 0:
+            hx, hy, gr2 = lp.head_pos(rig, ax, ay, t); sz = max(8, int(round(lp.SIZE * gr2)))
+            if sz not in self.logos: self.logos[sz] = lp.logo_rgba(sz)
+            lp.paste(im, self.logos[sz], hx + lp.OFF[0] * gr2, hy + lp.OFF[1] * gr2, la)
+        return im
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("clip", choices=list(SCN)); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--range"); ap.add_argument("--out", required=True)
+    ap.add_argument("--noblur", action="store_true"); a = ap.parse_args(); sc = Scene(a.clip)
+    if a.test:
+        tiles = []
+        for t in a.test:
+            im = cv2.resize(sc.render(int(round(t * FPS)), blur=not a.noblur), (360, 640)); cv2.putText(im, f"{t:.2f}", (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2); tiles.append(im)
+        cols = 6; rows = [np.concatenate(tiles[r:r + cols] + [np.zeros_like(tiles[0])] * (cols - len(tiles[r:r + cols])), axis=1) for r in range(0, len(tiles), cols)]
+        cv2.imwrite(a.out, np.concatenate(rows, axis=0), [cv2.IMWRITE_JPEG_QUALITY, 90]); print("ok", a.out); return
+    os.makedirs(a.out, exist_ok=True); f0, f1 = [int(v) for v in a.range.split(",")]; f1 = min(f1, sc.n)
+    for i in range(max(0, f0 - 120), f0): sc.rig.advance(i / FPS)
+    for i in range(f0, f1): cv2.imwrite(os.path.join(a.out, f"k_{i:04d}.jpg"), sc.render(i), [cv2.IMWRITE_JPEG_QUALITY, 97])
+    print("done", a.clip, f0, f1)
+
+
+if __name__ == "__main__":
+    main()
