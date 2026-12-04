@@ -21,7 +21,7 @@ SERIF = f"{SP}/fonts/InstrumentSerif-Regular.ttf"; SANS = "/usr/share/fonts/open
 L_SIZE, L_CX, L_CY = 120, 560, 1010            # Lucas, avant que Claude apparaisse : taille, centre du mot
 SMALL_FROM = 9.37                               # secondes (timeline continue) : Claude apparaît -> ses mots passent dans la petite zone
 S_SIZE, S_CX, S_CY = 66, 530, 1382              # zone rouge demandée : x 290-770, y 1295-1470
-SCR = dict(cx=602, cy=985, w=334, h=128)       # écran HUD de Claude (centre, taille) : petit, juste devant sa bouche (bouche ≈ (908, 985))
+SCR = dict(cx=556, cy=985, w=334, h=128)       # écran HUD de Claude (centre, taille) : petit, juste devant sa bouche (bouche ≈ (908, 985))
 MOUTH = (884, 985)                              # bout du petit trait qui relie l'écran à sa bouche
 HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 30; BOW, TILT = 11.0, 5.0                 # police condensée du HUD, hauteur de l'en-tête
 CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 32
