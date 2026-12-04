@@ -225,9 +225,8 @@ LUCAS_T = [
     ("L", 0.00, 3.40, "Les gars, je suis à Marseille, j'ai commandé un petit cocktail."),
     ("L", 3.45, 6.80, "On va tenter de rentabiliser ça avec une partie de roulette."),
     ("L", 6.85, 8.15, "Non, les gars, je rigole."),
-    ("L", 8.15, 10.30, "On va faire un business avec Claude."),
-    ("L", 10.60, 11.38, "Bonjour Claude !"),
-    ("L", 14.10, 18.75, "Salut, ça va ? J'aimerais que tu trouves un produit viral que tout le monde va vouloir acheter."),
+    ("L", 8.15, 10.17, "On va faire un business avec Claude."),
+    ("L", 15.45, 18.75, "J'aimerais que tu trouves un produit viral que tout le monde va vouloir acheter."),
     ("L", 21.85, 24.45, "Ok, c'est cool, j'aime beaucoup."),
     ("L", 24.50, 29.80, "Maintenant, fais-moi une boutique en ligne, un site internet où les gens vont pouvoir payer."),
     ("L", 33.50, 38.00, "Ok, cool. Maintenant, fais-moi un site internet qui va donner aux gens envie de payer."),
@@ -238,15 +237,27 @@ LUCAS_T = [
     ("L", 70.75, 73.60, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
     ("L", 73.70, 78.00, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
-CLAUDE_T = [("C", 11.37, 2.04, "Bonjour Nosleepin, je t'écoute."), ("C", 18.62, 3.43, "Semelles Cloud 4D. 62 % de marge."), ("C", 29.68, 1.38, "Je construis ta boutique."),
+CLAUDE_T = [("C", 18.62, 3.43, "Semelles Cloud 4D. 62 % de marge."), ("C", 29.68, 1.38, "Je construis ta boutique."),
             ("C", 37.93, 1.88, "Voilà ton site. Regarde."), ("C", 52.38, 1.42, "Tes trois pubs sont prêtes."), ("C", 68.62, 1.77, "C'est envoyé, Nosleepin.")]
+
+
+CUT_T = (305 / 30.0, 461 / 30.0)                 # partie retirée (« Bonjour Claude ! », réponse de Claude, « Salut, ça va ? »)
+
+
+def sh(t):
+    """temps de la timeline d'origine -> temps de la vidéo après la coupe."""
+    return t if t <= CUT_T[0] else t - (CUT_T[1] - CUT_T[0])
 
 
 def build_blocks(words_json):
     import json, tempfile
-    bl = ST.align(LUCAS_T, words_json)
+    ws = json.load(open(words_json)); d = CUT_T[1] - CUT_T[0]
+    ws = [[a, b, w] for a, b, w in ws if not (CUT_T[0] - 0.05 <= a < CUT_T[1] - 0.05)]
+    ws = [[sh(a), sh(b), w] if a >= CUT_T[1] - 0.05 else [a, b, w] for a, b, w in ws]
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump(ws, f)
+    bl = ST.align([(who, sh(a), sh(b), txt) for who, a, b, txt in LUCAS_T], f.name); os.unlink(f.name)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump([], f)
-    bc = ST.align([(who, t, t + d, txt) for who, t, d, txt in CLAUDE_T], f.name)        # sa voix n'est pas dans la transcription : mots répartis au prorata des lettres
+    bc = ST.align([(who, sh(t), sh(t) + dd, txt) for who, t, dd, txt in CLAUDE_T], f.name)       # sa voix n'est pas dans la transcription : mots répartis au prorata des lettres
     os.unlink(f.name); out = bl + bc; out.sort(key=lambda b: b[1]); return out
 
 
