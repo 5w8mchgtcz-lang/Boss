@@ -21,10 +21,10 @@ SERIF = f"{SP}/fonts/InstrumentSerif-Regular.ttf"; SANS = "/usr/share/fonts/open
 L_SIZE, L_CX, L_CY = 120, 560, 1010            # Lucas, avant que Claude apparaisse : taille, centre du mot
 SMALL_FROM = 9.37                               # secondes (timeline continue) : Claude apparaît -> ses mots passent dans la petite zone
 S_SIZE, S_CX, S_CY = 66, 530, 1382              # zone rouge demandée : x 290-770, y 1295-1470
-SCR = dict(cx=668, cy=985, w=384, h=142)       # écran HUD de Claude (centre, taille) : petit, juste devant sa bouche (bouche ≈ (908, 985))
+SCR = dict(cx=602, cy=985, w=334, h=128)       # écran HUD de Claude (centre, taille) : petit, juste devant sa bouche (bouche ≈ (908, 985))
 MOUTH = (884, 985)                              # bout du petit trait qui relie l'écran à sa bouche
 HUD = f"{SP}/fonts/Rajdhani-SemiBold.ttf"; HD = 30; BOW, TILT = 11.0, 5.0                 # police condensée du HUD, hauteur de l'en-tête
-CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 34
+CYAN, WHITE = (120, 205, 255), (255, 255, 255); TXT = 32
 NAVY, EDGE, EDGE_HI = (6, 18, 42), (90, 180, 255), (185, 230, 255)  # RGB : fond bleu nuit, liseré bleu lumineux, reflet clair
 TXT_COL = (226, 245, 255)
 GLASS_TOP, GLASS_BOT = (135, 200, 255), (95, 165, 245)   # verre bleu clair translucide
@@ -126,7 +126,7 @@ def base_panel():
     d.line([(x0 + 70 * k, y1 - 7 * k), (x0 + 110 * k, y1 - 7 * k)], fill=255, width=lw)
     f = ImageFont.truetype(HUD, 15 * k); lab = "CLAUDE"; tx = (x0 + x1) / 2 - (sum(f.getlength(c) for c in lab) + 3.4 * k * (len(lab) - 1)) / 2
     for c in lab: d.text((tx, y0 + 11 * k), c, font=f, fill=255, anchor="lm"); tx += f.getlength(c) + 3.4 * k
-    d.line([(x0 + 150 * k, y0 + 11 * k), (x0 + 172 * k, y0 + 11 * k)], fill=255, width=lw); d.line([(x1 - 150 * k, y0 + 11 * k), (x1 - 172 * k, y0 + 11 * k)], fill=255, width=lw)
+    cxm = (x0 + x1) / 2; d.line([(cxm - 66 * k, y0 + 11 * k), (cxm - 44 * k, y0 + 11 * k)], fill=255, width=lw); d.line([(cxm + 44 * k, y0 + 11 * k), (cxm + 66 * k, y0 + 11 * k)], fill=255, width=lw)
     dec = np.array(dec, np.float32) / 255.0
     fill = np.float32(GLASS_TOP[::-1]) * (1 - yy[..., None]) + np.float32(GLASS_BOT[::-1]) * yy[..., None]                   # BGR, verre un peu plus clair en haut
     scan = 0.5 + 0.5 * np.sin(np.arange(Hk, dtype=np.float32)[:, None] * (2 * math.pi / (3.0 * k)))
@@ -188,7 +188,7 @@ def draw_screen(frame, sess, t):
     op = clamp((t - ta) / OPEN); cl = 1.0 - clamp((t - tb) / CLOSE); s = ease_out_back(op) if op < 1 else 1.0; s = min(1.0, s) * cl
     if s <= 0.02: return
     base = base_panel(); m = _cache["m"]; m_ = m; w, h = SCR["w"], SCR["h"]; P = base.copy()
-    rows = wrap(words, w - 40); f = ImageFont.truetype(HUD, TXT); sp = f.getlength(" "); lh = 37
+    rows = wrap(words, w - 40); f = ImageFont.truetype(HUD, TXT); sp = f.getlength(" "); lh = 35
     tot = len(rows) * lh; y0 = m + HD + (h - HD - 12 - tot) / 2 + lh / 2 - 1                         # sous l'en-tête, texte centré dans le reste de l'écran
     last_on = None
     for r, idx in enumerate(rows):
