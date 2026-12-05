@@ -386,7 +386,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         sa = clamp((ta - (c["send"] - 0.3)) / 0.3) * clamp((c["end"] - ta) / 0.5); items = []
         for i in range(3):
             b0 = c["t0"] + i * c["show"]; u = clamp((ta - b0) / c["grow"])
-            if u <= 0: continue
+            if u <= 0 or ta > c["end"]: continue
             eg = sm(u); th = 2 * math.pi * (ta - c["t0"]) / c["period"] + i * 2 * math.pi / 3 + 0.6; dep = math.cos(th)
             tx = ox + rx * math.sin(th); ty = oy + ry * dep + 14 * math.sin(2 * math.pi * 0.55 * ta + 1.7 * i)               # flottement
             sc = (0.90 + 0.14 * dep) * ORB_K; yaw = 46.0 * math.sin(th + 0.9) + 9.0 * math.sin(ta * 1.7 + i)
