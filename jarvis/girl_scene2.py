@@ -218,6 +218,7 @@ def put_pil(out, p, cx, cy, alpha, s=1.0):
 
 
 CHECK = None
+ORB_S, ORB_K = (720.0, 530.0, 240.0, 80.0), 0.9        # orbite des pubs dans le ciel : centre, rayons (px) ; échelle des cartes
 
 
 def crea_tex(path, w, h):
@@ -375,28 +376,36 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             blit(out, cards[3], qp, alpha=al_, glow=0.08)
     # --- créatives : naissent dans ses mains, orbitent en tournant, puis partent vers les réseaux
     c = cfg.get("creas_s") if SOBRE else cfg["creas"]
-    if c and SOBRE:                                                                      # une créative à la fois, puis chacune part vers son vrai logo
+    if c and SOBRE:                                                                      # les 3 pubs naissent dans ses mains, tournent en flottant dans le ciel, puis partent vers les logos
         global CHECK
         if CHECK is None: CHECK = SB.check_tex(48)
-        px, py = card_c
+        ta = t + cfg.get("t_off", 0.0)                                                   # temps absolu (le plan D continue le plan A)
+        ox, oy, rx, ry = ORB_S; ICO = [(hcx + ICON_SHIFT + dx * gr * 1.6, hcy + dy * gr * 1.2 - 30 * gr) for dx, dy in ICON_OFF]; isz2 = isz * 1.5
+        sa = clamp((ta - (c["send"] - 0.3)) / 0.3) * clamp((c["end"] - ta) / 0.5); items = []
         for i in range(3):
-            a0 = c["t0"] + i * c["show"]; up = clamp((t - a0) / 0.3); fp = clamp((a0 + c["show"] - t) / 0.3)
-            if up > 0 and fp > 0:
-                sc_ = lerp(0.94, 1.0, sm(up)) * CARD_K; q, _ = quad(px, py, PW * szk * sc_, PH * szk * sc_, 0.0)
-                if BEAM: out = divine_beam(out, list(pal.values()), q, beam_alpha(t, a0, up * fp), t)
-                out = drop_shadow(out, q, up * fp); blit(out, cards[i], q, alpha=up * fp, glow=0.0)
-        sa = clamp((t - (c["send"] - 0.3)) / 0.3) * clamp((c["end"] - t) / 0.5)
+            b0 = c["t0"] + i * c["show"]; u = clamp((ta - b0) / c["grow"])
+            if u <= 0: continue
+            eg = sm(u); th = 2 * math.pi * (ta - c["t0"]) / c["period"] + i * 2 * math.pi / 3 + 0.6; dep = math.cos(th)
+            tx = ox + rx * math.sin(th); ty = oy + ry * dep + 14 * math.sin(2 * math.pi * 0.55 * ta + 1.7 * i)               # flottement
+            sc = (0.90 + 0.14 * dep) * ORB_K; yaw = 46.0 * math.sin(th + 0.9) + 9.0 * math.sin(ta * 1.7 + i)
+            hx, hy = pal["L" if i != 1 else "R"]
+            px, py = lerp(hx, tx, eg), lerp(hy, ty, eg) - 90 * gr * math.sin(math.pi * eg)                                    # arc depuis la paume
+            sc *= 0.06 + 0.94 * eg; yaw *= eg; al = clamp(u * 4.0); ts = c["send"] + i * c["sgap"]; v = clamp((ta - ts) / c["fly"])
+            if v > 0:                                                                                                          # envoi vers le logo
+                gx, gy = ICO[i]; ev = sm(v); px = lerp(px, gx, ev); py = lerp(py, gy, ev) - 70 * gr * math.sin(math.pi * ev)
+                sc = lerp(sc, isz2 / (PW * szk), ev); yaw = lerp(yaw, 0.0, ev); al *= 1.0 - clamp((v - 0.85) / 0.15)
+            items.append((dep if v <= 0 else 2.0, i, px, py, sc, yaw, al, u, hx, hy))
+        for dep, i, px, py, sc, yaw, al, u, hx, hy in sorted(items):
+            q, _ = quad(px, py, PW * szk * sc, PH * szk * sc, yaw)
+            if BEAM and u < 1.0: out = divine_beam(out, list(pal.values()), q, beam_alpha(ta, c["t0"] + i * c["show"], al * (1.0 - 0.6 * sm(clamp((u - 0.5) / 0.5)))), ta)   # projection blanche pendant la naissance
+            out = drop_shadow(out, q, al * 0.8); blit(out, cards[i], q, alpha=al, glow=0.0)
+            if u < 1.0: out = out + np.exp(-(((xx - hx) / 50) ** 2 + ((yy - hy) / 50) ** 2))[..., None] * np.float32([255, 245, 190]) * (1 - u) * 0.9      # éclat dans la paume
         if sa > 0:
-            ICONS = [(hcx + ICON_SHIFT + dx * gr * 1.6, hcy + dy * gr * 1.2 - 30 * gr) for dx, dy in ICON_OFF]; isz = isz * 1.5
             for i in range(3):
-                gx, gy = ICONS[i]; q, _ = quad(gx, gy, isz, isz, 0.0); blit(out, icn[i], q, alpha=sa, glow=0.0)
-                ts = c["send"] + i * c["sgap"]; v = clamp((t - ts) / c["fly"])
-                if 0 < v < 1:
-                    hx, hy = pal["L" if i != 1 else "R"]; ev = sm(v); fx = lerp(hx, gx, ev); fy = lerp(hy, gy, ev) - 60 * gr * math.sin(math.pi * ev)
-                    s_ = lerp(0.55, isz / (PW * szk), ev); q, _ = quad(fx, fy, PW * szk * s_, PH * szk * s_, 0.0)
-                    blit(out, cards[i], q, alpha=sa * (1.0 - clamp((v - 0.85) / 0.15)), glow=0.0)
-                if t > ts + c["fly"]:
-                    q, _ = quad(gx + isz * 0.40, gy + isz * 0.40, isz * 0.46, isz * 0.46, 0.0); blit(out, CHECK, q, alpha=sa * sm((t - ts - c["fly"]) / 0.2), glow=0.0)
+                gx, gy = ICO[i]; q, _ = quad(gx, gy, isz2, isz2, 0.0); blit(out, icn[i], q, alpha=sa, glow=0.0)
+                ts = c["send"] + i * c["sgap"]
+                if ta > ts + c["fly"]:
+                    q, _ = quad(gx + isz2 * 0.40, gy + isz2 * 0.40, isz2 * 0.46, isz2 * 0.46, 0.0); blit(out, CHECK, q, alpha=sa * sm((ta - ts - c["fly"]) / 0.2), glow=0.0)
     elif c:
         order = []; st = []
         for i in range(3):
