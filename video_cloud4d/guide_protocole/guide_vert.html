@@ -1,0 +1,325 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>PROTOCOLE : lance n'importe quel produit</title><style>:root{--acc:#95bf47;--acc-rgb:149,191,71}
+@font-face{font-family:"Instrument Serif";font-style:normal;src:url(fonts/instrument-serif.ttf)}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/instrument-serif-italic.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:400;src:url(fonts/space-grotesk-400.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-500.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:600;src:url(fonts/space-grotesk-600.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-700.ttf)}
+@page{size:A4;margin:0}
+:root{--bg:#0a0c0c;--ink:#eef3f1;--mute:#9db0a9;--red:#e5382a;--hud:"Space Grotesk",Inter,Arial,sans-serif;--serif:"Instrument Serif","Liberation Serif",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Helvetica,Arial,sans-serif;color:var(--ink);font-size:12.5pt;line-height:1.5;background:var(--bg)}
+.page{width:210mm;height:297mm;padding:19mm 19mm 17mm;position:relative;page-break-after:always;overflow:hidden;background:radial-gradient(120mm 120mm at 100% 0%,rgba(var(--acc-rgb),.13),transparent 70%),var(--bg)}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:19mm;right:19mm;bottom:8mm;display:flex;justify-content:space-between;font-family:var(--hud);font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+h2{font-family:var(--serif);font-weight:400;font-size:34pt;line-height:1.05;color:#fff;letter-spacing:-.01em;margin-bottom:5mm}
+h3{font-family:var(--hud);font-size:12pt;color:var(--acc);margin:5mm 0 2mm;font-weight:600;letter-spacing:.02em}
+p{margin-bottom:3.5mm}
+b{color:#fff;font-weight:600}
+.kicker{font-family:var(--hud);font-size:9.5pt;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:2.5mm}
+.kicker:before{content:"[ "}.kicker:after{content:" ]"}
+.cover{background:radial-gradient(130mm 130mm at 85% 12%,rgba(var(--acc-rgb),.22),transparent 70%),linear-gradient(180deg,#05080a,#0a0e0d);display:flex;flex-direction:column;justify-content:space-between}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(var(--acc-rgb),.30),transparent 68%)}
+.word{font-family:var(--hud);font-weight:600;font-size:13pt;letter-spacing:.06em;color:#fff}
+.word:before{content:"";display:inline-block;width:3mm;height:3mm;border-radius:50%;background:var(--acc);margin-right:3mm;box-shadow:0 0 12px var(--acc)}
+.hud{position:relative;display:inline-block;padding:7mm 9mm}
+.hud h1{font-family:var(--hud);font-weight:700;font-size:56pt;letter-spacing:.02em;color:var(--acc);line-height:1;text-shadow:0 0 22px rgba(var(--acc-rgb),.55)}
+.hud .c{position:absolute;width:7mm;height:7mm;border:0 solid var(--acc)}
+.hud .tl{left:0;top:0;border-width:.6mm 0 0 .6mm}.hud .tr{right:0;top:0;border-width:.6mm .6mm 0 0}
+.hud .bl{left:0;bottom:0;border-width:0 0 .6mm .6mm}.hud .br{right:0;bottom:0;border-width:0 .6mm .6mm 0}
+.serif{font-family:var(--serif)}.serif i{color:var(--acc)}
+.big2{font-size:44pt;line-height:1.02;color:#fff;margin:9mm 0 6mm}
+.cover .sub{font-size:14pt;max-width:140mm;line-height:1.45;color:#c9d8d3}
+.tiny{font-family:var(--hud);font-size:9pt;letter-spacing:.2em;color:var(--mute)}
+.pill{display:inline-block;background:rgba(255,255,255,.06);border:.3mm solid rgba(var(--acc-rgb),.55);color:#fff;padding:2.2mm 5mm;border-radius:99px;font-family:var(--hud);font-size:10pt;margin:0 2mm 2mm 0}
+.glass,.box,.card{background:rgba(255,255,255,.055);border:.3mm solid rgba(255,255,255,.14);border-radius:4mm;box-shadow:0 0 28px rgba(var(--acc-rgb),.10)}
+.box{padding:5mm 6mm;margin:5mm 0}
+.box b.t{display:block;color:var(--acc);font-family:var(--hud);font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.5mm;font-weight:600}
+.card{padding:5mm}.card h3{margin-top:0}
+.action{background:var(--acc);color:#04120d;border-radius:4mm;padding:5mm 6.5mm;margin-top:5mm;box-shadow:0 0 34px rgba(var(--acc-rgb),.35)}
+.action b{color:#04120d}
+.action b.t{display:block;color:#04120d;font-family:var(--hud);font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.5mm;font-weight:700}
+.warn{background:rgba(229,56,42,.10);border:.3mm solid rgba(229,56,42,.55);border-radius:4mm;padding:5mm 6mm;margin:5mm 0}
+.warn b.t{display:block;color:#ff7a6b;font-family:var(--hud);font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.5mm;font-weight:600}
+.step{display:flex;align-items:center;gap:5mm;margin-bottom:5mm}
+.num{width:22mm;height:22mm;border-radius:50%;border:.6mm solid var(--acc);color:var(--acc);font-family:var(--hud);font-size:28pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 22px rgba(var(--acc-rgb),.35),inset 0 0 18px rgba(var(--acc-rgb),.15)}
+ul{list-style:none;margin:1.5mm 0 3mm}
+li{padding-left:7.5mm;position:relative;margin-bottom:2.4mm}
+li:before{content:"";position:absolute;left:0;top:2.3mm;width:3mm;height:3mm;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.chk li:before{border-radius:1mm;background:transparent;border:.5mm solid var(--acc);width:3.6mm;height:3.6mm;box-shadow:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.mute{color:var(--mute);font-size:10.5pt}
+table{width:100%;border-collapse:collapse;margin-top:3mm;font-size:10.5pt}
+th{background:var(--acc);color:#04120d;text-align:left;padding:2.4mm 3mm;font-family:var(--hud);font-weight:700;font-size:9.5pt;letter-spacing:.08em;text-transform:uppercase}
+td{border-bottom:.3mm solid rgba(255,255,255,.14);padding:2.2mm 3mm;vertical-align:top}
+tr.sum td{background:rgba(var(--acc-rgb),.18);color:#fff;font-weight:700}
+.tag{display:inline-block;background:rgba(var(--acc-rgb),.18);color:var(--acc);font-family:var(--hud);font-weight:600;font-size:8.5pt;border-radius:99px;padding:.8mm 3mm}
+.big{font-family:var(--hud);font-size:34pt;font-weight:700;color:var(--acc);line-height:1}
+</style></head><body>
+
+<!-- 1 COUVERTURE -->
+<section class="page cover">
+  <div class="glow" style="width:150mm;height:150mm;right:-60mm;top:-20mm"></div>
+  <div class="glow" style="width:110mm;height:110mm;left:-55mm;bottom:20mm;opacity:.6"></div>
+  <div style="position:relative">
+    <div class="word">nosleepinboy</div>
+    <div class="hud" style="margin-top:34mm"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><h1>PROTOCOLE</h1></div>
+    <p class="serif big2">Lance <i>n'importe quel</i> produit.</p>
+    <p class="sub">De TikTok Shop US à ta boutique Shopify : le kit pour repérer un produit qui marche aux États-Unis et le lancer sur le marché français.</p>
+  </div>
+  <div style="position:relative">
+    <span class="pill">Repérer</span><span class="pill">Valider</span><span class="pill">Adapter à la France</span><span class="pill">Lancer</span><span class="pill">Mesurer</span>
+    <p style="margin-top:6mm" class="tiny">LE KIT · 7 ÉTAPES · GRATUIT</p>
+  </div>
+</section>
+
+<!-- 2 BIENVENUE -->
+<section class="page">
+  <div class="kicker">Avant de commencer</div>
+  <h2>Le principe en une phrase.</h2>
+  <p>Certaines tendances arrivent aux États-Unis avant la France. Tu les <b>repères sur TikTok Shop US</b>, tu vérifies qu'elles se vendent vraiment, puis tu <b>les adaptes au marché français</b> : prix, angle, livraison, règles, publicité.</p>
+  <div class="box"><b class="t">Ce que tu vas apprendre</b>
+    <ul>
+      <li>Accéder à TikTok Shop US depuis la France.</li>
+      <li>Reconnaître un produit qui se vend, et pas juste un produit qui fait du bruit.</li>
+      <li>Calculer ta marge avant de dépenser un euro en publicité.</li>
+      <li>Adapter ton offre au marché français et à la loi.</li>
+      <li>Monter ta boutique Shopify et tes premières vidéos.</li>
+      <li>Lancer un test publicitaire et savoir quand couper ou continuer.</li>
+    </ul></div>
+  <h3>La méthode en 7 étapes</h3>
+  <div class="two">
+    <div><p style="margin:0"><b>1.</b> Ouvrir TikTok Shop US<br><b>2.</b> Repérer les produits<br><b>3.</b> Filtrer avec la grille<br><b>4.</b> Calculer la marge</p></div>
+    <div><p style="margin:0"><b>5.</b> Adapter à la France<br><b>6.</b> Boutique et vidéos<br><b>7.</b> Lancer et mesurer</p></div>
+  </div>
+  <div class="warn"><b class="t">À savoir, honnêtement</b>
+    <p class="mute" style="margin:0">Aucun produit ne garantit des ventes et personne ne peut te promettre de résultats. Ce guide t'aide à décider avec des chiffres plutôt qu'au feeling, et à limiter ce que tu risques. Ne mise jamais plus que ce que tu peux perdre. Ce document n'est pas affilié à Shopify ou à TikTok.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>2</span></div>
+</section>
+
+<!-- 3 ETAPE 1 -->
+<section class="page">
+  <div class="step"><div class="num">1</div><div><div class="kicker" style="margin:0">Étape 1</div><h2 style="margin:0">Ouvrir TikTok Shop US.</h2></div></div>
+  <p>Pour voir ce qui se vend aux États-Unis, il faut s'y « placer » : c'est le rôle d'un <b>VPN avec un serveur américain</b>.</p>
+  <h3>En 5 gestes</h3>
+  <ul class="chk">
+    <li>Choisis un VPN réputé (privilégie un service payant avec des serveurs aux États-Unis).</li>
+    <li>Connecte-toi à un serveur <b>États-Unis</b> (une ville de la côte est ou ouest).</li>
+    <li>Ouvre un navigateur en <b>navigation privée</b> pour partir sans historique ni cookies.</li>
+    <li>Va sur le site de TikTok, bascule sur la région US si on te le propose, puis ouvre la rubrique <b>Shop</b>.</li>
+    <li>Navigue comme un client américain : produits tendance, meilleures ventes, catégories.</li>
+  </ul>
+  <div class="box"><b class="t">Bon à savoir</b>
+    <p style="margin:0">TikTok choisit la région avec plusieurs signaux : localisation, carte SIM, compte, appareil. Sur l'application mobile, un VPN ne suffit pas toujours ; le <b>navigateur sur ordinateur</b> est souvent le plus simple. Si ça ne s'affiche pas, ferme tout, vide le cache et recommence.</p></div>
+  <div class="warn"><b class="t">Reste dans les règles</b>
+    <p class="mute" style="margin:0">Tu observes, tu n'achètes pas et tu ne publies rien depuis la région américaine. Les règles des plateformes évoluent : lis leurs conditions d'utilisation. Et pense à désactiver le VPN pour gérer ta boutique et ta publicité depuis la France.</p></div>
+  <div class="action"><b class="t">Action · 20 min</b>
+    <p style="margin:0">Installe le VPN, ouvre TikTok Shop US et enregistre 20 produits qui t'intriguent (nom, prix, nombre de ventes si affiché, lien).</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>3</span></div>
+</section>
+
+<!-- 4 ETAPE 2 -->
+<section class="page">
+  <div class="step"><div class="num">2</div><div><div class="kicker" style="margin:0">Étape 2</div><h2 style="margin:0">Repérer ce qui se vend vraiment.</h2></div></div>
+  <p>Un produit qui a 5 millions de vues n'est pas forcément un produit qui se vend. Cherche des <b>preuves d'achat</b>, pas seulement de l'attention.</p>
+  <div class="two">
+    <div class="card"><h3>Sur TikTok Shop US</h3><ul style="margin:0"><li>Le <b>nombre de ventes</b> affiché sur la fiche.</li><li>Plusieurs vendeurs et plusieurs vidéos pour le même produit.</li><li>Des commentaires qui demandent « où l'acheter ? ».</li></ul></div>
+    <div class="card"><h3>Les signaux de durée</h3><ul style="margin:0"><li>Des ventes <b>régulières</b>, pas un seul pic.</li><li>Des vidéos récentes <b>et</b> d'autres vieilles de plusieurs semaines.</li><li>Le produit revient sur plusieurs comptes.</li></ul></div>
+  </div>
+  <h3>Pour recouper (gratuit)</h3>
+  <table>
+    <tr><th style="width:44mm">Outil</th><th>Ce qu'il t'apprend</th></tr>
+    <tr><td><b>Meta Ad Library</b></td><td>Les publicités actives. Une pub qui tourne depuis des semaines est souvent rentable pour son annonceur.</td></tr>
+    <tr><td><b>TikTok Creative Center</b></td><td>Les publicités et produits en tendance par pays, avec des filtres de région.</td></tr>
+    <tr><td><b>Amazon US · Movers &amp; Shakers</b></td><td>Les produits dont les ventes montent vite aux États-Unis.</td></tr>
+    <tr><td><b>Google Trends (FR)</b></td><td>Si le produit commence à être recherché en France, ou pas encore.</td></tr>
+  </table>
+  <div class="action"><b class="t">Action · 30 min</b>
+    <p style="margin:0">Sur tes 20 produits, garde les 5 qui ont des preuves d'achat sur au moins deux sources.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>4</span></div>
+</section>
+
+<!-- 5 ETAPE 3 -->
+<section class="page">
+  <div class="step"><div class="num">3</div><div><div class="kicker" style="margin:0">Étape 3</div><h2 style="margin:0">Filtrer avec la grille de 8.</h2></div></div>
+  <p>Donne <b>1 point</b> par critère rempli. En dessous de 6 sur 8, passe ton chemin : il y a des milliers d'autres produits.</p>
+  <table>
+    <tr><th style="width:12mm">#</th><th>Critère</th><th style="width:72mm">Question à te poser</th></tr>
+    <tr><td><b>1</b></td><td>Effet « wow »</td><td>Comprend-on l'intérêt en 3 secondes de vidéo ?</td></tr>
+    <tr><td><b>2</b></td><td>Démontrable</td><td>Peut-on montrer un avant/après réel ?</td></tr>
+    <tr><td><b>3</b></td><td>Problème réel</td><td>Résout-il un problème que les gens ressentent ?</td></tr>
+    <tr><td><b>4</b></td><td>Marge</td><td>Prix de vente d'au moins 3 fois le coût du produit ?</td></tr>
+    <tr><td><b>5</b></td><td>Logistique</td><td>Petit, léger, peu fragile, facile à renvoyer ?</td></tr>
+    <tr><td><b>6</b></td><td>Légalité</td><td>Pas de marque, brevet ou licence protégés, pas de produit réglementé ?</td></tr>
+    <tr><td><b>7</b></td><td>Durée</td><td>Utile toute l'année, pas seulement 3 semaines ?</td></tr>
+    <tr><td><b>8</b></td><td>Place en France</td><td>Pas déjà saturé chez tous les vendeurs français ?</td></tr>
+  </table>
+  <div class="warn"><b class="t">Produits à éviter au départ</b>
+    <p class="mute" style="margin:0">Cosmétiques, compléments, santé, produits électriques sans marquage CE, jouets, copies de marques : ils demandent des normes et des preuves que tu n'auras pas au début.</p></div>
+  <div class="action"><b class="t">Action · 20 min</b>
+    <p style="margin:0">Note tes 5 produits sur 8. Garde le meilleur score, en cas d'égalité celui que tu sais le mieux filmer.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>5</span></div>
+</section>
+
+<!-- 6 ETAPE 4 -->
+<section class="page">
+  <div class="step"><div class="num">4</div><div><div class="kicker" style="margin:0">Étape 4</div><h2 style="margin:0">Calculer ta marge avant de pousser.</h2></div></div>
+  <p>La publicité n'est rentable que si, <b>après tous les coûts</b>, il te reste plus que ce que te coûte un client. Voici un exemple <b>fictif</b>, à refaire avec tes chiffres.</p>
+  <table>
+    <tr><th>Ligne</th><th style="width:30mm">Exemple</th></tr>
+    <tr><td>Prix de vente affiché (TTC)</td><td>29,90 €</td></tr>
+    <tr><td>− TVA 20 % (le prix affiché la contient déjà)</td><td>− 4,98 €</td></tr>
+    <tr><td>= Prix hors taxe</td><td>24,92 €</td></tr>
+    <tr><td>− Coût du produit chez le fournisseur</td><td>− 6,00 €</td></tr>
+    <tr><td>− Expédition vers le client</td><td>− 2,00 €</td></tr>
+    <tr><td>− Frais de paiement (à vérifier dans tes réglages)</td><td>− 1,20 €</td></tr>
+    <tr class="sum"><td>= Marge avant publicité</td><td>15,72 €</td></tr>
+  </table>
+  <div class="box"><b class="t">Ce que ça veut dire</b>
+    <p style="margin:0">Avec cette marge, tu peux dépenser <b>au maximum environ 15 € de publicité par vente</b> pour rester à l'équilibre. Pour gagner de l'argent, vise un coût par achat nettement inférieur. Ajoute aussi tes retours et remboursements : compte quelques pourcents.</p></div>
+  <h3>Pour mieux négocier avec toi-même</h3>
+  <ul>
+    <li><b>Demande un échantillon</b> avant de vendre : qualité, emballage, délai réel.</li>
+    <li>Note le <b>délai de livraison</b> du fournisseur et affiche-le honnêtement sur ta boutique.</li>
+  </ul>
+  <div class="action"><b class="t">Action · 15 min</b>
+    <p style="margin:0">Refais ce tableau avec ton produit. Si ta marge avant pub est sous 10 €, change de produit ou de prix.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>6</span></div>
+</section>
+
+<!-- 7 ETAPE 5 -->
+<section class="page">
+  <div class="step"><div class="num">5</div><div><div class="kicker" style="margin:0">Étape 5</div><h2 style="margin:0">Adapter au marché français.</h2></div></div>
+  <p>Reproduire un produit ne veut pas dire <b>le traduire mot à mot</b>. Les clients français ont d'autres attentes, et d'autres règles s'appliquent.</p>
+  <div class="two">
+    <div class="card"><h3>L'offre</h3><ul style="margin:0"><li>Prix en euros, <b>TVA incluse</b>.</li><li>Un pack ou un lot : plus de valeur perçue.</li><li>Livraison offerte à partir d'un seuil clair.</li><li>Un angle adapté : mode de vie, métier, saison française.</li></ul></div>
+    <div class="card"><h3>La confiance</h3><ul style="margin:0"><li>Délais de livraison <b>réalistes</b> et affichés.</li><li>Retours sous 14 jours, bien visibles.</li><li>Une vraie adresse e-mail de contact.</li><li>Paiements courants : carte, PayPal, Apple Pay.</li></ul></div>
+  </div>
+  <h3>Les règles à respecter</h3>
+  <ul class="chk">
+    <li><b>Droit de rétractation de 14 jours</b> pour les ventes en ligne, mentionné sur la boutique.</li>
+    <li><b>Mentions légales</b>, conditions générales de vente, politique de confidentialité.</li>
+    <li><b>Bandeau de cookies</b> avec consentement avant le suivi publicitaire.</li>
+    <li><b>Marquage CE</b> et notice en français quand le produit l'exige.</li>
+    <li><b>Pas de promesse médicale</b> : jamais « soigne », « guérit », « soulage la douleur ».</li>
+    <li><b>Pas de faux avis, pas de fausse rareté</b> : un compte à rebours ou un stock « presque épuisé » doivent être vrais.</li>
+    <li><b>Ne copie ni photos, ni vidéos, ni textes</b> d'autres vendeurs : recrée tes propres contenus.</li>
+  </ul>
+  <div class="action"><b class="t">Action · 25 min</b>
+    <p style="margin:0">Écris l'offre de ton produit en 3 lignes : pour qui, quel problème, quel prix et quelle livraison.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>7</span></div>
+</section>
+
+<!-- 8 ETAPE 6a boutique -->
+<section class="page">
+  <div class="step"><div class="num">6</div><div><div class="kicker" style="margin:0">Étape 6 · Ta boutique Shopify</div><h2 style="margin:0">Une page produit qui convertit.</h2></div></div>
+  <p>Ta page produit est ton vendeur. Elle doit répondre, en quelques secondes et sur mobile, à : <b>c'est quoi, ça sert à quoi, pourquoi te faire confiance, combien, et quand je le reçois ?</b></p>
+  <h3>Du haut vers le bas de la page</h3>
+  <table>
+    <tr><th style="width:44mm">Bloc</th><th>Contenu</th></tr>
+    <tr><td><b>Titre et prix</b></td><td>Un titre qui parle du bénéfice, pas seulement du nom du produit.</td></tr>
+    <tr><td><b>Photos et vidéo</b></td><td>Une vidéo de démonstration en premier, puis 4 à 6 photos nettes.</td></tr>
+    <tr><td><b>3 bénéfices</b></td><td>Courts, concrets, sans exagération.</td></tr>
+    <tr><td><b>Livraison et retours</b></td><td>Délais, coût, seuil de livraison offerte, retours sous 14 jours.</td></tr>
+    <tr><td><b>Avis clients</b></td><td>Seulement de vrais avis. Pas d'avis au début ? N'en affiche pas.</td></tr>
+    <tr><td><b>FAQ</b></td><td>Taille, matière, entretien, délai, remboursement.</td></tr>
+  </table>
+  <div class="box"><b class="t">Réglages Shopify à faire</b>
+    <ul class="chk" style="margin-bottom:0">
+      <li>Thème léger et images compressées : la page doit s'ouvrir vite en 4G.</li>
+      <li>Boutons de paiement rapide (Apple Pay, Google Pay, Shop Pay) bien visibles.</li>
+      <li>Pixel Meta installé et testé : PageView, AddToCart, Purchase.</li>
+      <li>Une commande test passée par toi-même, sur mobile, avant de lancer.</li>
+    </ul></div>
+  <div class="action"><b class="t">Action · 2 h</b>
+    <p style="margin:0">Monte la page produit, fais un achat test sur ton téléphone, et demande à 2 proches de te dire ce qui les bloque.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>8</span></div>
+</section>
+
+<!-- 9 ETAPE 6b vidéos -->
+<section class="page">
+  <div class="step"><div class="num">6</div><div><div class="kicker" style="margin:0">Étape 6 · Tes créatives</div><h2 style="margin:0">Des vidéos qui retiennent.</h2></div></div>
+  <p>Sur Instagram et TikTok, tu as <b>3 secondes</b> pour qu'on reste. Format : vertical 9:16, 15 à 30 secondes, sous-titres, ambiance « vraie personne » plutôt que « publicité ».</p>
+  <h3>La structure qui marche</h3>
+  <table>
+    <tr><th style="width:30mm">Moment</th><th>Ce que tu montres</th></tr>
+    <tr><td><b>0 – 3 s</b><br><span class="tag">Hook</span></td><td>Une question, un chiffre ou une scène qui accroche (« 10 h debout, et tes pieds ? »).</td></tr>
+    <tr><td><b>3 – 10 s</b><br><span class="tag">Problème</span></td><td>La situation que ton client connaît.</td></tr>
+    <tr><td><b>10 – 20 s</b><br><span class="tag">Démo</span></td><td>Le produit en action, en gros plan, vrai avant/après.</td></tr>
+    <tr><td><b>20 – 30 s</b><br><span class="tag">Offre</span></td><td>Prix, livraison, retours, un seul appel à l'action.</td></tr>
+  </table>
+  <div class="two" style="margin-top:4mm">
+    <div class="card"><h3>À faire</h3><ul style="margin:0"><li>Tester <b>3 hooks</b> différents sur la même vidéo.</li><li>Sous-titres lisibles, à l'écart des bords.</li><li>Un son agréable, un rythme qui change toutes les 2 secondes.</li></ul></div>
+    <div class="card"><h3>À éviter</h3><ul style="margin:0"><li>Copier la vidéo d'un autre vendeur.</li><li>Promettre des résultats que le produit ne tient pas.</li><li>De faux témoignages ou de faux comptes à rebours.</li></ul></div>
+  </div>
+  <div class="action"><b class="t">Action · 3 h</b>
+    <p style="margin:0">Tourne 3 vidéos avec ton téléphone en lumière du jour : une par hook. Garde-les brutes et honnêtes.</p></div>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>9</span></div>
+</section>
+
+<!-- 10 ETAPE 7 -->
+<section class="page">
+  <div class="step"><div class="num">7</div><div><div class="kicker" style="margin:0">Étape 7</div><h2 style="margin:0">Lancer, mesurer, décider.</h2></div></div>
+  <p>Un test se joue avec un budget limité et des règles écrites <b>avant</b> de lancer. Ça t'évite de décider avec l'émotion.</p>
+  <div class="box"><b class="t">Un test de départ</b>
+    <ul style="margin-bottom:0"><li>Une campagne de ventes Meta (Instagram), un seul ensemble de publicités.</li><li>Un budget modeste, par exemple <b>20 € par jour</b>, avec ce que tu peux te permettre de perdre.</li><li><b>3 à 5 créatives</b> différentes dans l'ensemble.</li><li>Ne touche à rien pendant <b>48 à 72 heures</b> : la diffusion est en phase d'apprentissage.</li></ul></div>
+  <h3>Les chiffres à regarder, dans cet ordre</h3>
+  <table>
+    <tr><th style="width:40mm">Indicateur</th><th>Ce qu'il dit</th></tr>
+    <tr><td><b>CTR (clics sur lien)</b></td><td>Ta vidéo donne-t-elle envie de cliquer ?</td></tr>
+    <tr><td><b>Clics → page vue</b></td><td>Les gens arrivent-ils vraiment sur la page, ou ça charge trop lentement ?</td></tr>
+    <tr><td><b>Ajouts au panier</b></td><td>Ta page et ton offre convainquent-elles ?</td></tr>
+    <tr><td><b>Paiement initié</b></td><td>Les frais de livraison ou le paiement bloquent-ils ?</td></tr>
+    <tr><td><b>Coût par achat</b></td><td>À comparer à ta marge avant pub (étape 4).</td></tr>
+  </table>
+  <h3>Règles de décision (à adapter)</h3>
+  <ul>
+    <li><b>Couper</b> une publicité qui a dépensé environ 2 fois ta marge avant pub sans ajout au panier.</li>
+    <li><b>Garder</b> et laisser tourner celle qui génère des ajouts au panier.</li>
+    <li><b>Augmenter</b> le budget par paliers de 20 % tous les 2 jours, pas plus vite.</li>
+  </ul>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>10</span></div>
+</section>
+
+<!-- 11 PLAN 7 JOURS + CHECK -->
+<section class="page">
+  <div class="kicker">Ton plan d'action</div>
+  <h2>Sept jours pour lancer.</h2>
+  <table>
+    <tr><th style="width:24mm">Jour</th><th>À faire</th><th style="width:20mm">Fait</th></tr>
+    <tr><td><b>Jour 1</b></td><td>VPN, TikTok Shop US, liste de 20 produits.</td><td></td></tr>
+    <tr><td><b>Jour 2</b></td><td>Recoupement : Ad Library, Creative Center, Amazon US. Garder 5 produits.</td><td></td></tr>
+    <tr><td><b>Jour 3</b></td><td>Grille de 8, calcul de marge, choix du produit, demande d'échantillon.</td><td></td></tr>
+    <tr><td><b>Jour 4</b></td><td>Offre française, règles, page produit Shopify.</td><td></td></tr>
+    <tr><td><b>Jour 5</b></td><td>Pixel Meta, commande test sur mobile, vitesse de la page.</td><td></td></tr>
+    <tr><td><b>Jour 6</b></td><td>Tournage de 3 vidéos, montage, sous-titres.</td><td></td></tr>
+    <tr><td><b>Jour 7</b></td><td>Lancement du test à petit budget et règles de décision notées.</td><td></td></tr>
+  </table>
+  <h3>Checklist avant de lancer</h3>
+  <ul class="chk">
+    <li>Marge avant pub calculée, au moins 10 € par vente.</li>
+    <li>Délais de livraison honnêtes, retours sous 14 jours affichés.</li>
+    <li>Mentions légales, CGV, cookies en place.</li>
+    <li>Aucun avis inventé, aucune promesse médicale, aucune fausse rareté.</li>
+    <li>Achat test réussi sur mobile en 4G.</li>
+    <li>Budget de test fixé et règles de décision écrites.</li>
+  </ul>
+  <div class="foot"><span>PROTOCOLE · nosleepinboy</span><span>11</span></div>
+</section>
+
+<!-- 12 FIN -->
+<section class="page cover">
+  <div class="glow" style="width:150mm;height:150mm;left:-60mm;top:10mm"></div>
+  <div style="position:relative;margin-top:30mm">
+    <div class="word">nosleepinboy</div>
+    <p class="serif" style="font-size:54pt;line-height:1.02;margin-top:22mm;color:#fff">Bravo, <i>tu as</i><br>la méthode.</p>
+    <p class="sub">Le plus dur, c'est de commencer. Ouvre le VPN, choisis tes 20 produits aujourd'hui. Et dis-moi en message où tu en es, je lis tout.</p>
+  </div>
+  <div style="position:relative">
+    <div class="glass" style="padding:6mm 7mm">
+      <div class="kicker" style="margin-bottom:1.5mm">Reste dans la boucle</div>
+      <p style="margin:0">Suis <b>@nosleepinboy</b> sur Instagram : je partage ce que je teste, produit après produit.</p>
+    </div>
+  </div>
+</section>
+</body></html>
