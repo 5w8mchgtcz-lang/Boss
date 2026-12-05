@@ -62,7 +62,7 @@ def main():
         cv2.imwrite(out, cv2.resize(np.hstack(tiles), None, fx=0.6, fy=0.6, interpolation=cv2.INTER_AREA)); return
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", src,
-                            "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest",
+                            "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-crf", os.environ.get("QCRF", "17"), "-preset", os.environ.get("QPRESET", "slow"), "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest",
                             "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     n = 0
     while True:

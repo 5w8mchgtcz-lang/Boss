@@ -47,7 +47,7 @@ def frames(cut=True):
 
 def video(d, out):
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+                            "-c:v", "libx264", "-crf", os.environ.get("QCRF", "17"), "-preset", os.environ.get("QPRESET", "slow"), "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     n = 0
     for p, i, p2, j, w in frames():
         a = cv2.imread(f"{d}/r{p}/k_{i:04d}.jpg")
