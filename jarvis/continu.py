@@ -10,7 +10,6 @@ import os, subprocess, sys
 import cv2, numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cocktail
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
 C0, C1 = 70, 878            # image de départ dans C ; C[878..883] = A[0..5]
@@ -18,6 +17,7 @@ NCA, NAD = 6, 3             # nombre d'images fondues
 A_END = 887                 # A[887..889] = D[0..2]
 D_END = 645                 # dernière image de D gardée (exclue) = 21.5 s
 T0 = C0 / FPS
+CUT2 = (732, 1028)          # 2e coupe : la demande « boutique » et la réponse de Claude (24,40 s -> 34,27 s) ; on garde « Maintenant, fais-moi un site internet »
 CUT = (305, 461)            # images de la timeline continue retirées : « Bonjour Claude ! », la réponse de Claude, « Salut, ça va ? » (10,17 s -> 15,37 s)
 OFF_A = C1 / FPS            # A(t) se pose à C(t + OFF_A)
 OFF_D = (C1 + A_END) / FPS  # D(t) se pose à C(t + OFF_D)
@@ -33,7 +33,9 @@ def frames(cut=True):
     out += [("A", i, None, 0, 0.0) for i in range(NCA, A_END)]
     for k in range(NAD): out.append(("A", A_END + k, "D", k, (k + 1) / (NAD + 1)))
     out += [("D", i, None, 0, 0.0) for i in range(NAD, D_END)]
-    return out[:CUT[0]] + out[CUT[1]:] if cut else out
+    if not cut: return out
+    out = out[:CUT2[0]] + out[CUT2[1]:]                           # la coupe la plus tardive d'abord : les numéros de la 1re restent valables
+    return out[:CUT[0]] + out[CUT[1]:]
 
 
 def video(d, out):
@@ -44,7 +46,6 @@ def video(d, out):
         a = cv2.imread(f"{d}/r{p}/k_{i:04d}.jpg")
         if p2:
             b = cv2.imread(f"{d}/r{p2}/k_{j:04d}.jpg"); a = cv2.addWeighted(a, 1 - w, b, w, 0)
-        if p == "C": a = cocktail.apply(a, (i - C0) / FPS, i)              # cocktail sur la table du fond (avant la coupe)
         enc.stdin.write(a.tobytes()); n += 1
     enc.stdin.close(); enc.wait(); print("images", n, "durée", n / FPS)
 

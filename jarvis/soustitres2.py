@@ -236,8 +236,7 @@ LUCAS_T = [
     ("L", 8.15, 10.17, "On va faire un business avec Claude."),
     ("L", 15.45, 18.75, "J'aimerais que tu trouves un produit viral que tout le monde va vouloir acheter."),
     ("L", 21.85, 24.45, "Ok, c'est cool, j'aime beaucoup."),
-    ("L", 24.50, 29.80, "Maintenant, fais-moi une boutique en ligne, un site internet où les gens vont pouvoir payer."),
-    ("L", 33.50, 38.00, "Ok, cool. Maintenant, fais-moi un site internet qui va donner aux gens envie de payer."),
+    ("L", 34.25, 38.00, "Maintenant, fais-moi un site internet qui va donner aux gens envie de payer."),
     ("L", 41.30, 44.50, "Ah ouais, le site, il est banger, les gars ! J'aime trop."),
     ("L", 46.35, 52.60, "Maintenant, il faut faire des pubs pour que les gens puissent venir sur mon site. Et comme ça, ils vont me donner leur argent."),
     ("L", 55.80, 58.30, "Ok. C'est lourd, j'aime trop."),
@@ -245,28 +244,69 @@ LUCAS_T = [
     ("L", 70.75, 73.60, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
     ("L", 73.70, 78.00, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
-CLAUDE_T = [("C", 19.78, 2.11, "Semelles Cloud. 62 % de marge."), ("C", 30.72, 1.38, "Je construis ta boutique."),
+CLAUDE_T = [("C", 19.78, 2.11, "Semelles Cocon. 62 % de marge."),
             ("C", 39.20, 1.88, "Voilà ton site. Regarde."), ("C", 53.36, 1.42, "Tes trois pubs sont prêtes."), ("C", 69.58, 0.87, "C'est envoyé !")]
 
 
-CUT_T = (305 / 30.0, 461 / 30.0)                 # partie retirée (« Bonjour Claude ! », réponse de Claude, « Salut, ça va ? »)
+CUTS_T = [(305 / 30.0, 461 / 30.0), (732 / 30.0, 1028 / 30.0)]   # parties retirées (T) : « Bonjour Claude ! » + « Salut, ça va ? » ; la demande « boutique » et la réponse de Claude
 
 
 def sh(t):
-    """temps de la timeline d'origine -> temps de la vidéo après la coupe."""
-    return t if t <= CUT_T[0] else t - (CUT_T[1] - CUT_T[0])
+    """temps de la timeline d'origine -> temps de la vidéo après les coupes."""
+    return t - sum(max(0.0, min(t, e) - s_) for s_, e in CUTS_T)
 
 
 def build_blocks(words_json):
     import json, tempfile
-    ws = json.load(open(words_json)); d = CUT_T[1] - CUT_T[0]
-    ws = [[a, b, w] for a, b, w in ws if not (CUT_T[0] - 0.05 <= a < CUT_T[1] - 0.05)]
-    ws = [[sh(a), sh(b), w] if a >= CUT_T[1] - 0.05 else [a, b, w] for a, b, w in ws]
+    ws = json.load(open(words_json))
+    ws = [[a, b, w] for a, b, w in ws if not any(s_ - 0.05 <= a < e - 0.05 for s_, e in CUTS_T)]
+    ws = [[sh(a), sh(b), w] for a, b, w in ws]
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump(ws, f)
     bl = ST.align([(who, sh(a), sh(b), txt) for who, a, b, txt in LUCAS_T], f.name); os.unlink(f.name)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump([], f)
     bc = ST.align([(who, sh(t), sh(t) + dd, txt) for who, t, dd, txt in CLAUDE_T], f.name)       # sa voix n'est pas dans la transcription : mots répartis au prorata des lettres
     os.unlink(f.name); out = bl + bc; out.sort(key=lambda b: b[1]); return out
+
+
+# ---- fin de vidéo : « PROTOCOLE » en très grand, bleu, même police / même lueur / même machine à écrire que les sous-titres de Claude
+PROTO, PROTO_T0, PROTO_SIZE, PROTO_CY = "PROTOCOLE", 60.20, 205, 440          # mot, début (s de la vidéo finale : quand Lucas dit « commente PROTOCOLE »), taille de police, hauteur du centre
+PROTO_RGB = (70, 160, 255)                                                      # bleu clair lumineux
+_pc = {}
+
+
+def proto_mask(n):
+    """masque (float 0..1) des n premières lettres de PROTOCOLE, centré dans une image W x 360."""
+    if n in _pc: return _pc[n]
+    f = ImageFont.truetype(HUD, PROTO_SIZE); full = f.getlength(PROTO); m = Image.new("L", (W, 360), 0)
+    x0 = (W - full) / 2.0; ImageDraw.Draw(m).text((x0, 180), PROTO[:n], font=f, fill=255, anchor="lm")
+    _pc[n] = (np.array(m, np.float32) / 255.0, x0, full); return _pc[n]
+
+
+def draw_protocole(frame, t):
+    if t < PROTO_T0 - 0.02: return
+    tt = t - PROTO_T0; nl = len(PROTO); k = tt / 0.07; n = min(nl, int(k) + 1); part = 1.0 if k >= nl else (k - int(k))
+    m, x0, full = proto_mask(n); m_prev, _, _ = proto_mask(max(0, n - 1)); mm = m_prev + (m - m_prev) * part                       # la dernière lettre s'allume progressivement
+    if tt < 0.3 and int(tt * 40) % 3 == 0: mm = np.roll(mm, int(14 * math.sin(tt * 90)), axis=1)                                  # petit glitch à l'apparition
+    fl = 1.0 - 0.05 * (math.sin(t * 53.0) > 0.7); op = clamp(tt / 0.10)
+    g1 = cv2.GaussianBlur(mm, (0, 0), 5.0); g2 = cv2.GaussianBlur(mm, (0, 0), 16.0)
+    yv = np.linspace(0, 1, 360, dtype=np.float32)[:, None]; fill = np.array(PROTO_RGB[::-1], np.float32)[None, None, :] * (1.0 - 0.0 * yv[..., None]) + 110.0 * np.clip(0.5 - yv, 0, 1)[..., None]   # bleu, plus clair en haut des lettres
+    y0 = int(PROTO_CY - 180); y1 = y0 + 360; ya, yb = max(0, y0), min(H, y1)
+    roi = frame[ya:yb].astype(np.float32); sub = slice(ya - y0, yb - y0)
+    shade = cv2.GaussianBlur(mm, (0, 0), 28.0)[sub] * 0.55 * op; roi *= (1.0 - shade[..., None])                                          # ombre douce derrière les lettres : lisible sur l'auvent rouge
+    glow = (g2[sub] * 1.25 + g1[sub] * 1.1)[..., None] * np.array((255, 95, 10), np.float32) * 0.6 * op                                # lueur bleue (BGR)
+    roi = roi + glow
+    a_ = np.clip(mm[sub], 0, 1)[..., None] * op; roi = roi * (1 - a_) + np.clip(fill[sub], 0, 255) * fl * a_
+    frame[ya:yb] = np.clip(roi, 0, 255).astype(np.uint8)
+    # équerres de HUD autour du mot + trait de lumière qui balaie
+    cl = clamp(tt / 0.25); bw = full + 70; bx0, bx1 = int(W / 2 - bw / 2), int(W / 2 + bw / 2); by0, by1 = int(PROTO_CY - 105), int(PROTO_CY + 105); L = int(46 * cl)
+    ov = np.zeros((H, W, 3), np.uint8); col = tuple(int(c) for c in EDGE[::-1])
+    for (px, py, dx, dy) in ((bx0, by0, 1, 1), (bx1, by0, -1, 1), (bx0, by1, 1, -1), (bx1, by1, -1, -1)):
+        cv2.line(ov, (px, py), (px + dx * L, py), col, 4, cv2.LINE_AA); cv2.line(ov, (px, py), (px, py + dy * L), col, 4, cv2.LINE_AA)
+    sx = int(bx0 + ((t * 0.9) % 1.0) * (bx1 - bx0)); band = np.zeros((H, W), np.float32); cv2.line(band, (sx, by0 + 6), (sx, by1 - 6), 1.0, 3, cv2.LINE_AA)
+    lay = ov.astype(np.float32) * 0.9 + cv2.GaussianBlur(ov.astype(np.float32), (0, 0), 5) * 1.2 + (cv2.GaussianBlur(band, (0, 0), 5) * 0.5)[..., None] * np.array((255, 220, 150), np.float32) * (1.0 if tt > 0.4 else 0.0)
+    frame[:] = np.clip(frame.astype(np.float32) + lay * op, 0, 255).astype(np.uint8)
+    if tt < nl * 0.07 + 0.4 and int(t * 6.0) % 2 == 0:                                                                                     # curseur qui clignote pendant la frappe
+        cx = int(x0 + ImageFont.truetype(HUD, PROTO_SIZE).getlength(PROTO[:n]) + 12); cv2.rectangle(frame, (cx, PROTO_CY - 80), (cx + 8, PROTO_CY + 80), tuple(int(c) for c in TXT_COL[::-1]), -1)
 
 
 def main():
@@ -279,6 +319,7 @@ def main():
     def shot(fr, t):
         draw_lucas(fr, lw, t)
         for s in ss: draw_screen(fr, s, t)
+        draw_protocole(fr, t)
         return fr
     if a.test:
         tiles = []

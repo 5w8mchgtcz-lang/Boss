@@ -33,17 +33,17 @@ CREAS = [f"{G}/crea1.jpg", f"{G}/crea2.jpg", f"{G}/crea3.jpg"]; PHOTO = f"{G}/se
 NONE = dict(creas=None, creas_s=None, swipes=[], status=[], raise_=[])
 CR = dict(t0=26.5, show=1.0, grow=1.0, period=7.0, send=40.27, sgap=0.6, fly=0.9, end=45.97)      # les 3 pubs : naissance à 26,5 / 27,5 / 28,5 s (temps absolu du plan A)
 SCN = {
-    "C": dict(NONE, appear=11.7, present=[(21.9, 26.4)], raise_=[(21.9, 26.2)], listen=[(16.4, 21.9), (26.9, 30.0)],
+    "C": dict(NONE, appear=11.7, present=[(21.9, 25.9)], raise_=[(21.9, 25.7)], listen=[(16.4, 21.9), (26.9, 30.0)],
               speak=[(13.7, 15.95), (22.1, 24.25)], site=(999.0, 1.5, 999.0), photo_s=(22.1, 23.4), panel_s=(23.4, 26.6)),
-    "A": dict(NONE, appear=None, present=[(3.6, 19.6), (26.2, 99.0)], listen=[(-5.0, 1.0), (6.7, 12.2), (19.5, 26.3)],
-              speak=[(3.79, 5.17), (12.27, 14.15), (26.43, 27.85)], raise_=[(3.7, 5.9), (12.1, 14.5), (15.5, 16.5), (26.3, 27.2), (27.3, 28.2), (28.3, 29.5)],
-              site=(12.3, 1.5, 19.8), swipes=[13.6, 15.0, 16.4, 17.8], scroll=(13.4, 19.4, 10.2), panel_s=(3.8, 12.2), panel_kind="boutique",
+    "A": dict(NONE, appear=None, present=[(12.1, 19.6), (26.2, 99.0)], listen=[(-5.0, 1.0), (6.7, 12.2), (19.5, 26.3)],
+              speak=[(12.27, 14.15), (26.43, 27.85)], raise_=[(12.1, 14.5), (15.5, 16.5), (26.3, 27.2), (27.3, 28.2), (28.3, 29.5)],
+              site=(12.3, 1.5, 19.8), swipes=[13.6, 15.0, 16.4, 17.8], scroll=(13.4, 19.4, 10.2),
               creas_s=CR, t_off=0.0),
     "D": dict(NONE, appear=None, present=[(-9.0, 14.7)], raise_=[(10.3, 14.5)], listen=[(0.0, 10.4)], speak=[(13.08, 14.1)], site=(-5.0, 0.1, -4.0),
               creas_s=CR, t_off=887 / 30.0),
 }
 TURN_AT = 16.85                     # D : elle se tourne vers la caméra (TURN de girl_final, décalé) pendant que la carte « Commentaire » apparaît
-COMMENT = (17.4, 21.4)
+COMMENT = (1e9, 1e9)                # plus de carte « Commentaire » : le mot PROTOCOLE est écrit en grand par soustitres2.py
 LOGO_HIDE = (10.1, 16.4)            # D : le logo Claude laisse la place aux logos des réseaux
 CARD_C, CARD_K, PANEL_K = (770.0, 520.0), 1.55, 1.2   # générations de Claude : en haut à droite, au-dessus des têtes (ne cachent ni Lucas ni elle), plus grandes
 SITE_C, SITE_K = (770.0, 495.0), 1.4

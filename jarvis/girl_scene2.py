@@ -455,7 +455,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
             a_ = clamp((t - ps[0]) / 0.35) * clamp((ps[1] - t) / 0.35)
             if a_ > 0:
                 global _PV, _PB
-                if _PV is None: _PV = SB.flat_panel(330, 170, "Produit viral", [("Produit", "Semelles Cloud 4D"), ("Marge estimée", "62 %"), ("Tendance", "+180 %")], scale=1.25)
+                if _PV is None: _PV = SB.flat_panel(330, 170, "Produit viral", [("Produit", "Semelles Cocon"), ("Marge estimée", "62 %"), ("Tendance", "+180 %")], scale=1.25)
                 if _PB is None: _PB = SB.flat_panel(330, 202, "Boutique en ligne", [("Boutique", "Cocoon & Cie"), ("Produit", "Semelles Cloud 4D"), ("Prix", "14,90 €"), ("Domaine", "cocooncie.shop")], scale=1.25)
                 PNL = _PB if cfg.get("panel_kind") == "boutique" else _PV                                   # 1re demande : la boutique ; 2e demande : le site (capture qui défile)
                 s_ = lerp(0.95, 1.0, sm((t - ps[0]) / 0.35)) * PANEL_K; px, py = card_c

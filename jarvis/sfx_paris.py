@@ -21,10 +21,16 @@ def seg(a, b, fin=0.0, fout=0.0):
 
 WHOOSH = seg(1.93, 2.955, fin=0.12); CASH = seg(3.205, 5.11, fin=0.001); CLICK = seg(5.405, 5.605, fin=0.002, fout=0.012)
 G_WHOOSH, G_CASH, G_CLICK = 0.30, 0.25, 0.32          # niveaux sous la voix
-# secondes de la vidéo finale (voir les calculs dans le message) : naissance de chaque projection (le sommet du whoosh tombe 0,30 s après)
-PROJ = [14.57, 15.87, 25.53, 34.33, 48.23, 49.23, 50.23, 68.70]
-CASH_AT = [36.15, 50.59]                                  # « Ah ouais, le site, il est banger » / « Ok, c'est lourd »
-POSTS = [62.00, 62.60, 63.20]                             # les trois pubs partent vers Instagram, Facebook, TikTok
+CUTS_T = [(305 / 30.0, 461 / 30.0), (732 / 30.0, 1028 / 30.0)]       # parties retirées de la timeline d'origine (T)
+
+
+def V(t): return t - sum(max(0.0, min(t, e) - s_) for s_, e in CUTS_T)      # temps de la timeline d'origine -> temps de la vidéo finale
+
+
+# événements en temps T (timeline d'origine) : naissance de chaque projection (le sommet du whoosh tombe 0,30 s après)
+PROJ = [V(t) for t in (19.77, 21.07, 39.53, 53.43, 54.43, 55.43, 75.27)]      # photo, carte « produit viral », site, 3 pubs, mot PROTOCOLE
+CASH_AT = [V(41.35), V(55.80)]                            # « Ah ouais, le site, il est banger » / « Ok, c'est lourd »
+POSTS = [V(67.20), V(67.80), V(68.40)]                    # les trois pubs partent vers Instagram, Facebook, TikTok
 y = np.zeros((int(dur * SR), 2), np.float32)
 
 
