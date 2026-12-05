@@ -35,9 +35,16 @@ def layers(vs, OX, OY, w, h):
     src = vs[:, -OX:] if OX < 0 else vs
     left = max(OX, 0); right = W - (left + src.shape[1]); top = OY; bottom = H - OY - h
     P = cv2.copyMakeBorder(src, top, bottom, left, right, cv2.BORDER_REPLICATE)
-    B1 = cv2.GaussianBlur(P, (0, 0), 9)
-    sm = cv2.resize(P, (W // 4, H // 4), interpolation=cv2.INTER_AREA); B2 = cv2.resize(cv2.GaussianBlur(sm, (0, 0), 9), (W, H), interpolation=cv2.INTER_CUBIC)
+    B1 = cv2.GaussianBlur(P, (0, 0), 5)
+    sm = cv2.resize(P, (W // 4, H // 4), interpolation=cv2.INTER_AREA); B2 = cv2.resize(cv2.GaussianBlur(sm, (0, 0), 6), (W, H), interpolation=cv2.INTER_CUBIC)
     return B1, B2
+
+
+def sharpen(img, a1=0.9, s1=1.7, a2=0.45, s2=0.8):
+    """netteté en deux échelles (détails fins + contours) ; les sources font 720p, on leur redonne du mordant avant la recompression d'Instagram."""
+    f = img.astype(np.float32)
+    g1 = cv2.GaussianBlur(f, (0, 0), s1); g2 = cv2.GaussianBlur(f, (0, 0), s2)
+    return np.clip(f + a1 * (f - g1) + a2 * (f - g2), 0, 255).astype(np.uint8)
 
 
 def main4k():
@@ -57,7 +64,7 @@ def main4k():
         if len(b) < W * H * 3: break
         fr = np.frombuffer(b, np.uint8).reshape(H, W, 3)
         small = cv2.resize(fr, (w, h), interpolation=cv2.INTER_AREA); B1, B2 = layers(small, OX, OY, w, h)
-        big = cv2.resize(fr, (w * K, h * K), interpolation=cv2.INTER_LANCZOS4)
+        big = sharpen(cv2.resize(fr, (w * K, h * K), interpolation=cv2.INTER_LANCZOS4))
         srcb = big[:, -OX * K:] if OX < 0 else big; left = max(OX, 0) * K
         P4 = cv2.copyMakeBorder(srcb, OY * K, H4 - OY * K - h * K, left, W4 - (left + srcb.shape[1]), cv2.BORDER_REPLICATE)
         B1u = cv2.resize(B1, (W4, H4), interpolation=cv2.INTER_CUBIC); B2u = cv2.resize(B2, (W4, H4), interpolation=cv2.INTER_CUBIC)
