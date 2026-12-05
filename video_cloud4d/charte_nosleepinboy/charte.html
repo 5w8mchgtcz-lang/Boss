@@ -1,0 +1,188 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Charte graphique nosleepinboy</title><style>
+@font-face{font-family:"Instrument Serif";font-style:normal;src:url(fonts/instrument-serif.ttf)}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/instrument-serif-italic.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:400;src:url(fonts/space-grotesk-400.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:500;src:url(fonts/space-grotesk-500.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:600;src:url(fonts/space-grotesk-600.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(fonts/space-grotesk-700.ttf)}
+@page{size:A4;margin:0}
+:root{--bg:#0a0c0c;--deep:#05080a;--card:#141817;--line:#2d3432;--ink:#eef3f1;--mute:#9db0a9;--acc:#95bf47;--accdim:#1f2a14;--accmid:#566e2c;--acc2:#4aa3ff;--acc2dim:#13233a;--red:#e5382a;--dark:#04120d;--hud:"Space Grotesk",Inter,Arial,sans-serif;--serif:"Instrument Serif","Liberation Serif",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Helvetica,Arial,sans-serif;color:var(--ink);font-size:11.5pt;line-height:1.5;background:var(--bg)}
+.page{width:210mm;height:297mm;padding:19mm 19mm 17mm;position:relative;page-break-after:always;overflow:hidden;background:var(--bg)}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:19mm;right:19mm;bottom:8mm;display:flex;justify-content:space-between;font-family:var(--hud);font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+h2{font-family:var(--serif);font-weight:400;font-size:34pt;line-height:1.05;color:#fff;letter-spacing:-.01em;margin-bottom:5mm}
+h2 i,.serif i{color:var(--acc)}
+h3{font-family:var(--hud);font-size:11.5pt;color:var(--acc);margin:4mm 0 2mm;font-weight:600;letter-spacing:.02em}
+p{margin-bottom:3mm}b{color:#fff;font-weight:600}
+.kicker{font-family:var(--hud);font-size:9.5pt;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:2.5mm}
+.kicker:before{content:"[ "}.kicker:after{content:" ]"}
+.cover{background:radial-gradient(150mm 150mm at 88% 10%,#1b2a10 0%,#05080a 72%);display:flex;flex-direction:column;justify-content:space-between}
+.word{font-family:var(--hud);font-weight:600;letter-spacing:.06em;color:#fff;display:inline-flex;align-items:center;white-space:nowrap}
+.word:before{content:"";display:inline-block;width:.26em;height:.26em;border-radius:50%;background:var(--acc);margin-right:.3em}
+.word.b:before{background:var(--acc2)}.word.d{color:var(--dark)}.word.d:before{background:var(--dark)}
+.hud{position:relative;padding:7mm 9mm}
+.hud h1{font-family:var(--hud);font-weight:700;font-size:48pt;letter-spacing:.02em;color:var(--acc);line-height:1}
+.c{position:absolute;width:7mm;height:7mm;border:0 solid var(--acc)}
+.tl{left:0;top:0;border-width:.6mm 0 0 .6mm}.tr{right:0;top:0;border-width:.6mm .6mm 0 0}
+.bl{left:0;bottom:0;border-width:0 0 .6mm .6mm}.br{right:0;bottom:0;border-width:0 .6mm .6mm 0}
+.tiny{font-family:var(--hud);font-size:9pt;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.card{background:var(--card);border:.3mm solid var(--line);border-radius:4mm;padding:4.5mm 5mm}
+.card h3{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm}
+.mute{color:var(--mute);font-size:10pt}
+ul{list-style:none;margin:1mm 0 2mm}
+li{padding-left:6.5mm;position:relative;margin-bottom:1.8mm}
+li:before{content:"";position:absolute;left:0;top:2.2mm;width:2.6mm;height:2.6mm;border-radius:50%;background:var(--acc)}
+li.no:before{background:var(--red)}
+.pill{display:inline-block;background:#151a19;border:.3mm solid var(--accmid);color:#fff;padding:2mm 4.5mm;border-radius:99px;font-family:var(--hud);font-size:9.5pt}
+.action{background:var(--acc);color:var(--dark);border-radius:4mm;padding:4.5mm 5.5mm}
+.action b{color:var(--dark)}
+.action b.t,.box b.t{display:block;font-family:var(--hud);font-size:9pt;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1mm;font-weight:700}
+.box{background:var(--card);border:.3mm solid var(--line);border-radius:4mm;padding:4.5mm 5.5mm}
+.box b.t{color:var(--acc)}
+.num{width:16mm;height:16mm;border-radius:50%;border:.6mm solid var(--acc);color:var(--acc);font-family:var(--hud);font-size:21pt;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sw{border-radius:4mm;padding:5mm;display:flex;flex-direction:column;justify-content:flex-end;min-height:42mm}
+.sw b{font-family:var(--hud);font-size:12pt}.sw span{font-family:var(--hud);font-size:8.5pt;letter-spacing:.06em}
+.chip{height:11mm;border-radius:2mm;border:.3mm solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}
+th{background:var(--acc);color:var(--dark);text-align:left;padding:2mm 3mm;font-family:var(--hud);font-weight:700;font-size:8.5pt;letter-spacing:.08em;text-transform:uppercase}
+td{border-bottom:.3mm solid var(--line);padding:1.8mm 3mm}
+.demo{background:var(--deep);border:.3mm solid var(--line);border-radius:4mm;display:flex;align-items:center;justify-content:center}
+code{font-family:"Space Grotesk",monospace;font-size:9pt;color:var(--acc)}
+pre{font-family:"Space Grotesk",monospace;font-size:8.8pt;line-height:1.55;color:var(--ink);background:var(--deep);border:.3mm solid var(--line);border-radius:4mm;padding:5mm 6mm}
+.ph{background:var(--card);border:.3mm solid var(--line);position:relative;overflow:hidden}
+</style></head><body><section class="page cover">
+<div class="word" style="font-size:14pt">nosleepinboy</div>
+<div>
+<div class="hud"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+<div class="tiny" style="color:var(--acc);margin-bottom:4mm">[ Identité visuelle · v1 ]</div><h1>CHARTE<br>GRAPHIQUE</h1></div>
+<div class="serif" style="font-size:40pt;line-height:1.05;color:#fff;margin:10mm 0 5mm">Une nuit, <i>une couleur</i>,<br>un seul geste.</div>
+<p style="font-size:13pt;color:#c9d8d3;max-width:135mm">Les règles pour que chaque Reel, post, story et PDF de nosleepinboy se reconnaisse en une demi-seconde.</p>
+</div>
+<div class="tiny">Décembre 2026 · Vert principal · Bleu secondaire</div></section><section class="page">
+<div class="kicker">Essence</div><h2>Calme, net,<br><i>sans bruit.</i></h2>
+<p style="max-width:150mm">nosleepinboy, c'est la nuit où l'on construit. Un fond sombre, un seul accent de couleur, des chiffres précis. Rien de criard : on montre, on explique, on ne promet pas de miracle.</p>
+<div class="three" style="margin:6mm 0">
+<div class="card"><h3>Sombre</h3><p class="mute" style="margin:0">Fond quasi noir, lumière réservée à l'essentiel. La couleur est un signal, jamais un décor.</p></div>
+<div class="card"><h3>Précis</h3><p class="mute" style="margin:0">Crochets, coins de visée, labels en majuscules espacées : l'esprit d'un tableau de bord.</p></div>
+<div class="card"><h3>Honnête</h3><p class="mute" style="margin:0">Chiffres réels, limites dites, pas de fausse urgence ni de gains garantis.</p></div></div>
+<h3 style="font-size:13pt">Ton de voix</h3>
+<div class="two">
+<div class="box"><b class="t">On fait</b><ul><li>Tutoiement, phrases courtes.</li><li>Un chiffre concret par idée.</li><li>Un mot fort par titre, en accent.</li><li>Dire ce qui n'a pas marché.</li></ul></div>
+<div class="box"><b class="t" style="color:#ff7a6b">On évite</b><ul><li class="no">Majuscules et points d'exclamation en rafale.</li><li class="no">« Secret », « garanti », « en 24 h ».</li><li class="no">Faux compte à rebours, fausse rareté.</li><li class="no">Promesses de revenus.</li></ul></div></div>
+<div class="action" style="margin-top:6mm"><b class="t">Exemple de titre</b><span class="serif" style="font-size:20pt;line-height:1.1">Ce que j'ai testé cette semaine, <i style="color:var(--dark)">chiffres à l'appui.</i></span></div>
+<p class="mute" style="margin-top:5mm">Positionnement proposé d'après ta direction artistique actuelle (vidéo Saint-Michel, kit PROTOCOLE). À corriger si tu veux en changer.</p>
+<div class="foot"><span>Charte · nosleepinboy</span><span>2</span></div></section><section class="page">
+<div class="kicker">Logo</div><h2>Un point, <i>un mot.</i></h2>
+<p style="max-width:150mm">Le logo est un mot-symbole : une pastille ronde suivie de « nosleepinboy » en minuscules, Space Grotesk semi-gras, espacement légèrement ouvert. Pas de pictogramme à part.</p>
+<div class="demo" style="height:46mm;margin:4mm 0"><span class="word" style="font-size:36pt">nosleepinboy</span></div>
+<div class="three">
+<div class="demo" style="height:26mm"><span class="word" style="font-size:15pt">nosleepinboy</span></div>
+<div class="demo" style="height:26mm"><span class="word b" style="font-size:15pt">nosleepinboy</span></div>
+<div style="height:26mm;border-radius:4mm;background:var(--acc);display:flex;align-items:center;justify-content:center"><span class="word d" style="font-size:15pt">nosleepinboy</span></div></div>
+<div class="three mute" style="margin:2mm 0 5mm;text-align:center;font-size:8.5pt"><span>Vert · par défaut</span><span>Bleu · variante</span><span>Sur aplat vert</span></div>
+<div class="two">
+<div><h3 style="margin-top:0">Zone de protection</h3>
+<div class="demo" style="height:36mm;margin-bottom:2mm"><div style="border:.3mm dashed var(--accmid);padding:7mm"><span class="word" style="font-size:16pt">nosleepinboy</span></div></div>
+<p class="mute">Garde autour du logo un vide égal à 2 fois la hauteur de la pastille. Taille minimale : 24 mm à l'impression, 90 px à l'écran.</p></div>
+<div><h3 style="margin-top:0">Interdits</h3>
+<ul><li class="no">Mettre le nom en majuscules ou en serif.</li><li class="no">Ajouter ombre, lueur ou contour.</li><li class="no">Utiliser une pastille d'une autre couleur que le vert ou le bleu.</li><li class="no">Étirer ou incliner le mot.</li><li class="no">Poser le logo sur une photo chargée sans voile sombre.</li></ul></div></div>
+<div class="foot"><span>Charte · nosleepinboy</span><span>3</span></div></section><section class="page">
+<div class="kicker">Couleurs</div><h2>Un fond noir, <i>un accent.</i></h2>
+<div class="two" style="margin-bottom:5mm">
+<div class="sw" style="background:var(--acc);color:var(--dark)"><b>Vert signal · principal</b><span>#95BF47 · RGB 149 191 71</span><span>CTA, chiffres, mot clé, puces</span></div>
+<div class="sw" style="background:var(--acc2);color:var(--dark)"><b>Bleu nuit · secondaire</b><span>#4AA3FF · RGB 74 163 255</span><span>Infos, liens, variantes, séries</span></div></div>
+<div class="three" style="margin-bottom:5mm">
+<div><div class="chip" style="background:#0a0c0c"></div><p style="margin:1.5mm 0 0;font-size:9pt"><b>Nuit</b> #0A0C0C<br><span class="mute" style="font-size:8.5pt">Fond principal</span></p></div>
+<div><div class="chip" style="background:#141817"></div><p style="margin:1.5mm 0 0;font-size:9pt"><b>Carte</b> #141817<br><span class="mute" style="font-size:8.5pt">Cartes, boîtes, bordure #2D3432</span></p></div>
+<div><div class="chip" style="background:#05080a"></div><p style="margin:1.5mm 0 0;font-size:9pt"><b>Abîme</b> #05080A<br><span class="mute" style="font-size:8.5pt">Couvertures, dégradé de départ</span></p></div>
+<div><div class="chip" style="background:#eef3f1"></div><p style="margin:1.5mm 0 0;font-size:9pt"><b>Encre</b> #EEF3F1<br><span class="mute" style="font-size:8.5pt">Texte principal</span></p></div>
+<div><div class="chip" style="background:#9db0a9"></div><p style="margin:1.5mm 0 0;font-size:9pt"><b>Brume</b> #9DB0A9<br><span class="mute" style="font-size:8.5pt">Légendes, textes secondaires</span></p></div>
+<div><div class="chip" style="background:#e5382a"></div><p style="margin:1.5mm 0 0;font-size:9pt"><b>Alerte</b> #E5382A<br><span class="mute" style="font-size:8.5pt">Mises en garde uniquement</span></p></div></div>
+<h3 style="margin-top:0">Règle des proportions</h3>
+<div style="display:flex;height:9mm;border-radius:2mm;overflow:hidden;margin-bottom:2mm"><div style="flex:70;background:#0a0c0c;border:.3mm solid var(--line)"></div><div style="flex:20;background:#eef3f1"></div><div style="flex:10;background:var(--acc)"></div></div>
+<p class="mute">70 % fonds sombres, 20 % texte clair, 10 % accent. Un visuel = <b>un seul accent dominant</b>. Si tu hésites entre vert et bleu : vert. Le bleu ne dépasse pas une petite touche sur un visuel vert, ou devient l'accent unique d'une série entière (par exemple les stories d'une même semaine).</p>
+<h3>Lisibilité (contraste sur fond sombre)</h3>
+<table><tr><th>Couleur</th><th>Sur fond nuit</th><th>Sur carte</th><th>Verdict</th></tr>
+<tr><td>Vert #95BF47</td><td>9,2 : 1</td><td>8,4 : 1</td><td>Très bon, tous textes</td></tr>
+<tr><td>Bleu #4AA3FF</td><td>7,4 : 1</td><td>6,8 : 1</td><td>Très bon, tous textes</td></tr>
+<tr><td>Encre #EEF3F1</td><td>17,5 : 1</td><td>16,0 : 1</td><td>Excellent</td></tr>
+<tr><td>Brume #9DB0A9</td><td>8,6 : 1</td><td>7,9 : 1</td><td>Bon, petits textes</td></tr>
+<tr><td>Alerte #E5382A</td><td>4,6 : 1</td><td>4,2 : 1</td><td>Gros textes et pastilles seulement</td></tr></table>
+<p class="mute" style="margin-top:2mm">Sur un aplat vert ou bleu, le texte est toujours #04120D (contraste 8,9 : 1 sur vert, 7,3 : 1 sur bleu).</p>
+<div class="foot"><span>Charte · nosleepinboy</span><span>4</span></div></section><section class="page">
+<div class="kicker">Typographie</div><h2>Deux voix, <i>un rythme.</i></h2>
+<div class="card" style="margin-bottom:4mm"><div class="tiny" style="color:var(--acc);margin-bottom:2mm">Instrument Serif · titres</div>
+<div class="serif" style="font-size:40pt;line-height:1.02;color:#fff">Lance <i>n'importe quel</i><br>produit.</div>
+<p class="mute" style="margin:3mm 0 0">Romain pour le titre, italique pour l'unique mot mis en accent (vert ou bleu). 34 à 56 pt sur A4, au moins 90 px à l'écran.</p></div>
+<div class="card" style="margin-bottom:4mm"><div class="tiny" style="color:var(--acc);margin-bottom:2mm">Space Grotesk · HUD, labels, chiffres</div>
+<div style="font-family:var(--hud);font-weight:700;font-size:34pt;letter-spacing:.02em;color:var(--acc);line-height:1">[ ÉTAPE 4 ]  15,72 €</div>
+<div style="font-family:var(--hud);font-size:11pt;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:3mm">Kicker · majuscules · espacement .2 em</div>
+<p class="mute" style="margin:3mm 0 0">Semi-gras 600 pour les noms et boutons, gras 700 pour les gros chiffres. Jamais pour un paragraphe.</p></div>
+<div class="card" style="margin-bottom:5mm"><div class="tiny" style="color:var(--acc);margin-bottom:2mm">Corps de texte · Inter</div>
+<p style="font-size:12.5pt;margin:0">La publicité n'est rentable que si, <b>après tous les coûts</b>, il te reste plus que ce que te coûte un client. Voici un exemple fictif.</p>
+<p class="mute" style="margin:3mm 0 0">Repli : Helvetica ou Arial. 12 à 12,5 pt sur A4, interligne 1,5, texte en Encre, mots importants en blanc gras.</p></div>
+<table><tr><th>Niveau</th><th>Police</th><th>Taille A4</th><th>Couleur</th></tr>
+<tr><td>Titre</td><td>Instrument Serif</td><td>34 à 56 pt</td><td>Blanc + 1 mot accent italique</td></tr>
+<tr><td>Kicker</td><td>Space Grotesk 600</td><td>9,5 pt, majuscules</td><td>Accent, entre crochets</td></tr>
+<tr><td>Sous-titre</td><td>Space Grotesk 600</td><td>11,5 à 13 pt</td><td>Accent</td></tr>
+<tr><td>Corps</td><td>Inter</td><td>12 à 12,5 pt</td><td>Encre</td></tr>
+<tr><td>Légende</td><td>Inter / Space Grotesk</td><td>8,5 à 10,5 pt</td><td>Brume</td></tr></table>
+
+<div class="foot"><span>Charte · nosleepinboy</span><span>5</span></div></section><section class="page">
+<div class="kicker">Éléments graphiques</div><h2>Le kit <i>HUD.</i></h2>
+<div class="two" style="margin-bottom:4mm">
+<div class="card"><h3>Crochets</h3><div class="kicker" style="margin:0">Étape 1</div><p class="mute" style="margin:2mm 0 0">Sur chaque label en majuscules.</p></div>
+<div class="card"><h3>Coins de visée</h3><div class="hud" style="padding:5mm 6mm;height:20mm"><i class="c tl" style="width:5mm;height:5mm"></i><i class="c tr" style="width:5mm;height:5mm"></i><i class="c bl" style="width:5mm;height:5mm"></i><i class="c br" style="width:5mm;height:5mm"></i><span style="font-family:var(--hud);font-weight:700;color:var(--acc);font-size:15pt">PROTOCOLE</span></div><p class="mute" style="margin:2mm 0 0">Sur couvertures et titres forts, une fois par page.</p></div>
+<div class="card"><h3>Pastille et pill</h3><span class="pill">Pas de VPN requis</span> <span class="pill" style="border-color:var(--acc2)">Série #2</span><p class="mute" style="margin:2mm 0 0">Rond plein pour le logo et les puces, pill pour les tags.</p></div>
+<div class="card"><h3>Numéro</h3><div style="display:flex;align-items:center;gap:4mm"><div class="num">4</div><span style="font-family:var(--hud);font-weight:600;color:var(--mute);font-size:10pt;letter-spacing:.12em">ÉTAPE 4 SUR 12</span></div></div></div>
+<div class="box" style="margin-bottom:4mm"><b class="t">Boîte d'info</b>Carte #141817, bordure fine #2D3432, coins arrondis 4 mm. Le titre de la boîte est en accent, majuscules.</div>
+<div class="action" style="margin-bottom:4mm"><b class="t">Action · 15 min</b>Aplat accent plein, texte #04120D. Une seule action par page ou par visuel : c'est le geste demandé.</div>
+<div class="box" style="background:#20110f;border-color:#82241c;margin-bottom:5mm"><b class="t" style="color:#ff7a6b">Attention</b>Seule exception de couleur : rouge sombre pour les mises en garde (limites, risques, ce qu'il ne faut pas faire).</div>
+<h3 style="margin-top:0">Règle d'or : que des aplats</h3>
+<p class="mute" style="margin-bottom:0">Pas d'ombre portée, pas de lueur, pas de flou, pas de transparence. Le lecteur PDF des iPhone les affiche en rectangles verts (constaté sur PROTOCOLE) et ça casse l'effet « net ». Seul dégradé autorisé : le halo de couverture, du vert très sombre #1B2A10 vers l'Abîme #05080A, sans transparence.</p>
+<div class="foot"><span>Charte · nosleepinboy</span><span>6</span></div></section><section class="page">
+<div class="kicker">Instagram &amp; vidéo</div><h2>Reconnu <i>en un geste.</i></h2>
+<div style="display:grid;grid-template-columns:44mm 44mm 60mm;gap:6mm;align-items:start;margin-bottom:4mm">
+<div><div class="ph" style="height:55mm;border-radius:3mm;display:flex;flex-direction:column;justify-content:space-between;padding:4mm;background:#05080a"><div class="word" style="font-size:7pt">nosleepinboy</div>
+<div class="serif" style="font-size:19pt;line-height:1;color:#fff">Ce qui a <i>vraiment</i> marché.</div><div style="font-family:var(--hud);font-size:6pt;letter-spacing:.16em;color:var(--acc)">[ SEMAINE 49 ]</div></div>
+<p class="mute" style="font-size:8.5pt;margin:2mm 0 0"><b>Post 4:5</b> · 1080×1350. Titre serif, 1 mot accent.</p></div>
+<div><div class="ph" style="height:55mm;border-radius:3mm;display:flex;align-items:center;justify-content:center;background:var(--bg)"><div style="position:relative;width:30mm;height:30mm"><div style="position:absolute;inset:0;border-radius:50%;border:.5mm solid var(--accmid)"></div><div style="position:absolute;left:8mm;top:8mm;width:14mm;height:14mm;border-radius:50%;background:var(--acc)"></div></div></div>
+<p class="mute" style="font-size:8.5pt;margin:2mm 0 0"><b>Photo de profil</b> · pastille + anneau sur Nuit, centrée.</p></div>
+<div><div class="ph" style="height:55mm;border-radius:3mm;padding:5mm;background:var(--bg)"><div class="tiny" style="color:var(--acc);font-size:7pt;margin-bottom:2mm">[ À LA UNE ]</div>
+<div style="display:flex;gap:3mm"><div style="text-align:center"><div style="width:11mm;height:11mm;border-radius:50%;border:.4mm solid var(--acc);margin:0 auto 1mm"></div><span style="font-family:var(--hud);font-size:6pt;color:var(--mute)">TESTS</span></div><div style="text-align:center"><div style="width:11mm;height:11mm;border-radius:50%;border:.4mm solid var(--acc);margin:0 auto 1mm"></div><span style="font-family:var(--hud);font-size:6pt;color:var(--mute)">CHIFFRES</span></div><div style="text-align:center"><div style="width:11mm;height:11mm;border-radius:50%;border:.4mm solid var(--acc);margin:0 auto 1mm"></div><span style="font-family:var(--hud);font-size:6pt;color:var(--mute)">OUTILS</span></div><div style="text-align:center"><div style="width:11mm;height:11mm;border-radius:50%;border:.4mm solid var(--acc);margin:0 auto 1mm"></div><span style="font-family:var(--hud);font-size:6pt;color:var(--mute)">PROTOCOLE</span></div></div>
+<div class="serif" style="font-size:13pt;line-height:1.05;margin-top:6mm;color:#fff">nosleepinboy<br><span style="color:var(--mute);font-size:9pt;font-family:var(--hud)">Je teste, je chiffre, je partage.</span></div></div>
+<p class="mute" style="font-size:8.5pt;margin:2mm 0 0"><b>Highlights</b> · cercles contour accent, noms courts en majuscules.</p></div></div>
+<div style="display:grid;grid-template-columns:50mm 1fr;gap:7mm;align-items:start">
+<div><div class="ph" style="height:88mm;border-radius:3mm;background:#05080a"><div style="position:absolute;left:0;right:0;top:0;height:11mm;background:#3a1512"></div><div style="position:absolute;left:0;right:0;bottom:0;height:16mm;background:#3a1512"></div>
+<div style="position:absolute;left:5mm;right:5mm;top:34mm;text-align:center"><div style="font-family:var(--hud);font-weight:700;font-size:15pt;color:#fff;line-height:1.15">Il m'a fallu <span style="color:var(--acc)">3 tests</span> pour comprendre ça</div></div>
+<div style="position:absolute;left:0;right:0;top:11mm;text-align:center;font-family:var(--hud);font-size:5.5pt;color:#ff9d92">ZONE INTERFACE</div><div style="position:absolute;left:0;right:0;bottom:5mm;text-align:center;font-family:var(--hud);font-size:5.5pt;color:#ff9d92">ZONE INTERFACE</div></div>
+<p class="mute" style="font-size:8.5pt;margin:2mm 0 0"><b>Reel 9:16</b> · 1080×1920.</p></div>
+<div><h3 style="margin-top:0">Vidéo</h3>
+<ul><li>Fond Nuit ou Abîme, jamais blanc.</li><li>Sous-titres en blanc, Space Grotesk 700, <b>un mot clé par phrase</b> en vert.</li><li>Garde le texte hors des zones d'interface : environ 250 px en haut, 340 px en bas, 60 px sur les côtés.</li><li>Sous-titre centré, 2 lignes max, tiers haut à milieu de l'écran.</li><li>Début de vidéo : le point-logo apparaît 0,3 s, puis le sujet. Pas d'intro de plus d'une seconde.</li><li>Son : voix claire, musique douce sous la voix, volume constant.</li></ul>
+<h3>Cadence</h3><p class="mute" style="margin:0">Couleur d'accent fixe pendant toute une série. Alterne vert (principal) et bleu (série spéciale) seulement d'une série à l'autre, jamais dans la même vidéo.</p></div></div>
+<div class="foot"><span>Charte · nosleepinboy</span><span>7</span></div></section><section class="page">
+<div class="kicker">Kit</div><h2>Tout ce qu'il faut <i>copier.</i></h2>
+<h3 style="margin-top:0">Variables couleur et polices</h3>
+<pre>--bg:     #0A0C0C;   /* Nuit */
+--deep:   #05080A;   /* Abîme */
+--card:   #141817;   /* Carte */
+--line:   #2D3432;   /* Bordure */
+--ink:    #EEF3F1;   /* Encre */
+--mute:   #9DB0A9;   /* Brume */
+--acc:    #95BF47;   /* Vert signal, principal */
+--acc2:   #4AA3FF;   /* Bleu nuit, secondaire */
+--alert:  #E5382A;   /* Alerte */
+--on-acc: #04120D;   /* Texte sur aplat accent */
+
+Titres :  Instrument Serif (+ italique)
+HUD :     Space Grotesk 600 / 700
+Corps :   Inter (repli Helvetica, Arial)</pre>
+<div class="two" style="margin-top:5mm">
+<div class="box"><b class="t">Avant de poster</b><ul style="margin-bottom:0"><li>Fond Nuit ou Abîme ?</li><li>Un seul accent dominant ?</li><li>Un seul mot mis en italique accent ?</li><li>Aucun effet d'ombre ou de lueur ?</li><li>Aucune promesse chiffrée irréaliste ?</li><li>Texte hors zones d'interface ?</li></ul></div>
+<div class="box"><b class="t">Fichiers fournis</b><ul style="margin-bottom:0"><li><code>charte-nosleepinboy.pdf</code> : ce document.</li><li><code>tokens.css</code> : variables prêtes à coller.</li><li><code>avatar-vert.png</code> et <code>avatar-bleu.png</code> : photo de profil.</li><li><code>fonts/</code> : les 6 fichiers de polices.</li></ul></div></div>
+<div class="action" style="margin-top:5mm"><b class="t">À décider avec toi</b>Vert ou bleu pour la photo de profil ? Mon avis : vert, pour garder le bleu comme couleur des séries spéciales. Et faut-il passer aussi les pubs de la boutique sous cette charte ?</div>
+<div class="foot"><span>Charte · nosleepinboy</span><span>8</span></div></section></body></html>

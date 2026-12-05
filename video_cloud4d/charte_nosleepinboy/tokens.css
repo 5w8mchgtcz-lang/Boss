@@ -1,0 +1,9 @@
+:root{
+  --bg:#0A0C0C; --deep:#05080A; --card:#141817; --line:#2D3432;
+  --ink:#EEF3F1; --mute:#9DB0A9;
+  --acc:#95BF47;   /* vert signal, principal */
+  --acc2:#4AA3FF;  /* bleu nuit, secondaire */
+  --alert:#E5382A; --on-acc:#04120D;
+  --hud:"Space Grotesk",Inter,Arial,sans-serif;
+  --serif:"Instrument Serif","Liberation Serif",serif;
+}
