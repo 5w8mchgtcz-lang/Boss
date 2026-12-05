@@ -12,8 +12,8 @@ import cv2, numpy as np
 SP = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad/new"
 IMG = f"{SP}/cocktail/cocktail_raw.png"; TRACK = f"{SP}/table_track.npy"
 F_ANCHOR = 120                                   # image source d'ancrage du suivi (plan C)
-BASE_160 = (962.0, 1326.0)                       # pied du verre sur la table du fond, à l'image source 160 (T = 3,0 s)
-HEIGHT = 270.0                                   # hauteur du verre à l'écran (px)
+BASE_160 = (950.0, 1326.0)                       # pied du verre sur la table du fond, à l'image source 160 (T = 3,0 s)
+HEIGHT = 290.0                                   # hauteur du verre à l'écran (px)
 T_IN, T_REVEAL = 2.95, 0.75                      # apparition (secondes de la vidéo) : début, durée
 T_OUT, T_DISSOLVE = 7.00, 0.75                   # disparition
 _c = {}
