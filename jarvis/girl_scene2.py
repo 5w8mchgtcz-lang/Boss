@@ -143,8 +143,10 @@ class Rig:
         for s0 in self.cfg["swipes"]:
             ph = (t - s0) / SWIPE_DUR
             if 0 < ph < 1: ex["L"] += 13.0 * math.sin(math.pi * ph) * (1.0 - 0.5 * ph)                  # la main monte et balaie vers le haut
-        for a_, b_ in self.cfg.get("raise_", []):                                                    # elle lève les mains pour présenter la photo de la semelle
-            w_ = sm((t - a_) / 0.55) * (1.0 - sm((t - b_) / 0.7)); ex["L"] -= 32.0 * w_ * (1.0 + 0.08 * math.sin(2 * math.pi * 0.7 * t)); ex["R"] -= 28.0 * w_ * (1.0 + 0.08 * math.sin(2 * math.pi * 0.7 * t + 1.2))
+        wr = max([sm((t - a_) / 0.45) * (1.0 - sm((t - b_) / 0.6)) for a_, b_ in self.cfg.get("raise_", [])] + [0.0])        # elle lève les mains à chaque projection qu'elle présente
+        ex["L"] -= 36.0 * wr * (1.0 + 0.08 * math.sin(2 * math.pi * 0.7 * t)); ex["R"] -= 32.0 * wr * (1.0 + 0.08 * math.sin(2 * math.pi * 0.7 * t + 1.2))
+        sp_ = max([sm((t - a_) / 0.4) * (1.0 - sm((t - b_) / 0.4)) for a_, b_ in self.cfg["speak"]] + [0.0])                      # et elle accompagne ses phrases avec les mains
+        ex["L"] += sp_ * (9.0 * math.sin(2 * math.pi * 1.15 * t) - 6.0); ex["R"] += sp_ * (9.0 * math.sin(2 * math.pi * 1.15 * t + 2.1) - 5.0)
         c = self.cfg["creas"]
         if c:
             for i, s in enumerate(("L", "R")):
