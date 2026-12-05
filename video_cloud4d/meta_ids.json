@@ -33,5 +33,29 @@
    "v2_homme": "1477914731187197"
   },
   "bascule": "2026-12-03 11:54 (Paris) : les 3 publicités utilisent ces créatives (page + compte Instagram), en nouvelle revue Meta"
+ },
+ "retention_2026-12-05": {
+  "ajoutees_le": "2026-12-05 (Paris), même ensemble 120251625121540167, statut ACTIVE (en revue Meta)",
+  "videos": {
+   "A": "1482137277364988",
+   "C": "1183005997748656",
+   "D": "1920093599344901"
+  },
+  "images_couverture": {
+   "A": "905eaeef6e21ad74b5389fdc755cc194",
+   "C": "29a09d15fa9adfc10506e094c47bf655",
+   "D": "02e5a9beff40c1c5f543ca93ad54276b"
+  },
+  "creatives": {
+   "A": "1645237654287389",
+   "C": "1019453340599805",
+   "D": "2398873544217014"
+  },
+  "publicites": {
+   "A": "120251672746900167",
+   "C": "120251672753300167",
+   "D": "120251672754370167"
+  },
+  "non_postee": "B (ASMR) : l'utilisateur n'aime pas la version finale"
  }
 }
