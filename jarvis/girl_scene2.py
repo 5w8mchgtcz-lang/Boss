@@ -72,6 +72,8 @@ def divine_beam(out, hands, q, a, t):
         d2 = (xx - hx) ** 2 + (yy - hy_) ** 2; palm = palm + np.exp(-d2 / (2 * 13.0 ** 2)) * 1.1 + np.exp(-d2 / (2 * 42.0 ** 2)) * 0.45
     br = 1.0 + 0.06 * math.sin(t * 2.6)                                                             # la lumière « respire » doucement
     L = (acc * 0.85 + cv2.GaussianBlur(acc, (0, 0), 40) * 0.45 + aura) * br + palm + (dust + 1.5 * cv2.GaussianBlur(dust, (0, 0), 3)) * 0.6
+    inner = np.zeros(yy.shape, np.float32); cv2.fillConvexPoly(inner, np.int32(q - o), 1.0, cv2.LINE_AA); inner = cv2.GaussianBlur(inner, (0, 0), 5)
+    L = L * (1.0 - 0.85 * inner)                                                                      # la lumière entoure la carte mais ne la délave pas : on voit l'image naître
     out[y0:y1, x0:x1] = out[y0:y1, x0:x1] + (L * a)[..., None] * np.float32([242, 250, 255])
     return out
 
@@ -356,7 +358,7 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
     # --- photo brute de la semelle : apparaît quand elle en parle (carte « verre » 3D, ombre, lueur bleue)
     ph = cfg.get("photo_s") if SOBRE else cfg.get("photo")
     if SOBRE and ph and cards is not None and len(cards) > 3:
-        up = clamp((t - ph[0]) / 0.35); fp = clamp((ph[1] - t) / 0.35)
+        up = clamp((t - ph[0]) / 0.60); fp = clamp((ph[1] - t) / 0.35)                              # la photo des semelles naît plus lentement : on la voit apparaître
         if up > 0 and fp > 0:
             px, py = card_c; scp = lerp(0.94, 1.0, sm(up)) * CARD_K; qp, _ = quad(px, py, PW * szk * scp, PH * szk * scp, 0.0)
             if BEAM: out = divine_beam(out, list(pal.values()), qp, beam_alpha(t, ph[0], up * fp), t)

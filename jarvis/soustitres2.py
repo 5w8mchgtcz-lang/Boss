@@ -237,8 +237,8 @@ LUCAS_T = [
     ("L", 70.75, 73.60, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
     ("L", 73.70, 78.00, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
-CLAUDE_T = [("C", 18.62, 3.43, "Semelles Cloud 4D. 62 % de marge."), ("C", 29.68, 1.38, "Je construis ta boutique."),
-            ("C", 37.93, 1.88, "Voilà ton site. Regarde."), ("C", 52.38, 1.42, "Tes trois pubs sont prêtes."), ("C", 68.62, 1.77, "C'est envoyé, Nosleepin.")]
+CLAUDE_T = [("C", 18.55, 3.61, "Les semelles Cloud 4D. 62 % de marge."), ("C", 29.68, 1.38, "Je construis ta boutique."),
+            ("C", 38.30, 1.88, "Voilà ton site. Regarde."), ("C", 52.38, 1.42, "Tes trois pubs sont prêtes."), ("C", 68.62, 1.77, "C'est envoyé, Nosleepin.")]
 
 
 CUT_T = (305 / 30.0, 461 / 30.0)                 # partie retirée (« Bonjour Claude ! », réponse de Claude, « Salut, ça va ? »)
