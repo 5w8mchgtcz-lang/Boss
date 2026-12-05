@@ -25,6 +25,19 @@ BLUR = 5.5                                        # flou du contenu (sigma px)
 
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 def sm(x): x = clamp(x); return x * x * (3 - 2 * x)
+def bounce_out(x):
+    """rebond classique (easeOutBounce) : 0 -> 1 avec 3 rebonds de plus en plus petits."""
+    x = clamp(x)
+    if x < 1 / 2.75: return 7.5625 * x * x
+    if x < 2 / 2.75: x -= 1.5 / 2.75; return 7.5625 * x * x + 0.75
+    if x < 2.5 / 2.75: x -= 2.25 / 2.75; return 7.5625 * x * x + 0.9375
+    x -= 2.625 / 2.75; return 7.5625 * x * x + 0.984375
+
+
+BOUNCE_D, DROP_H = 0.90, 520.0                    # durée de l'entrée rebond ; hauteur de départ (px) : la carte tombe du haut de l'image
+BOUNCE_HITS = [1 / 2.75, 2 / 2.75, 2.5 / 2.75, 1.0]   # instants (part de BOUNCE_D) où la carte touche « le sol » : un bruit de goutte à chaque fois
+
+
 def back_out(x, s=1.9): x = clamp(x) - 1.0; return 1.0 + x * x * ((s + 1) * x + s)
 
 
@@ -98,7 +111,10 @@ def overlay(frame, t):
     if t < T0 - 0.01 or t > TD + TDUR + 0.02: return frame
     if CARD is None: CARD = Card()
     img, al = CARD.content(t); tau = t - T0
-    s = 0.55 + 0.45 * back_out(tau / 0.30); a = clamp(tau / 0.10); dx = dy = rot = 0.0
+    u_b = clamp(tau / BOUNCE_D); s = 0.88 + 0.12 * sm(tau / 0.25); a = clamp(tau / 0.08); dx = 0.0; dy = -DROP_H * (1.0 - bounce_out(u_b)); rot = 0.0
+    for hb in BOUNCE_HITS[:3]:                                                          # petit écrasement à chaque contact
+        d_ = tau - hb * BOUNCE_D
+        if 0 <= d_ < 0.10: s *= 1.0 - 0.05 * math.sin(math.pi * d_ / 0.10) * (1.0 - 0.25 * BOUNCE_HITS.index(hb))
     xo = None
     if t >= TX:                                                                        # croix : s'abat (gros -> normal) + secousse de la carte
         u = (t - TX) / 0.14; xs = 1.0 + 0.9 * (1 - sm(u)); xa = clamp(u * 1.6)
