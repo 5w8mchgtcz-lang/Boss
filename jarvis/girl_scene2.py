@@ -273,7 +273,7 @@ def crea_state(c, t, i):
     return dict(tb=tb, ts=ts, u=clamp((t - tb) / c["grow"]), v=clamp((t - ts) / c["fly"]))
 
 
-_PV = None
+_PV = None; _PB = None; _TC = None
 
 
 def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
@@ -344,7 +344,10 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         s0 = 0.03; scl = s0 ** (1.0 - us); e = (scl - s0) / (1.0 - s0); hx, hy = pal["L"]; fx, fy = site_fin
         cxs = lerp(hx, fx, e); cys = lerp(hy, fy, e) - 70 * math.sin(math.pi * e); yaw = -24.0 * sm(us * 1.4)
         if send - t < 0.7: cxs, cys = lerp(hx, cxs, fo), lerp(hy, cys, fo); scl *= (0.2 + 0.8 * fo)                               # il se range dans sa main
-        tt = sum(SWIPE_ADV * sm((t - s0_) / SWIPE_DUR) for s0_ in cfg["swipes"]) if cfg["swipes"] else (0.0 if cfg["appear"] is not None else SWIPE_ADV * len(SCN[2]["swipes"]))
+        if cfg.get("scroll"):                                                                                       # défilement continu et fluide de ta capture (pas de saut)
+            k0, k1, rec = cfg["scroll"]                                                       # temps du centre de l'image : pas de double image du texte pendant le défilement
+            x_ = clamp(((_TC if _TC is not None else t) - k0) / (k1 - k0)); tt = rec * (0.35 * sm(x_) + 0.65 * x_)
+        else: tt = sum(SWIPE_ADV * sm((t - s0_) / SWIPE_DUR) for s0_ in cfg["swipes"]) if cfg["swipes"] else (0.0 if cfg["appear"] is not None else SWIPE_ADV * len(SCN[2]["swipes"]))
         if SOBRE:
             tex = site_flat(site_cap, tt / 1.3, 300 * 2, 510 * 2); q, _ = quad(cxs, cys, 300 * szk * scl * SITE_K, 510 * szk * scl * SITE_K, 0.0)
             if BEAM and us > 0.2: out = divine_beam(out, list(pal.values()), q, beam_alpha(t, st0 + 0.3, sm((us - 0.2) * 3.0) * fo), t)
@@ -451,13 +454,15 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
         if ps:
             a_ = clamp((t - ps[0]) / 0.35) * clamp((ps[1] - t) / 0.35)
             if a_ > 0:
-                global _PV
+                global _PV, _PB
                 if _PV is None: _PV = SB.flat_panel(330, 170, "Produit viral", [("Produit", "Semelles Cloud 4D"), ("Marge estimée", "62 %"), ("Tendance", "+180 %")], scale=1.25)
+                if _PB is None: _PB = SB.flat_panel(330, 202, "Boutique en ligne", [("Boutique", "Cocoon & Cie"), ("Produit", "Semelles Cloud 4D"), ("Prix", "14,90 €"), ("Domaine", "cocooncie.shop")], scale=1.25)
+                PNL = _PB if cfg.get("panel_kind") == "boutique" else _PV                                   # 1re demande : la boutique ; 2e demande : le site (capture qui défile)
                 s_ = lerp(0.95, 1.0, sm((t - ps[0]) / 0.35)) * PANEL_K; px, py = card_c
                 if BEAM:
-                    hw, hh = (_PV.width / 2 - _PV.margin) * s_, (_PV.height / 2 - _PV.margin) * s_
+                    hw, hh = (PNL.width / 2 - PNL.margin) * s_, (PNL.height / 2 - PNL.margin) * s_
                     out = divine_beam(out, list(pal.values()), np.float32([(px - hw, py - hh), (px + hw, py - hh), (px + hw, py + hh), (px - hw, py + hh)]), beam_alpha(t, ps[0], a_), t)
-                out = put_pil(out, _PV, px, py, a_, s_)
+                out = put_pil(out, PNL, px, py, a_, s_)
         return np.clip(out, 0, 255).astype(np.uint8)
     stt = None
     for ts_, txt in cfg["status"]:
@@ -472,7 +477,8 @@ def build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg):
 
 def build(frame, t, anchor, rig, site_cap, cards, icn, cfg, blur=True):
     if not blur: return build_one(frame, t, anchor, rig, site_cap, cards, icn, cfg)
-    d = 1.0 / 90.0; acc = None
+    global _TC
+    _TC = t; d = 1.0 / 90.0; acc = None
     for dt in (-d, 0.0, d):
         o = build_one(frame, t + dt, anchor, rig, site_cap, cards, icn, cfg).astype(np.float32); acc = o if acc is None else acc + o
     return np.clip(acc / 3.0, 0, 255).astype(np.uint8)
