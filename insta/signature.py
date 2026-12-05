@@ -9,7 +9,7 @@ Ce que le script ajoute à n'importe quelle vidéo verticale :
      avec @PSEUDO dessous ; le logo passe du blanc au dégradé Instagram (qui tourne), puis revient au blanc.
 
 usage :
-  python signature.py IN.mp4 OUT.mp4 [--handle nosleepinboy] [--pov "POV: ...|deuxième ligne"] [--switch 9.5] [--wm-y 0.73] [--outro 3.5]
+  python signature.py IN.mp4 OUT.mp4 [--handle nosleepinboy] [--pov "POV: ...|deuxième ligne"] [--pov-y 0.26] [--switch 9.5] [--wm-y 0.73] [--outro 3.5]
   python signature.py IN.mp4 planche.jpg --test 1 10 25.2 26 27.5   (planche de contrôle, temps de la vidéo finale)
 """
 import argparse, math, os, subprocess, sys
@@ -94,7 +94,7 @@ def paste(canvas, rgba, x, y, alpha=1.0):
 
 # ---------------------------------------------------------------- calques fixes
 class Layers:
-    def __init__(self, W, H, handle, pov, wm_y=0.73):
+    def __init__(self, W, H, handle, pov, wm_y=0.73, pov_y=0.26):
         self.wm_y = wm_y
         self.W, self.H = W, H; s = self.s = W / 720.0
         self.handle = "@" + handle.lstrip("@").upper()
@@ -103,7 +103,7 @@ class Layers:
         if pov:
             f = ImageFont.truetype(F_POV, round(30 * s))
             lines = pov.split("|")
-            y0 = 310 * s - (len(lines) - 1) * 22 * s
+            y0 = pov_y * H - (len(lines) - 1) * 22 * s   # pov_y = centre vertical du bloc de légende
             for i, ln in enumerate(lines):
                 img, (ox, oy) = text_rgba(ln.strip(), f, shadow=0.6)
                 th = f.getbbox("Ag")[3] - f.getbbox("Ag")[1]
@@ -199,6 +199,7 @@ def main():
     ap.add_argument("inp"); ap.add_argument("out")
     ap.add_argument("--handle", default="nosleepinboy")
     ap.add_argument("--pov", default="", help="légende ; '|' sépare les deux lignes")
+    ap.add_argument("--pov-y", type=float, default=0.26, help="hauteur (fraction de l'image) du centre de la légende")
     ap.add_argument("--switch", type=float, default=None, help="seconde où le filigrane passe à gauche (défaut : mi-vidéo)")
     ap.add_argument("--wm-y", type=float, default=0.73, help="hauteur (fraction de l'image) du filigrane en 2e position")
     ap.add_argument("--outro", type=float, default=3.5, help="durée de l'écran de fin (s)")
@@ -208,7 +209,7 @@ def main():
 
     W, H, fps, n = probe(a.inp); dur = n / fps
     switch = a.switch if a.switch is not None else dur * 0.55
-    L = Layers(W, H, a.handle, a.pov, a.wm_y); D = a.outro
+    L = Layers(W, H, a.handle, a.pov, a.wm_y, a.pov_y); D = a.outro
     cap = cv2.VideoCapture(a.inp)
 
     def last_frame():

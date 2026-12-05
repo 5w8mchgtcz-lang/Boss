@@ -14,8 +14,14 @@ pip install opencv-python-headless pillow numpy   # + ffmpeg
 python insta/signature.py MA_VIDEO.mp4 SORTIE.mp4 --pov "POV: quand tu réalises|que la fin des réseaux approche"
 ```
 
-Options : `--handle` (défaut `nosleepinboy`), `--switch 9.5` (seconde du saut à gauche, défaut : 55 % de la vidéo),
+Options : `--handle` (défaut `nosleepinboy`), `--pov-y 0.26` (hauteur de la légende : à remonter, ex. 0.115, si elle cache des éléments de la vidéo), `--switch 9.5` (seconde du saut à gauche, défaut : 55 % de la vidéo),
 `--wm-y 0.73` (hauteur du filigrane à gauche, à baisser/monter si ça cache des sous-titres), `--outro 3.5`, `--crf 14`.
 Contrôle rapide sans rendu : `--test 2 10 25 26` (planche d'images au lieu d'une vidéo).
 
 Polices : Oswald et Poppins (licence OFL, `fonts/OFL.txt`).
+
+Exemple (vidéo Shopify, `insta/demo/shopify_signature.mp4`) :
+```bash
+python insta/signature.py shopify_1080.mp4 insta/demo/shopify_signature.mp4 \
+  --pov "POV : l'IA crée ton site Shopify|pendant que tu bois un cocktail" --pov-y 0.115 --crf 18
+```
