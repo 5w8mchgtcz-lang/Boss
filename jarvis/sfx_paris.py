@@ -21,10 +21,11 @@ def seg(a, b, fin=0.0, fout=0.0):
 
 WHOOSH = seg(1.93, 2.955, fin=0.12); CASH = seg(3.205, 5.11, fin=0.001); CLICK = seg(5.405, 5.605, fin=0.002, fout=0.012)
 G_WHOOSH, G_CASH, G_CLICK = 0.30, 0.25, 0.32          # niveaux sous la voix
-CUTS_T = [(305 / 30.0, 461 / 30.0), (732 / 30.0, 1028 / 30.0)]       # parties retirées de la timeline d'origine (T)
+from etirement import st, EXTRA
+CUTS_T = [(305 / 30.0, 461 / 30.0), (732 / 30.0 + EXTRA, 1028 / 30.0 + EXTRA)]       # parties retirées de la timeline d'origine (T)
 
 
-def V(t): return t - sum(max(0.0, min(t, e) - s_) for s_, e in CUTS_T)      # temps de la timeline d'origine -> temps de la vidéo finale
+def V(t): t = st(t); return t - sum(max(0.0, min(t, e) - s_) for s_, e in CUTS_T)      # temps de la timeline d'origine -> temps de la vidéo finale
 
 
 # événements en temps T (timeline d'origine) : naissance de chaque projection (le sommet du whoosh tombe 0,30 s après)

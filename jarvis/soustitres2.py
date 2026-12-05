@@ -244,11 +244,12 @@ LUCAS_T = [
     ("L", 70.75, 73.60, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
     ("L", 73.70, 78.00, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
-CLAUDE_T = [("C", 19.78, 2.11, "Semelles Cocon. 62 % de marge."),
+CLAUDE_T = [("C", 19.78, 3.91, "Les semelles Cocon, ce produit explose aux États-Unis. 62 % de marge."),
             ("C", 39.20, 1.88, "Voilà ton site. Regarde."), ("C", 53.36, 1.42, "Tes trois pubs sont prêtes."), ("C", 69.58, 0.87, "C'est envoyé !")]
 
 
-CUTS_T = [(305 / 30.0, 461 / 30.0), (732 / 30.0, 1028 / 30.0)]   # parties retirées (T) : « Bonjour Claude ! » + « Salut, ça va ? » ; la demande « boutique » et la réponse de Claude
+from etirement import st, EXTRA
+CUTS_T = [(305 / 30.0, 461 / 30.0), (732 / 30.0 + EXTRA, 1028 / 30.0 + EXTRA)]   # parties retirées (T) : « Bonjour Claude ! » + « Salut, ça va ? » ; la demande « boutique » et la réponse de Claude
 
 
 def sh(t):
@@ -259,17 +260,18 @@ def sh(t):
 def build_blocks(words_json):
     import json, tempfile
     ws = json.load(open(words_json))
+    ws = [[st(a), st(b), w] for a, b, w in ws]                  # étirement du moment calme
     ws = [[a, b, w] for a, b, w in ws if not any(s_ - 0.05 <= a < e - 0.05 for s_, e in CUTS_T)]
     ws = [[sh(a), sh(b), w] for a, b, w in ws]
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump(ws, f)
-    bl = ST.align([(who, sh(a), sh(b), txt) for who, a, b, txt in LUCAS_T], f.name); os.unlink(f.name)
+    bl = ST.align([(who, sh(st(a)), sh(st(b)), txt) for who, a, b, txt in LUCAS_T], f.name); os.unlink(f.name)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f: json.dump([], f)
-    bc = ST.align([(who, sh(t), sh(t) + dd, txt) for who, t, dd, txt in CLAUDE_T], f.name)       # sa voix n'est pas dans la transcription : mots répartis au prorata des lettres
+    bc = ST.align([(who, sh(st(t)), sh(st(t)) + dd, txt) for who, t, dd, txt in CLAUDE_T], f.name)       # sa voix n'est pas dans la transcription : mots répartis au prorata des lettres
     os.unlink(f.name); out = bl + bc; out.sort(key=lambda b: b[1]); return out
 
 
 # ---- fin de vidéo : « PROTOCOLE » en très grand, bleu, même police / même lueur / même machine à écrire que les sous-titres de Claude
-PROTO, PROTO_T0, PROTO_SIZE, PROTO_CY = "PROTOCOLE", 60.20, 205, 440          # mot, début (s de la vidéo finale : quand Lucas dit « commente PROTOCOLE »), taille de police, hauteur du centre
+PROTO, PROTO_T0, PROTO_SIZE, PROTO_CY = "PROTOCOLE", 62.40, 205, 440          # mot, début (s de la vidéo finale : quand Lucas dit « commente PROTOCOLE »), taille de police, hauteur du centre
 PROTO_RGB = (70, 160, 255)                                                      # bleu clair lumineux
 _pc = {}
 

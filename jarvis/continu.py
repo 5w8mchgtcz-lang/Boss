@@ -10,6 +10,7 @@ import os, subprocess, sys
 import cv2, numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from etirement import F0, F1, FX
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
 C0, C1 = 70, 878            # image de départ dans C ; C[878..883] = A[0..5]
@@ -17,7 +18,7 @@ NCA, NAD = 6, 3             # nombre d'images fondues
 A_END = 887                 # A[887..889] = D[0..2]
 D_END = 645                 # dernière image de D gardée (exclue) = 21.5 s
 T0 = C0 / FPS
-CUT2 = (732, 1028)          # 2e coupe : la demande « boutique » et la réponse de Claude (24,40 s -> 34,27 s) ; on garde « Maintenant, fais-moi un site internet »
+CUT2 = (732 + FX, 1028 + FX)          # 2e coupe : la demande « boutique » et la réponse de Claude (24,40 s -> 34,27 s) ; on garde « Maintenant, fais-moi un site internet »
 CUT = (305, 461)            # images de la timeline continue retirées : « Bonjour Claude ! », la réponse de Claude, « Salut, ça va ? » (10,17 s -> 15,37 s)
 OFF_A = C1 / FPS            # A(t) se pose à C(t + OFF_A)
 OFF_D = (C1 + A_END) / FPS  # D(t) se pose à C(t + OFF_D)
@@ -33,6 +34,12 @@ def frames(cut=True):
     out += [("A", i, None, 0, 0.0) for i in range(NCA, A_END)]
     for k in range(NAD): out.append(("A", A_END + k, "D", k, (k + 1) / (NAD + 1)))
     out += [("D", i, None, 0, 0.0) for i in range(NAD, D_END)]
+    n_ = F1 - F0; m_ = n_ + FX                                      # ralenti du moment calme : n_ images -> m_ images, fondues deux à deux
+    slow = []
+    for k in range(m_):
+        u = k * n_ / m_; i = F0 + int(u); w = u - int(u); p_, a_, _, _, _ = out[i]
+        slow.append((p_, a_, p_, a_ + 1, w) if w > 1e-6 else (p_, a_, None, 0, 0.0))
+    out = out[:F0] + slow + out[F1:]
     if not cut: return out
     out = out[:CUT2[0]] + out[CUT2[1]:]                           # la coupe la plus tardive d'abord : les numéros de la 1re restent valables
     return out[:CUT[0]] + out[CUT[1]:]
