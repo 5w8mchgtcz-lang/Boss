@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Bruitages de la vidéo Paris, découpés TELS QUELS dans la vidéo d'exemple de l'utilisateur (sons « RISER », « CASH », « GLITCH ») :
+  - whoosh  = fin du RISER (montée, coupée net au sommet, comme dans l'exemple) : sommet calé sur la naissance de chaque projection ;
+  - cash    = CASH en entier (pièces + « ching ») : quand Lucas valide le site, puis les pubs ;
+  - clic    = début en rafale du GLITCH : à chaque post envoyé sur les réseaux.
+usage : python sfx_paris.py reference.wav duree_s sortie.wav"""
+import subprocess, sys
+
+import numpy as np
+
+ref, dur, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]; SR = 44100
+x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", ref, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
+
+
+def seg(a, b, fin=0.0, fout=0.0):
+    s = x[int(a * SR): int(b * SR)].copy(); s /= max(1e-6, np.abs(s).max())
+    if fin > 0: n = int(fin * SR); s[:n] *= (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n)))[:, None]
+    if fout > 0: n = int(fout * SR); s[-n:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n)))[:, None]
+    return s
+
+
+WHOOSH = seg(1.93, 2.955, fin=0.12); CASH = seg(3.205, 5.11, fin=0.001); CLICK = seg(5.405, 5.605, fin=0.002, fout=0.012)
+G_WHOOSH, G_CASH, G_CLICK = 0.62, 0.52, 0.66          # niveaux sous la voix
+# secondes de la vidéo finale (voir les calculs dans le message) : naissance de chaque projection (le sommet du whoosh tombe 0,30 s après)
+PROJ = [13.47, 15.22, 25.03, 47.23, 51.30, 56.30, 68.70]
+CASH_AT = [36.15, 50.59]                                  # « Ah ouais, le site, il est banger » / « Ok, c'est lourd »
+POSTS = [62.00, 62.60, 63.20]                             # les trois pubs partent vers Instagram, Facebook, TikTok
+y = np.zeros((int(dur * SR), 2), np.float32)
+
+
+def put(sig, t, g):
+    i = int(round(t * SR)); j = min(len(y), i + len(sig))
+    if i < 0 or i >= len(y): return
+    y[i:j] += sig[:j - i] * g
+
+
+for a0 in PROJ: put(WHOOSH, a0 + 0.30 - len(WHOOSH) / SR, G_WHOOSH)
+for t in CASH_AT: put(CASH, t, G_CASH)
+for t in POSTS: put(CLICK, t, G_CLICK)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", out], input=np.clip(y, -1, 1).tobytes(), check=True)
+print("whoosh", round(len(WHOOSH) / SR, 3), "s ; cash", round(len(CASH) / SR, 3), "s ; clic", round(len(CLICK) / SR, 3), "s ->", out)
