@@ -31,14 +31,16 @@ SPRITES = [SPRITE, f"{G}/girl_T1_trois_quarts.jpg", f"{G}/girl_A_verre.jpg"]
 CREAS = [f"{G}/crea1.jpg", f"{G}/crea2.jpg", f"{G}/crea3.jpg"]; PHOTO = f"{G}/semelle/s1.png"; SITE = f"{G}/site_small.mp4"
 
 NONE = dict(creas=None, creas_s=None, swipes=[], status=[], raise_=[])
+CR = dict(t0=26.5, show=1.0, grow=1.0, period=7.0, send=40.27, sgap=0.6, fly=0.9, end=45.97)      # les 3 pubs : naissance à 26,5 / 27,5 / 28,5 s (temps absolu du plan A)
 SCN = {
-    "C": dict(NONE, appear=11.7, present=[(21.0, 26.4)], raise_=[(21.0, 26.2)], listen=[(16.4, 21.0), (26.9, 30.0)],
-              speak=[(13.7, 15.95), (21.25, 24.3)], site=(999.0, 1.5, 999.0), photo_s=(21.0, 22.75), panel_s=(22.75, 26.6)),
-    "A": dict(NONE, appear=None, present=[(2.7, 19.6), (25.3, 99.0)], listen=[(-5.0, 1.0), (6.7, 10.9), (19.5, 25.3)],
-              speak=[(3.04, 4.42), (11.52, 13.4), (25.69, 27.11)], raise_=[(2.9, 5.2), (10.9, 14.0), (15.0, 16.0), (25.8, 26.7), (26.8, 27.7), (27.8, 29.0)], site=(11.0, 1.5, 19.8), swipes=[12.6, 14.2, 15.8, 17.4], scroll=(12.4, 18.9, 10.2), panel_s=(3.0, 10.9), panel_kind="boutique",
-              creas_s=dict(t0=26.0, show=1.0, grow=1.0, period=7.0, send=40.27, sgap=0.6, fly=0.9, end=45.97), t_off=0.0),
-    "D": dict(NONE, appear=None, present=[(-9.0, 14.7)], raise_=[(10.3, 14.5)], listen=[(0.0, 10.4)], speak=[(12.33, 14.1)], site=(-5.0, 0.1, -4.0),
-              creas_s=dict(t0=26.0, show=1.0, grow=1.0, period=7.0, send=40.27, sgap=0.6, fly=0.9, end=45.97), t_off=887 / 30.0),
+    "C": dict(NONE, appear=11.7, present=[(21.9, 26.4)], raise_=[(21.9, 26.2)], listen=[(16.4, 21.9), (26.9, 30.0)],
+              speak=[(13.7, 15.95), (22.1, 24.25)], site=(999.0, 1.5, 999.0), photo_s=(22.1, 23.4), panel_s=(23.4, 26.6)),
+    "A": dict(NONE, appear=None, present=[(3.6, 19.6), (26.2, 99.0)], listen=[(-5.0, 1.0), (6.7, 12.2), (19.5, 26.3)],
+              speak=[(3.79, 5.17), (12.27, 14.15), (26.43, 27.85)], raise_=[(3.7, 5.9), (12.1, 14.5), (15.5, 16.5), (26.3, 27.2), (27.3, 28.2), (28.3, 29.5)],
+              site=(12.3, 1.5, 19.8), swipes=[13.6, 15.0, 16.4, 17.8], scroll=(13.4, 19.4, 10.2), panel_s=(3.8, 12.2), panel_kind="boutique",
+              creas_s=CR, t_off=0.0),
+    "D": dict(NONE, appear=None, present=[(-9.0, 14.7)], raise_=[(10.3, 14.5)], listen=[(0.0, 10.4)], speak=[(13.08, 14.1)], site=(-5.0, 0.1, -4.0),
+              creas_s=CR, t_off=887 / 30.0),
 }
 TURN_AT = 16.85                     # D : elle se tourne vers la caméra (TURN de girl_final, décalé) pendant que la carte « Commentaire » apparaît
 COMMENT = (17.4, 21.4)

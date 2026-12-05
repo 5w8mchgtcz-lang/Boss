@@ -30,7 +30,8 @@ TXT_COL = (226, 245, 255)
 GLASS_TOP, GLASS_BOT = (135, 200, 255), (95, 165, 245)   # verre bleu clair translucide
 LIP_IN, LIP_OUT = (130, 205, 255), (205, 160, 255)    # tranche de verre : bleu clair, avec un soupçon de rose tout au bord
 FRAME_OP = 0.80                                   # opacité du cadre de Claude (fond, liseré, lueur, équerres) ; le texte reste à 100 %
-OPEN, CLOSE, PRE, POST = 0.20, 0.16, 0.14, 0.40   # ouverture, fermeture, avance sur la 1re parole, maintien après la dernière
+OPEN, CLOSE, PRE, POST = 0.20, 0.16, 0.14, 0.40
+LOAD = 1.0                                        # temps de chargement avant chaque réponse : l'écran s'ouvre 1 s avant sa voix et affiche trois points qui pulsent   # ouverture, fermeture, avance sur la 1re parole, maintien après la dernière
 
 
 def ease_out_back(u):
@@ -183,7 +184,7 @@ def wrap(words, maxw):
 
 
 def draw_screen(frame, sess, t):
-    a0, b0, words = sess; ta, tb = a0 - PRE, b0 + POST
+    a0, b0, words = sess; ta, tb = a0 - LOAD, b0 + POST
     if not (ta <= t < tb + CLOSE): return
     op = clamp((t - ta) / OPEN); cl = 1.0 - clamp((t - tb) / CLOSE); s = ease_out_back(op) if op < 1 else 1.0; s = min(1.0, s) * cl
     if s <= 0.02: return
@@ -204,6 +205,13 @@ def draw_screen(frame, sess, t):
             x += lwid + sp
     if last_on and t < b0 + 0.25 and int(t * 6.0) % 2 == 0:                                      # curseur qui clignote tant qu'elle parle
         cxk, cyk = int(last_on[0] + 8), int(last_on[1]); cv2.rectangle(P, (cxk, cyk - 13), (cxk + 3, cyk + 13), (*TXT_COL[::-1], 255), -1)
+    if t < a0 + 0.12:                                                                                       # chargement : trois points qui pulsent l'un après l'autre
+        lw_ = clamp(1.0 - (t - a0) / 0.12); ox_, oy_ = m + w / 2, m + HD + (h - HD - 12) / 2; lay = np.zeros(P.shape[:2], np.float32)
+        for i_ in range(3):
+            ph_ = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 1.5 - i_ * 0.2)); r_ = 8.5 + 4.0 * ph_
+            tmp = np.zeros(P.shape[:2], np.uint8); cv2.circle(tmp, (int(round((ox_ + (i_ - 1) * 38) * 1.0)), int(round(oy_))), int(round(r_)), 255, -1, cv2.LINE_AA)
+            lay = np.maximum(lay, tmp.astype(np.float32) / 255.0 * (0.45 + 0.55 * ph_))
+        lay *= lw_; col = np.float32(TXT_COL[::-1]); P[..., :3] = P[..., :3] * (1 - lay[..., None]) + col * lay[..., None]; P[..., 3:4] = np.maximum(P[..., 3:4], lay[..., None] * 255.0)
     yb_ = (t * 0.55 % 1.0) * (h + 40) - 20; bb = np.exp(-((np.arange(P.shape[0], dtype=np.float32) - m - yb_) / 14.0) ** 2)[:, None]                       # bande de lumière qui balaie l'écran
     inside = (P[..., 3:4] > 20).astype(np.float32); P[..., :3] = np.clip(P[..., :3] + (bb * 55.0 * FRAME_OP)[..., None] * inside, 0, 255); P[..., 3:4] = np.clip(P[..., 3:4] + (bb * 38.0 * FRAME_OP)[..., None] * inside, 0, 255)
     P = curve(P)
@@ -237,8 +245,8 @@ LUCAS_T = [
     ("L", 70.75, 73.60, "C'est magnifique les gars, j'aime trop, c'est trop facile."),
     ("L", 73.70, 78.00, "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide."),
 ]
-CLAUDE_T = [("C", 18.94, 2.98, "Les semelles Cloud 4D. 62 % de marge."), ("C", 29.97, 1.38, "Je construis ta boutique."),
-            ("C", 38.45, 1.88, "Voilà ton site. Regarde."), ("C", 52.62, 1.42, "Tes trois pubs sont prêtes."), ("C", 68.83, 1.77, "C'est envoyé, Nosleepin.")]
+CLAUDE_T = [("C", 19.78, 2.11, "Semelles Cloud. 62 % de marge."), ("C", 30.72, 1.38, "Je construis ta boutique."),
+            ("C", 39.20, 1.88, "Voilà ton site. Regarde."), ("C", 53.36, 1.42, "Tes trois pubs sont prêtes."), ("C", 69.58, 0.87, "C'est envoyé !")]
 
 
 CUT_T = (305 / 30.0, 461 / 30.0)                 # partie retirée (« Bonjour Claude ! », réponse de Claude, « Salut, ça va ? »)

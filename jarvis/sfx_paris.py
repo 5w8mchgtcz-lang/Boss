@@ -22,7 +22,7 @@ def seg(a, b, fin=0.0, fout=0.0):
 WHOOSH = seg(1.93, 2.955, fin=0.12); CASH = seg(3.205, 5.11, fin=0.001); CLICK = seg(5.405, 5.605, fin=0.002, fout=0.012)
 G_WHOOSH, G_CASH, G_CLICK = 0.30, 0.25, 0.32          # niveaux sous la voix
 # secondes de la vidéo finale (voir les calculs dans le message) : naissance de chaque projection (le sommet du whoosh tombe 0,30 s après)
-PROJ = [13.47, 15.22, 25.03, 33.03, 47.73, 48.73, 49.73, 68.70]
+PROJ = [14.57, 15.87, 25.53, 34.33, 48.23, 49.23, 50.23, 68.70]
 CASH_AT = [36.15, 50.59]                                  # « Ah ouais, le site, il est banger » / « Ok, c'est lourd »
 POSTS = [62.00, 62.60, 63.20]                             # les trois pubs partent vers Instagram, Facebook, TikTok
 y = np.zeros((int(dur * SR), 2), np.float32)
