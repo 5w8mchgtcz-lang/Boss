@@ -1,0 +1,27 @@
+{
+  "_aide": "Réglages de la veille Reels. Modifie les listes librement ; les comptes trouvés automatiquement s'ajoutent tout seuls dans la mémoire Apify.",
+  "hashtags": [
+    "businessenligne",
+    "argentenligne",
+    "entrepreneuriat",
+    "entrepreneurfrancais",
+    "developpementpersonnel",
+    "motivationfr",
+    "libertefinanciere",
+    "culturegenerale",
+    "onlinebusiness",
+    "entrepreneurmindset",
+    "sidehustle",
+    "lifestyleentrepreneur"
+  ],
+  "comptes_manuels": [],
+  "reels_par_hashtag": 25,
+  "min_likes": 10000,
+  "min_vues_si_likes_caches": 500000,
+  "fenetre_jours": 30,
+  "comptes_recents_jours": 7,
+  "comptes_suivis_max": 20,
+  "reels_par_compte": 4,
+  "videos_a_analyser": 3,
+  "budget_max_usd_par_jour": 1.2
+}
