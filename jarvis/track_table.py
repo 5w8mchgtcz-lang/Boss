@@ -11,7 +11,9 @@ ROI = (700, 1150, 1080, 1420)          # x0, y0, x1, y1 : la table du fond, ses 
 
 
 def main():
+    global ROI
     src, f0, f1, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+    if len(sys.argv) > 5: ROI = tuple(int(v) for v in sys.argv[5].split(","))          # zone à suivre (x0,y0,x1,y1)
     cap = cv2.VideoCapture(src); cap.set(cv2.CAP_PROP_POS_FRAMES, f0); frames = []
     for _ in range(f0, f1 + 1):
         ok, f = cap.read()
