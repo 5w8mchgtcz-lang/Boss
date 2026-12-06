@@ -4,22 +4,22 @@ import type { Booking } from "@/lib/bookings";
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-white/10 text-soft",
-  confirmed: "bg-cyan/15 text-cyan",
-  picked_up: "bg-orange/20 text-orange",
-  returned: "bg-[#18c964]/15 text-[#18c964]",
-  cancelled: "bg-pink/15 text-pink",
+  confirmed: "bg-lime/15 text-lime",
+  picked_up: "bg-white/15 text-white",
+  returned: "bg-white/5 text-muted",
+  cancelled: "bg-danger/15 text-danger",
   expired: "bg-white/5 text-muted",
-  conflict: "bg-pink/15 text-pink",
+  conflict: "bg-danger/15 text-danger",
 };
 
 const DEPOSIT_COLORS: Record<string, string> = {
   none: "text-muted",
-  held: "text-[#18c964]",
-  action_required: "text-sun",
+  held: "text-lime",
+  action_required: "text-danger",
   released: "text-muted",
-  captured: "text-orange",
-  expired: "text-pink",
-  failed: "text-pink",
+  captured: "text-white",
+  expired: "text-danger",
+  failed: "text-danger",
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -39,7 +39,7 @@ export function Flash({ ok, erreur }: { ok?: string; erreur?: string }) {
   return (
     <p
       className={`mb-6 rounded-2xl border px-5 py-3 text-sm ${
-        erreur ? "border-pink/40 bg-pink/10 text-pink" : "border-[#18c964]/40 bg-[#18c964]/10 text-[#18c964]"
+        erreur ? "border-danger/50 bg-danger/10 text-danger" : "border-lime/40 bg-lime/10 text-lime"
       }`}
     >
       {erreur || (ok === "1" ? "Enregistré." : ok)}
@@ -67,12 +67,12 @@ export function BookingTable({ bookings, empty = "Aucune réservation." }: { boo
           {bookings.map((b) => (
             <tr key={b.id} className="border-t border-white/5 hover:bg-white/[.03]">
               <td className="py-3 pr-3 font-semibold">
-                <Link href={`/admin/reservations/${b.id}`} className="hover:text-pink">{b.ref}</Link>
-                {b.demo ? <span className="ml-1 text-[10px] text-sun">démo</span> : null}
+                <Link href={`/admin/reservations/${b.id}`} className="hover:text-lime">{b.ref}</Link>
+                {b.demo ? <span className="ml-1 text-[10px] text-muted">démo</span> : null}
               </td>
               <td className="py-3 pr-3">
                 <Link href={`/admin/reservations/${b.id}`}>{b.first_name} {b.last_name}</Link>
-                {b.is_minor ? <span className="ml-1 text-[10px] font-bold text-sun">MINEUR</span> : null}
+                {b.is_minor ? <span className="ml-1 text-[10px] font-bold text-lime">MINEUR</span> : null}
                 <div className="text-xs text-muted">{b.phone}</div>
               </td>
               <td className="py-3 pr-3">{shortDateTime(b.start_at)}</td>
@@ -90,7 +90,7 @@ export function BookingTable({ bookings, empty = "Aucune réservation." }: { boo
 
 export function Card({ title, children, className = "" }: { title?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`glass rounded-3xl p-6 ${className}`}>
+    <section className={`card rounded-3xl p-6 ${className}`}>
       {title && <h2 className="mb-4 text-lg font-bold">{title}</h2>}
       {children}
     </section>

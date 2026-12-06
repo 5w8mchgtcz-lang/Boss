@@ -21,16 +21,16 @@ function Action({ id, action, label, className, confirm, children }: {
       <input type="hidden" name="action" value={action} />
       {children}
       {confirm ? (
-        <ConfirmButton message={confirm} className={className ?? "btn-sunset rounded-full px-5 py-2.5 text-sm font-bold"}>{label}</ConfirmButton>
+        <ConfirmButton message={confirm} className={className ?? "btn-lime rounded-full px-5 py-2.5 text-sm font-bold"}>{label}</ConfirmButton>
       ) : (
-        <button className={className ?? "btn-sunset rounded-full px-5 py-2.5 text-sm font-bold"}>{label}</button>
+        <button className={className ?? "btn-lime rounded-full px-5 py-2.5 text-sm font-bold"}>{label}</button>
       )}
     </form>
   );
 }
 
 const ghost = "rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold hover:bg-white/10";
-const danger = "rounded-full border border-pink/40 px-5 py-2.5 text-sm font-semibold text-pink hover:bg-pink/10";
+const danger = "rounded-full border border-danger/50 px-5 py-2.5 text-sm font-semibold text-danger hover:bg-danger/10";
 
 export default async function BookingDetail({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string }>;
@@ -84,7 +84,7 @@ export default async function BookingDetail({ params, searchParams }: {
             {b.deposit_status !== "held" && <Action id={b.id} action="resend_deposit_link" label="✉️ Envoyer un lien de caution au client" className={ghost} />}
           </div>
           {b.status === "confirmed" && b.deposit_status !== "held" && (
-            <p className="mt-3 text-sm text-sun">⚠️ La caution n'est pas encore bloquée. Elle l'est automatiquement {s.depositAutoHoldDays} jours avant le retrait ; tu peux aussi la bloquer à la main.</p>
+            <p className="mt-3 text-sm text-danger">⚠️ La caution n'est pas encore bloquée. Elle l'est automatiquement {s.depositAutoHoldDays} jours avant le retrait ; tu peux aussi la bloquer à la main.</p>
           )}
         </Card>
       )}
@@ -146,7 +146,7 @@ export default async function BookingDetail({ params, searchParams }: {
             {b.deposit_held_at && <Row k="Bloquée le" v={`${paris(b.deposit_held_at).toFormat("dd/MM HH:mm")}${b.deposit_status === "held" ? ` (expire ≈ ${paris(new Date(Date.parse(b.deposit_held_at) + 7 * 86400_000).toISOString()).toFormat("dd/MM")})` : ""}`} />}
             {b.deposit_captured_cents > 0 && <Row k="Retenu" v={euros(b.deposit_captured_cents)} />}
           </dl>
-          {b.deposit_status === "held" && holdAgeDays > 5 && <p className="mt-3 text-sm text-sun">⚠️ L'empreinte expire bientôt (limite bancaire ≈ 7 jours).</p>}
+          {b.deposit_status === "held" && holdAgeDays > 5 && <p className="mt-3 text-sm text-danger">⚠️ L'empreinte expire bientôt (limite bancaire ≈ 7 jours).</p>}
           {b.deposit_status === "held" && (
             <div className="mt-5 space-y-4">
               <Action id={b.id} action="release" label="Tout est OK : libérer la caution" confirm="Libérer la caution ? Le client ne sera pas débité." />

@@ -15,7 +15,7 @@ export default async function CautionMerci({ searchParams }: { searchParams: Pro
           <p className="mt-3 text-soft">L'empreinte est bloquée sur ta carte, sans être débitée. Elle sera libérée au retour de la console.</p>
         </>
       )}
-      <Link href="/compte" className="btn-sunset mt-8 inline-block rounded-full px-8 py-3 font-bold">Mon espace</Link>
+      <Link href="/compte" className="btn-lime mt-8 inline-block rounded-full px-8 py-3 font-bold">Mon espace</Link>
     </div>
   );
 }

@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
+/* ─── Charte nosleepinboy (PROTOCOLE) : noir profond, vert citron, serif éditorial ─── */
 @theme {
-  --color-night: #07051a;
-  --color-night-2: #0f0a28;
-  --color-ink: #120c2e;
-  --color-line: #2a2060;
-  --color-muted: #8a83b3;
-  --color-soft: #d6d0f5;
-  --color-pink: #ff2e88;
-  --color-orange: #ff7a18;
-  --color-sun: #ffd23f;
-  --color-cyan: #21d4fd;
-  --color-ps: #3d7bff;
-  --font-display: "Anton", "Impact", sans-serif;
+  --color-night: #060807;
+  --color-night-2: #0b0e0d;
+  --color-ink: #121514;
+  --color-ink-2: #181c1a;
+  --color-line: #262b28;
+  --color-muted: #8a918c;
+  --color-soft: #c9cfcb;
+  --color-lime: #9bc34b;
+  --color-lime-2: #b4d76a;
+  --color-lime-deep: #1c2611;
+  --color-danger: #e0604e;
+  --color-danger-bg: #1d1210;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-grotesk: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
 }
 
@@ -29,140 +32,184 @@ body {
 }
 
 ::selection {
-  background: var(--color-pink);
-  color: white;
+  background: var(--color-lime);
+  color: var(--color-night);
 }
 
+/* Titres : serif éditorial, comme « Le principe en une phrase. » */
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: 0.01em;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+.font-display em,
+.font-display i {
+  font-style: italic;
+  color: var(--color-lime);
+}
+
+/* Gros titre bloc, comme « PROTOCOLE » */
+.font-block {
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
+  line-height: 0.9;
 }
 
-.text-sunset {
-  background: linear-gradient(180deg, #ffd23f 0%, #ff7a18 45%, #ff2e88 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.font-grotesk {
+  font-family: var(--font-grotesk);
 }
 
-.text-neon {
-  background: linear-gradient(90deg, #21d4fd, #3d7bff 50%, #b721ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Étiquette « [ ÉTAPE 1 ] » */
+.eyebrow {
+  font-family: var(--font-grotesk);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-lime);
 }
 
-.glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.btn-sunset {
-  background: linear-gradient(90deg, #ff2e88, #ff7a18);
-  box-shadow: 0 10px 40px -10px rgba(255, 46, 136, 0.7);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-}
-.btn-sunset:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
-  box-shadow: 0 14px 50px -10px rgba(255, 122, 24, 0.8);
-}
-.btn-sunset:disabled {
-  filter: grayscale(0.7) brightness(0.7);
-  transform: none;
-  cursor: not-allowed;
-}
-
-/* ─── Décor du hero : coucher de soleil + vagues de lumière ─── */
-.sky {
+/* Fond avec halo vert (couverture du PROTOCOLE) */
+.halo {
   background:
-    radial-gradient(120% 70% at 50% 100%, rgba(255, 46, 136, 0.55) 0%, rgba(255, 46, 136, 0) 60%),
-    radial-gradient(80% 50% at 85% 10%, rgba(61, 123, 255, 0.35) 0%, rgba(61, 123, 255, 0) 70%),
-    radial-gradient(60% 40% at 10% 20%, rgba(183, 33, 255, 0.25) 0%, rgba(183, 33, 255, 0) 70%),
-    linear-gradient(180deg, #07051a 0%, #1a0b3d 45%, #4a1050 75%, #8a1f4e 100%);
+    radial-gradient(55% 60% at 88% 8%, rgba(155, 195, 75, 0.16) 0%, rgba(155, 195, 75, 0) 70%),
+    linear-gradient(180deg, #0b0e0d 0%, #060807 70%);
 }
 
-.sun {
-  background: linear-gradient(180deg, #ffe66d 0%, #ffb03a 35%, #ff6b3d 60%, #ff2e88 100%);
-  box-shadow: 0 0 120px 30px rgba(255, 122, 24, 0.45), 0 0 260px 80px rgba(255, 46, 136, 0.3);
-  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 52%, transparent 56%, #000 56%, #000 64%, transparent 64%, transparent 69%, #000 69%, #000 76%, transparent 76%, transparent 82%, #000 82%, #000 88%, transparent 88%, transparent 95%, #000 95%);
-  mask-image: linear-gradient(180deg, #000 52%, transparent 52%, transparent 56%, #000 56%, #000 64%, transparent 64%, transparent 69%, #000 69%, #000 76%, transparent 76%, transparent 82%, #000 82%, #000 88%, transparent 88%, transparent 95%, #000 95%);
+/* Coins de cadrage verts */
+.frame {
+  position: relative;
 }
-
-.grid-floor {
-  background-image:
-    linear-gradient(rgba(33, 212, 253, 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(33, 212, 253, 0.55) 1px, transparent 1px);
-  background-size: 60px 60px;
-  transform: perspective(380px) rotateX(62deg);
-  transform-origin: top center;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 85%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 85%);
-  animation: floor 3s linear infinite;
-}
-@keyframes floor {
-  from { background-position: 0 0; }
-  to { background-position: 0 60px; }
-}
-
-.wave {
-  animation: drift 14s ease-in-out infinite alternate;
-}
-.wave-2 {
-  animation: drift 18s ease-in-out infinite alternate-reverse;
-}
-@keyframes drift {
-  from { transform: translateX(-4%) translateY(0); }
-  to { transform: translateX(4%) translateY(-12px); }
-}
-
-.particle {
-  position: absolute;
-  border-radius: 999px;
-  background: white;
-  animation: twinkle 4s ease-in-out infinite;
-}
-@keyframes twinkle {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 0.9; }
-}
-
-.noise::after {
+.frame::before,
+.frame::after,
+.frame > .frame-b::before,
+.frame > .frame-b::after {
   content: "";
   position: absolute;
-  inset: 0;
+  width: 26px;
+  height: 26px;
+  border-color: var(--color-lime);
+  border-style: solid;
   pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.frame::before { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+.frame::after { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+.frame > .frame-b::before { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+.frame > .frame-b::after { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+/* Cartes (« Ce que tu vas apprendre ») */
+.card {
+  background: var(--color-ink);
+  border: 1px solid var(--color-line);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .grid-floor, .wave, .wave-2, .particle { animation: none; }
+/* Bloc vert « ACTION » */
+.action-box {
+  background: var(--color-lime);
+  color: var(--color-night);
+}
+
+/* Bloc rouge « À SAVOIR, HONNÊTEMENT » */
+.warn-box {
+  background: var(--color-danger-bg);
+  border: 1px solid rgba(224, 96, 78, 0.55);
+}
+
+/* Pastilles (« Repérer · Valider · … ») */
+.pill {
+  border: 1px solid rgba(155, 195, 75, 0.45);
+  background: rgba(155, 195, 75, 0.05);
+  border-radius: 999px;
+}
+
+/* Puce ronde verte */
+.dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--color-lime);
+  margin-right: 0.85rem;
+  flex-shrink: 0;
+  transform: translateY(0.05rem);
+}
+
+/* Numéro d'étape cerclé */
+.step-num {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--color-lime);
+  border-radius: 999px;
+  color: var(--color-lime);
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+}
+
+/* Tableaux à en-tête vert */
+.table-lime {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.table-lime thead th {
+  background: var(--color-lime);
+  color: var(--color-night);
+  font-family: var(--font-grotesk);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+}
+.table-lime td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-soft);
+}
+.table-lime td:first-child {
+  color: white;
+  font-weight: 600;
+}
+
+.btn-lime {
+  background: var(--color-lime);
+  color: var(--color-night);
+  font-weight: 700;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.btn-lime:hover {
+  background: var(--color-lime-2);
+}
+.btn-lime:disabled {
+  background: #3a4232;
+  color: #7c8577;
+  cursor: not-allowed;
 }
 
 /* Champs de formulaire */
 .field {
   width: 100%;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: var(--color-night-2);
+  border: 1px solid var(--color-line);
   padding: 0.8rem 1rem;
   color: white;
   outline: none;
   transition: border-color 0.15s, background 0.15s;
 }
 .field:focus {
-  border-color: var(--color-pink);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-lime);
 }
 .field::placeholder {
-  color: rgba(214, 208, 245, 0.4);
+  color: rgba(201, 207, 203, 0.35);
 }
 select.field option {
-  background: #120c2e;
+  background: var(--color-ink);
 }
 .label {
   display: block;
@@ -175,9 +222,8 @@ select.field option {
 /* Pages légales */
 .prose-legal h2 {
   font-family: var(--font-display);
-  text-transform: uppercase;
-  font-size: 1.5rem;
-  margin: 2rem 0 0.6rem;
+  font-size: 1.9rem;
+  margin: 2.2rem 0 0.6rem;
   color: white;
 }
 .prose-legal h3 {
@@ -185,7 +231,8 @@ select.field option {
   margin: 1.2rem 0 0.4rem;
   color: white;
 }
-.prose-legal p, .prose-legal li {
+.prose-legal p,
+.prose-legal li {
   color: var(--color-soft);
   line-height: 1.7;
   margin: 0.5rem 0;
@@ -194,9 +241,12 @@ select.field option {
   list-style: disc;
   padding-left: 1.3rem;
 }
+.prose-legal li::marker {
+  color: var(--color-lime);
+}
 .prose-legal .todo {
-  background: rgba(255, 210, 63, 0.15);
-  color: #ffd23f;
+  background: rgba(155, 195, 75, 0.15);
+  color: var(--color-lime-2);
   padding: 0 0.35rem;
   border-radius: 6px;
 }

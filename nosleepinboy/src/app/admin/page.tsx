@@ -59,16 +59,16 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-5xl">Tableau de bord</h1>
-          <p className="text-soft capitalize">{now.setLocale("fr").toFormat("cccc d LLLL, HH'h'mm")}</p>
+          <p className="text-soft first-letter:uppercase">{now.setLocale("fr").toFormat("cccc d LLLL, HH'h'mm")}</p>
         </div>
         <form action={runCronNow}>
-          <button className="glass rounded-full px-4 py-2 text-sm hover:bg-white/10">⟳ Lancer les tâches auto (rappels, cautions)</button>
+          <button className="card rounded-full px-4 py-2 text-sm hover:bg-white/10">⟳ Lancer les tâches auto (rappels, cautions)</button>
         </form>
       </div>
 
       {setupMissing.length > 0 && (
         <Card title="⚙️ À configurer">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-sun">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-danger">
             {setupMissing.map((m) => <li key={m}>{m}</li>)}
           </ul>
         </Card>
@@ -81,12 +81,12 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </div>
 
       {attention.length > 0 && (
-        <Card title={<span className="text-sun">⚠️ À traiter ({attention.length})</span>}>
+        <Card title={<span className="text-danger">⚠️ À traiter ({attention.length})</span>}>
           <ul className="divide-y divide-white/5 text-sm">
             {attention.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 py-2.5">
-                <Link href={`/admin/reservations/${b.id}`} className="font-semibold hover:text-pink">{b.ref} · {b.first_name} {b.last_name}</Link>
-                <span className="text-sun">{why(b)}</span>
+                <Link href={`/admin/reservations/${b.id}`} className="font-semibold hover:text-lime">{b.ref} · {b.first_name} {b.last_name}</Link>
+                <span className="text-danger">{why(b)}</span>
               </li>
             ))}
           </ul>

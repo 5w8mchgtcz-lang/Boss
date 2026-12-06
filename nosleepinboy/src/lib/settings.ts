@@ -44,7 +44,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   businessName: "Nosleepinboy",
-  tagline: "La PS5 chez toi pour 24 h. Pas de sommeil, que du jeu.",
+  tagline: "La PS5 chez toi pour 24 h. Branche, joue, rends.",
   legalName: "",
   legalStatus: "Entrepreneur individuel (micro-entreprise)",
   siret: "",
@@ -54,7 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vatMention: "TVA non applicable, art. 293 B du CGI",
   hostName: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
   adminNotifyEmail: "",
-  instagram: "",
+  instagram: "https://www.instagram.com/nosleepinboy/",
   tiktok: "",
   weekdayPriceCents: 3000,
   weekendPriceCents: 5000,

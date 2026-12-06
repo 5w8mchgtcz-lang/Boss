@@ -49,11 +49,11 @@ async function compressImage(file: File): Promise<File> {
 
 function Step({ n, title, children, done }: { n: number; title: string; children: React.ReactNode; done?: boolean }) {
   return (
-    <section className="glass mt-6 rounded-[1.75rem] p-5 md:p-8">
+    <section className="card mt-6 rounded-[1.75rem] p-5 md:p-8">
       <div className="mb-5 flex items-center gap-3">
         <span
           className={`grid h-9 w-9 place-items-center rounded-full text-sm font-extrabold ${
-            done ? "bg-[#18c964] text-night" : "bg-gradient-to-br from-pink to-orange text-white"
+            done ? "bg-lime text-night" : "step-num"
           }`}
         >
           {done ? "✓" : n}
@@ -197,7 +197,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
                 type="button"
                 onClick={() => setDays(n)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  days === n ? "bg-white text-night" : "bg-white/5 text-soft hover:bg-white/10"
+                  days === n ? "bg-lime text-night" : "bg-white/5 text-soft hover:bg-white/10"
                 }`}
               >
                 {n * 24} h
@@ -248,7 +248,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
                   }}
                   className={`flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-bold transition md:aspect-[1.15] ${
                     date === c.date
-                      ? "bg-gradient-to-br from-pink to-orange text-white shadow-[0_8px_30px_-8px_rgba(255,46,136,.9)]"
+                      ? "bg-lime text-night "
                       : c.free === 0
                         ? "text-white/20 line-through decoration-white/10"
                         : "bg-white/5 hover:bg-white/10"
@@ -256,7 +256,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
                 >
                   {Number(c.date.slice(8))}
                   {c.free > 0 && (
-                    <span className={`text-[10px] font-semibold ${date === c.date ? "text-white/90" : c.priceCents > settings.weekdayPriceCents * days ? "text-orange" : "text-cyan"}`}>
+                    <span className={`text-[10px] font-semibold ${date === c.date ? "text-white/90" : c.priceCents > settings.weekdayPriceCents * days ? "text-lime-2" : "text-lime"}`}>
                       {euros(c.priceCents)}
                     </span>
                   )}
@@ -280,7 +280,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
                     onClick={() => setSlot(s.iso)}
                     className={`rounded-xl py-2.5 text-sm font-semibold transition ${
                       slot === s.iso
-                        ? "bg-white text-night"
+                        ? "bg-lime text-night"
                         : s.ok
                           ? "bg-white/5 hover:bg-white/15"
                           : "cursor-not-allowed text-white/20 line-through"
@@ -306,7 +306,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
               <label
                 key={p.id}
                 className={`cursor-pointer rounded-2xl border p-4 transition ${
-                  pointId === p.id ? "border-pink bg-pink/10" : "border-white/10 bg-white/5 hover:border-white/25"
+                  pointId === p.id ? "border-lime bg-danger/10" : "border-white/10 bg-white/5 hover:border-white/25"
                 }`}
               >
                 <input type="radio" name="point" className="sr-only" checked={pointId === p.id} onChange={() => setPointId(p.id)} />
@@ -348,8 +348,8 @@ export function BookingForm({ settings, points, prefill }: Props) {
           </div>
 
           {isMinor && (
-            <div className="mt-6 rounded-2xl border border-sun/30 bg-sun/5 p-5">
-              <p className="font-bold text-sun">Tu as moins de 18 ans : un parent ou responsable légal est obligatoire.</p>
+            <div className="mt-6 rounded-2xl border border-lime/30 bg-lime/5 p-5">
+              <p className="font-bold text-lime">Tu as moins de 18 ans : un parent ou responsable légal est obligatoire.</p>
               <p className="mt-1 text-sm text-soft">
                 Il doit envoyer <b>sa</b> pièce d'identité ci-dessous, payer avec sa carte et être présent au retrait.
               </p>
@@ -368,7 +368,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
                 </div>
               </div>
               <label className="mt-4 flex items-start gap-3 text-sm text-soft">
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-pink" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} />
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-lime" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} />
                 Je suis le responsable légal, j'autorise cette location et je me porte garant du matériel et de la caution.
               </label>
             </div>
@@ -380,7 +380,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
           <p className="mb-4 text-sm text-soft">
             Carte d'identité, passeport ou permis. Elle sert uniquement à sécuriser la location et est <b className="text-white">supprimée automatiquement</b> après le retour de la console.
           </p>
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/15 bg-white/[.03] p-6 text-center transition hover:border-pink/60">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/15 bg-white/[.03] p-6 text-center transition hover:border-lime/60">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Aperçu de la pièce d'identité" className="max-h-48 rounded-xl" />
@@ -394,7 +394,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
               </>
             )}
             <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={onFile} />
-            {file && <span className="text-xs text-pink underline">Changer</span>}
+            {file && <span className="text-xs text-lime underline">Changer</span>}
           </label>
         </Step>
 
@@ -414,7 +414,7 @@ export function BookingForm({ settings, points, prefill }: Props) {
 
   function summary() {
     return (
-      <div className="glass mt-6 rounded-[1.75rem] p-6">
+      <div className="card mt-6 rounded-[1.75rem] p-6">
         <p className="font-display text-2xl">Récap</p>
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-4">
@@ -440,20 +440,20 @@ export function BookingForm({ settings, points, prefill }: Props) {
         </dl>
         <div className="mt-5 flex items-end justify-between border-t border-white/10 pt-5">
           <span className="text-soft">À payer</span>
-          <span className="font-display text-sunset text-5xl">{price && slot ? euros(price) : "-"}</span>
+          <span className="font-display text-lime text-5xl">{price && slot ? euros(price) : "-"}</span>
         </div>
         <p className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-xs leading-relaxed text-soft">
           💳 + caution de <b className="text-white">{euros(settings.depositCents)}</b> par <b className="text-white">empreinte bancaire</b> : bloquée avant le retrait, <b className="text-white">non débitée</b>, libérée au retour.
         </p>
         <label className="mt-4 flex items-start gap-3 text-xs leading-relaxed text-soft">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-pink" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-lime" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
           <span>
             J'accepte les{" "}
             <Link href="/cgl" target="_blank" className="text-white underline">conditions générales de location</Link>, dont la caution et l'annulation : remboursement à 100 % jusqu'à {settings.fullRefundHours} h avant le retrait, {settings.partialRefundPercent} % ensuite, 0 % après l'heure de retrait.
           </span>
         </label>
-        {error && <p className="mt-4 rounded-xl border border-pink/40 bg-pink/10 px-3 py-2 text-sm text-pink">{error}</p>}
-        <button type="button" onClick={submit} disabled={!ready || submitting} className="btn-sunset mt-5 w-full rounded-full py-4 text-lg font-extrabold">
+        {error && <p className="mt-4 rounded-xl border border-danger/50 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
+        <button type="button" onClick={submit} disabled={!ready || submitting} className="btn-lime mt-5 w-full rounded-full py-4 text-lg font-extrabold">
           {submitting ? "Redirection…" : price && slot ? `Payer ${euros(price)}` : "Payer"}
         </button>
         {!ready && (

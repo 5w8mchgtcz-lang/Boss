@@ -8,7 +8,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-dvh flex-col">
       {isDemo() && (
-        <div className="bg-sun px-4 py-1.5 text-center text-xs font-semibold text-night">
+        <div className="bg-lime px-4 py-1.5 text-center text-xs font-semibold text-night">
           Mode démo : les paiements sont simulés, aucune carte n'est débitée.
         </div>
       )}
@@ -24,7 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </nav>
           <div className="flex items-center gap-3">
             <Link href="/compte" className="text-sm font-medium text-soft hover:text-white md:hidden">Mon espace</Link>
-            <Link href="/reserver" className="btn-sunset rounded-full px-5 py-2.5 text-sm font-bold">Réserver</Link>
+            <Link href="/reserver" className="btn-lime rounded-full px-5 py-2.5 text-sm font-bold">Réserver</Link>
           </div>
         </div>
       </header>

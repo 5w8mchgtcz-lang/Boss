@@ -37,8 +37,8 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
           <p className="label mt-5">Jours au tarif week-end (jour du retrait)</p>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((d, i) => (
-              <label key={d} className="flex cursor-pointer items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm has-[:checked]:bg-pink/20 has-[:checked]:text-white">
-                <input type="checkbox" name="weekendDays" value={i + 1} defaultChecked={s.weekendDays.includes(i + 1)} className="accent-pink" />
+              <label key={d} className="flex cursor-pointer items-center gap-2 rounded-full bg-white/5 px-4 py-2 text-sm has-[:checked]:bg-lime/20 has-[:checked]:text-white">
+                <input type="checkbox" name="weekendDays" value={i + 1} defaultChecked={s.weekendDays.includes(i + 1)} className="accent-lime" />
                 {d}
               </label>
             ))}
@@ -101,7 +101,7 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
         </Card>
 
         <div className="sticky bottom-4 z-10 flex justify-end">
-          <button className="btn-sunset rounded-full px-8 py-3.5 font-bold">Enregistrer les réglages</button>
+          <button className="btn-lime rounded-full px-8 py-3.5 font-bold">Enregistrer les réglages</button>
         </div>
       </form>
 
@@ -113,7 +113,7 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
               <div><label className="label">Nom</label><input name="name" defaultValue={p.name} className="field" /></div>
               <div><label className="label">Adresse</label><input name="address" defaultValue={p.address} className="field" /></div>
               <div><label className="label">Précisions</label><input name="details" defaultValue={p.details} className="field" placeholder="Ex : devant l'entrée" /></div>
-              <label className="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="active" defaultChecked={!!p.active} className="accent-pink" /> Actif</label>
+              <label className="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="active" defaultChecked={!!p.active} className="accent-lime" /> Actif</label>
               <button className="rounded-full border border-white/15 px-4 py-2.5 text-sm hover:bg-white/10">Enregistrer</button>
             </form>
           ))}
@@ -121,7 +121,7 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
             <div><label className="label">Nouveau point</label><input name="name" className="field" placeholder="Ex : Gare de Juvisy" /></div>
             <div><label className="label">Adresse</label><input name="address" className="field" /></div>
             <div><label className="label">Précisions</label><input name="details" className="field" /></div>
-            <button className="btn-sunset rounded-full px-5 py-2.5 text-sm font-bold">Ajouter</button>
+            <button className="btn-lime rounded-full px-5 py-2.5 text-sm font-bold">Ajouter</button>
           </form>
         </div>
       </Card>

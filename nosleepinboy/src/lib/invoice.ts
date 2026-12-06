@@ -15,9 +15,10 @@ export async function invoicePdf(b: Booking, s: Settings, kind: "invoice" | "cre
   const page = pdf.addPage([595.28, 841.89]); // A4
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const pink = rgb(1, 0.18, 0.53);
-  const ink = rgb(0.1, 0.08, 0.2);
-  const grey = rgb(0.42, 0.4, 0.5);
+  const lime = rgb(0.608, 0.765, 0.294);
+  const limeDark = rgb(0.36, 0.5, 0.12);
+  const ink = rgb(0.04, 0.05, 0.045);
+  const grey = rgb(0.45, 0.48, 0.46);
 
   const text = (p: PDFPage, t: string, x: number, y: number, size = 10, f: PDFFont = font, color = ink) =>
     p.drawText(clean(t), { x, y, size, font: f, color });
@@ -29,9 +30,9 @@ export async function invoicePdf(b: Booking, s: Settings, kind: "invoice" | "cre
   const amount = isCredit ? b.refunded_cents : b.price_cents;
   const issued = isCredit ? (b.cancelled_at ?? new Date().toISOString()) : (b.paid_at ?? b.created_at);
 
-  page.drawRectangle({ x: 0, y: 821.89, width: 595.28, height: 20, color: pink });
-  text(page, s.businessName.toUpperCase(), 50, 780, 22, bold, ink);
-  text(page, isCredit ? "AVOIR" : "FACTURE", 50, 752, 13, bold, pink);
+  page.drawEllipse({ x: 72, y: 790, xScale: 22, yScale: 17, color: lime });
+  text(page, s.businessName.toLowerCase(), 102, 776, 15, font, ink);
+  text(page, isCredit ? "AVOIR" : "FACTURE", 50, 742, 20, bold, limeDark);
   right(page, `N° ${number ?? "-"}`, 545, 780, 12, bold);
   right(page, `Date : ${paris(issued).toFormat("dd/MM/yyyy")}`, 545, 764, 10);
   if (isCredit && b.invoice_number) right(page, `Réf. facture : ${b.invoice_number}`, 545, 750, 10);
@@ -64,7 +65,7 @@ export async function invoicePdf(b: Booking, s: Settings, kind: "invoice" | "cre
 
   // Tableau
   y = Math.min(y, yc) - 30;
-  page.drawRectangle({ x: 50, y: y - 6, width: 495, height: 22, color: rgb(0.96, 0.94, 0.99) });
+  page.drawRectangle({ x: 50, y: y - 6, width: 495, height: 22, color: lime });
   text(page, "Désignation", 58, y, 9, bold);
   right(page, "Montant", 537, y, 9, bold);
   y -= 28;
@@ -86,7 +87,7 @@ export async function invoicePdf(b: Booking, s: Settings, kind: "invoice" | "cre
   page.drawLine({ start: { x: 50, y }, end: { x: 545, y }, thickness: 0.6, color: grey });
   y -= 22;
   text(page, isCredit ? "Total remboursé" : "Total payé", 350, y, 11, bold);
-  right(page, `${isCredit ? "-" : ""}${euros(amount)}`, 537, y, 13, bold, pink);
+  right(page, `${isCredit ? "-" : ""}${euros(amount)}`, 537, y, 13, bold, limeDark);
   y -= 16;
   right(page, s.vatMention, 537, y, 9, font, grey);
   y -= 30;

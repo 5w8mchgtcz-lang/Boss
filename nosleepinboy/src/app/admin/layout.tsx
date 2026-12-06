@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <div className="flex items-center gap-3">
               <Logo />
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-soft">Admin</span>
-              {isDemo() && <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-night">DÉMO</span>}
+              {isDemo() && <span className="rounded-full bg-lime px-2.5 py-0.5 text-xs font-bold text-night">DÉMO</span>}
             </div>
             <nav className="flex flex-wrap items-center gap-1 text-sm">
               {[

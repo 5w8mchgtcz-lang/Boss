@@ -20,13 +20,13 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
   if (!me) {
     return (
       <div className="mx-auto max-w-md px-5 py-20">
-        <div className="glass rounded-[2rem] p-8">
+        <div className="card rounded-[2rem] p-8">
           <h1 className="font-display text-4xl">Mon espace</h1>
           <p className="mt-2 text-sm text-soft">
             Ton compte est créé automatiquement lors de ta première réservation. Pas de mot de passe : on t'envoie un lien de connexion par email.
           </p>
           {sp.erreur === "lien" && (
-            <p className="mt-4 rounded-xl border border-pink/40 bg-pink/10 px-3 py-2 text-sm text-pink">
+            <p className="mt-4 rounded-xl border border-danger/50 bg-danger/10 px-3 py-2 text-sm text-danger">
               Ce lien est expiré ou déjà utilisé. Demandes-en un nouveau.
             </p>
           )}
@@ -46,18 +46,18 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
     <div className="mx-auto max-w-3xl px-5 py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.25em] text-pink">Mon espace</p>
+          <p className="eyebrow">[ Mon espace ]</p>
           <h1 className="font-display mt-1 text-5xl">Salut {me.first_name ?? ""} 👋</h1>
           <p className="text-sm text-soft">{me.email}</p>
         </div>
         <div className="flex gap-3">
-          <Link href="/reserver" className="btn-sunset rounded-full px-5 py-2.5 text-sm font-bold">Nouvelle réservation</Link>
-          <form action={logout}><button className="glass rounded-full px-5 py-2.5 text-sm">Déconnexion</button></form>
+          <Link href="/reserver" className="btn-lime rounded-full px-5 py-2.5 text-sm font-bold">Nouvelle réservation</Link>
+          <form action={logout}><button className="card rounded-full px-5 py-2.5 text-sm">Déconnexion</button></form>
         </div>
       </div>
 
       {sp.annulee && (
-        <p className="mt-6 rounded-2xl border border-cyan/30 bg-cyan/10 px-5 py-3 text-sm text-cyan">
+        <p className="mt-6 rounded-2xl border border-lime/30 bg-lime/10 px-5 py-3 text-sm text-lime">
           Réservation {sp.annulee} annulée. Le remboursement éventuel arrive sous 5 à 10 jours sur ta carte.
         </p>
       )}
@@ -67,7 +67,7 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
         {bookings.map((b) => {
           const policy = refundPolicy(b.start_at, b.price_cents, s);
           return (
-            <article key={b.id} className="glass rounded-[1.75rem] p-6">
+            <article key={b.id} className="card rounded-[1.75rem] p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-bold">{b.ref}</p>
                 <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">{STATUS_LABELS[b.status] ?? b.status}</span>
@@ -83,13 +83,13 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
                 {b.invoice_number && <a href={`/facture/${b.ref}`} className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/15">📄 Facture</a>}
                 {b.credit_note_number && <a href={`/facture/${b.ref}?type=avoir`} className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/15">📄 Avoir</a>}
                 {b.deposit_status === "action_required" && b.deposit_token && (
-                  <a href={`/caution/${b.deposit_token}`} className="btn-sunset rounded-full px-4 py-2 font-bold">Valider ma caution</a>
+                  <a href={`/caution/${b.deposit_token}`} className="btn-lime rounded-full px-4 py-2 font-bold">Valider ma caution</a>
                 )}
                 {b.status === "confirmed" && (
                   <form action={cancelMyBooking}>
                     <input type="hidden" name="ref" value={b.ref} />
                     <ConfirmButton
-                      className="rounded-full border border-pink/40 px-4 py-2 text-pink hover:bg-pink/10"
+                      className="rounded-full border border-danger/50 px-4 py-2 text-danger hover:bg-danger/10"
                       message={`Annuler la réservation ${b.ref} ? Remboursement : ${euros(policy.cents)} (${policy.percent} %).`}
                     >
                       Annuler ({policy.percent > 0 ? `remboursé ${euros(policy.cents)}` : "non remboursable"})
