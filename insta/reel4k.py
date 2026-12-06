@@ -32,6 +32,7 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 # mode : "full" = plan entier ; "crop" = recadré (fenêtre CROP du rush) ; "broll" = fenêtre B-roll (<clips>/<clip>.mp4|.png)
 CROP = (0, 0, 0)
 SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
+RETIME = {}                                                                # plan["retime"] : {indice du mot: [début, fin]} quand whisper se trompe sur les temps (parole rapide, bégaiement)
 LAYOUT = dict(sub_y=1010 / 1920, handle_y=1 - 330 / 1920, key=1.0)   # key : force de la key light (baisser si le visage est déjà éclairé)              # hauteur des sous-titres et de la signature (fraction de l'image)
 FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}                    # visage par défaut dans le rush (fraction), remplacé par plan["face"]
 CTA_T = 0.0
@@ -46,14 +47,14 @@ def plan_flag(k, default=False): return bool(PLAN_RAW.get(k, default))
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
-    global CROP, SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
+    global CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
     P = json.load(open(path)); PLAN_RAW.clear(); PLAN_RAW.update(P)
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
         if "kill" in g: g["kill"] = [tuple(r) for r in g["kill"]]
     W0 = P.get("crop")
     CROP = tuple(W0) if W0 else (0, 0, SW)
-    FIX = {int(k): v for k, v in P.get("fix", {}).items()}
+    FIX = {int(k): v for k, v in P.get("fix", {}).items()}; RETIME = {int(k): v for k, v in P.get("retime", {}).items()}
     hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
     CTA = dict(top="commente", word="PROTOCOLE", bottom="je t'envoie le guide", y=1010 / 1920); CTA.update(P.get("cta", {}))
     LAYOUT.update(P.get("layout", {}))
@@ -61,6 +62,11 @@ def load_plan(path):
     EMPH = tuple(P.get("emph", ())); WORD_SFX = P.get("word_sfx", {})
     MUSIC = dict(file="music.aac", start=0.0, gain=0.26); MUSIC.update(P.get("music", {}))
     OLD_SUBS = P.get("old_subs", [])
+
+
+def apply_retime(words):
+    for i, (a, b) in RETIME.items(): words[i][1], words[i][2] = a, b
+    return words
 
 
 def probe_size(src):
@@ -555,7 +561,7 @@ def render(args):
     probe_size(args.src); load_plan(args.plan)
     if args.sr and SW >= 800:
         print(f"rush {SW}x{SH} : déjà net, agrandissement IA inutile (désactivé)"); args.sr = None
-    words = json.load(open(args.words)); F = Fonts(args.fonts)
+    words = apply_retime(json.load(open(args.words))); F = Fonts(args.fonts)
     OLD.update(F=F, words=words)
     VOICE.append(voice_clean(args.src))                                # voix débruitée (cache), partagée avec build_audio
     if not plan_flag("nosnap"):

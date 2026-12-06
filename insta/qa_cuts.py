@@ -12,7 +12,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("words"); ap.add_argument("--plan", required=True); ap.add_argument("--rnn"); ap.add_argument("--model", default="medium"); ap.add_argument("--raw", action="store_true", help="voix brute (comparer avec le débruitage)")
 args = ap.parse_args()
 R.probe_size(args.src); R.load_plan(args.plan)
-words = json.load(open(args.words)); VC = R.voice_clean(args.src); V = R.dec(args.src) if args.raw else VC
+words = R.apply_retime(json.load(open(args.words))); VC = R.voice_clean(args.src); V = R.dec(args.src) if args.raw else VC
 if not R.plan_flag("nosnap"): R.snap_cuts(R.voice_detect(args.src, args.rnn), words, len(VC) / R.SR)      # mêmes coupes que le Reel, quelle que soit la voix testée
 from faster_whisper import WhisperModel
 m = WhisperModel(args.model, device="cpu", compute_type="int8")

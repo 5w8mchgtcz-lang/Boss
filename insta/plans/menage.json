@@ -1,5 +1,5 @@
 {
- "_note": "Reel « Les gars, faites le ménage » (cuisine, selfie de haut, fond clair). Rush 720x1280 : agrandissement IA (--sr). Visage grand et haut dans le cadre : z modéré, sous-titres sous le menton (sub_y 0.765), CTA sur le sweat noir en bas (cta.y 0.68), key 0.6.",
+ "_note": "Reel « Les gars, faites le ménage » (cuisine, selfie de haut, fond clair). Transcription whisper large-v3 avec vocabulaire (tr_l3) : le modèle medium se trompait sur l'argot. Rush 720x1280 : agrandissement IA (--sr). Visage grand et haut dans le cadre : z modéré, sous-titres sous le menton (sub_y 0.765), CTA sur le sweat noir en bas (cta.y 0.71), key 0.6.",
  "face": [
   0.5,
   0.37
@@ -12,9 +12,9 @@
  "segs": [
   {
    "a": 0.0,
-   "b": 2.0,
+   "b": 1.88,
    "mode": "full",
-   "z": 1.08,
+   "z": 1.1,
    "w": [
     0,
     7
@@ -22,165 +22,178 @@
    "_txt": "Les gars, faites le ménage pour vos meufs."
   },
   {
-   "a": 5.26,
-   "b": 7.96,
-   "mode": "full",
-   "z": 1.12,
-   "w": [
-    18,
-    29
-   ],
-   "_txt": "parce que n'oubliez pas que vous payez pas le loyer entièrement"
-  },
-  {
-   "a": 7.96,
-   "b": 10.08,
+   "a": 4.78,
+   "b": 7.28,
    "mode": "full",
    "z": 1.18,
    "w": [
-    30,
-    36
+    18,
+    30
    ],
-   "_txt": "vous payez pas à manger pour elles"
+   "_txt": "parce que n'oubliez pas que vous ne payez pas le loyer entièrement,"
   },
   {
-   "a": 11.58,
-   "b": 13.46,
+   "a": 7.5,
+   "b": 9.34,
    "mode": "full",
-   "z": 1.06,
+   "z": 1.24,
    "w": [
-    43,
-    50
+    31,
+    38
    ],
-   "_txt": "donc au moins un minimum, faites le ménage"
+   "_txt": "vous ne payez pas à manger pour elles,"
   },
   {
-   "a": 13.46,
-   "b": 16.06,
-   "mode": "full",
-   "z": 1.14,
-   "w": [
-    51,
-    62
-   ],
-   "_txt": "moi je fais le ménage les gars, déjà rien que pour moi"
-  },
-  {
-   "a": 19.02,
-   "b": 22.64,
+   "a": 9.42,
+   "b": 11.16,
    "mode": "full",
    "z": 1.08,
    "w": [
-    80,
-    88
+    39,
+    42
    ],
-   "_txt": "mais toi déjà t'es broke en plus, frère"
+   "_txt": "et vous êtes éteints,"
   },
   {
-   "a": 22.64,
-   "b": 24.16,
-   "mode": "full",
-   "z": 1.2,
-   "w": [
-    89,
-    94
-   ],
-   "_txt": "hygiéniquement, c'est pas ça"
-  },
-  {
-   "a": 26.3,
-   "b": 29.16,
-   "mode": "full",
-   "z": 1.1,
-   "w": [
-    101,
-    106
-   ],
-   "_txt": "tu rentres sur le canapé, frère"
-  },
-  {
-   "a": 29.16,
-   "b": 32.0,
+   "a": 11.24,
+   "b": 13.34,
    "mode": "full",
    "z": 1.16,
    "w": [
-    107,
-    115
+    43,
+    52
    ],
-   "_txt": "non non mon frère, t'es pas un conquérant"
+   "_txt": "les gars, donc au moins, un minimum, faites le ménage."
   },
   {
-   "a": 32.0,
-   "b": 34.96,
+   "a": 13.38,
+   "b": 15.58,
    "mode": "full",
-   "z": 1.06,
+   "z": 1.2,
    "w": [
-    116,
-    123
+    53,
+    64
    ],
-   "_txt": "t'es un petit frérot, fais le ménage"
+   "_txt": "Moi, je fais le ménage, les gars. Déjà, rien que pour moi,"
   },
   {
-   "a": 34.96,
-   "b": 37.42,
-   "mode": "full",
-   "z": 1.14,
-   "w": [
-    124,
-    135
-   ],
-   "_txt": "commence déjà par faire le ménage, ça c'est la base"
-  },
-  {
-   "a": 39.5,
-   "b": 42.12,
+   "a": 18.48,
+   "b": 21.8,
    "mode": "full",
    "z": 1.08,
    "w": [
-    141,
-    150
+    82,
+    90
    ],
-   "_txt": "frangin, aide ta meuf à faire le ménage comme ça"
+   "_txt": "Mais toi, déjà, tu es broke, en plus, frère,"
   },
   {
-   "a": 42.12,
-   "b": 44.38,
+   "a": 21.92,
+   "b": 23.92,
    "mode": "full",
-   "z": 1.18,
+   "z": 1.22,
    "w": [
-    151,
-    160
+    91,
+    97
    ],
-   "_txt": "ça fait comme une petite activité, comme une petite date"
+   "_txt": "hygiéniquement parlant, ce n'est pas ça,"
   },
   {
-   "a": 44.38,
-   "b": 46.32,
-   "mode": "full",
-   "z": 1.1,
-   "w": [
-    161,
-    170
-   ],
-   "_txt": "t'as même pas besoin de l'amener en date,"
-  },
-  {
-   "a": 46.32,
-   "b": 50.0,
+   "a": 26.04,
+   "b": 28.5,
    "mode": "full",
    "z": 1.12,
    "w": [
-    171,
+    104,
+    109
+   ],
+   "_txt": "tu rentres sur le canapé, frère.",
+   "nosnap": true
+  },
+  {
+   "a": 29.0,
+   "b": 31.58,
+   "mode": "full",
+   "z": 1.2,
+   "w": [
+    110,
+    119
+   ],
+   "_txt": "Mais non, mon frère, tu n'es pas un conquérant,"
+  },
+  {
+   "a": 32.88,
+   "b": 34.6,
+   "mode": "full",
+   "z": 1.1,
+   "w": [
+    120,
+    127
+   ],
+   "_txt": "t'es un petit frérot, fais le ménage, (le bégaiement « t'es pas le… » est coupé)",
+   "nosnap": true
+  },
+  {
+   "a": 34.66,
+   "b": 36.86,
+   "mode": "full",
+   "z": 1.18,
+   "w": [
+    128,
+    138
+   ],
+   "_txt": "commence déjà par faire le ménage, ça c'est la base."
+  },
+  {
+   "a": 39.3,
+   "b": 41.68,
+   "mode": "full",
+   "z": 1.08,
+   "w": [
+    144,
+    153
+   ],
+   "_txt": "frangin, aide ta meuf à faire le ménage, comme ça,"
+  },
+  {
+   "a": 41.74,
+   "b": 44.06,
+   "mode": "full",
+   "z": 1.2,
+   "w": [
+    154,
+    163
+   ],
+   "_txt": "ça fait comme une petite activité, comme un petit date."
+  },
+  {
+   "a": 44.26,
+   "b": 45.78,
+   "mode": "full",
+   "z": 1.12,
+   "w": [
+    164,
     174
    ],
-   "_txt": "t'économises des détails. + CTA (dernière image tenue)",
-   "cta": 47.3
+   "_txt": "tu n'as même pas besoin de l'amener en date,"
+  },
+  {
+   "a": 45.96,
+   "b": 49.4,
+   "mode": "full",
+   "z": 1.16,
+   "w": [
+    175,
+    178
+   ],
+   "_txt": "tu économises des détails. + CTA (dernière image tenue)",
+   "cta": 46.8
   }
  ],
  "fix": {
-  "90": "",
-  "126": "par",
-  "127": ""
+  "87": "broke,",
+  "120": "t",
+  "121": "'es"
  },
  "hook": {
   "tag": "CUISINE · MESSAGE AUX GARS",
@@ -208,6 +221,7 @@
   "loyer",
   "entièrement",
   "manger",
+  "éteints",
   "minimum",
   "broke",
   "hygién",
@@ -215,10 +229,10 @@
   "conquérant",
   "frérot",
   "base",
+  "frangin",
   "activité",
   "date",
-  "détails",
-  "éteints"
+  "détails"
  ],
  "word_sfx": {
   "loyer": {
@@ -236,5 +250,27 @@
   "file": "music.aac",
   "start": 18.95,
   "gain": 0.24
+ },
+ "retime": {
+  "120": [
+   32.9,
+   32.98
+  ],
+  "121": [
+   32.98,
+   33.06
+  ],
+  "122": [
+   33.06,
+   33.2
+  ],
+  "123": [
+   33.2,
+   33.36
+  ],
+  "124": [
+   33.42,
+   33.88
+  ]
  }
 }
