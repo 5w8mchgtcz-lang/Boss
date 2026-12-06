@@ -19,6 +19,8 @@ from html import escape as e
 import cv2
 from PIL import Image
 
+from veille import categorie
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
@@ -59,7 +61,7 @@ def fiche(r, f, img):
 <article class="fiche">
   <a class="vig" href="{e(r["url"])}">{f'<img src="{img}" alt="Début de la vidéo de @{e(r["compte"])}">' if img else ""}</a>
   <div class="corps">
-    <p class="meta"><a href="{e(r["url"])}">@{e(r["compte"])}</a> · {nb(r["likes"])} j'aime · {nb(r["vues"])} vues{f" · {r['duree']:.0f} s" if r["duree"] else ""}</p>
+    <p class="meta"><b class="cat">{e(r.get("categorie") or "")}</b> · <a href="{e(r["url"])}">@{e(r["compte"])}</a> · {nb(r["likes"])} j'aime · {nb(r["vues"])} vues{f" · {r['duree']:.0f} s" if r["duree"] else ""}</p>
     <p class="lab">Sujet</p><p class="sujet">{e(f.get("sujet", ""))}</p>
     <p class="lab">Hook</p><h3>{e(f.get("hook", ""))}</h3>
     <p class="lab">Scénario</p><ol>{etapes}</ol>
@@ -79,7 +81,12 @@ def main():
     j = dt.date.fromisoformat(a.date)
     jour = f"{JOURS[j.weekday()]} {j.day} {MOIS[j.month - 1]}"
     reels = R["reels"]
+    for r in reels:  # anciens fichiers sans catégorie
+        if "categorie" not in r:
+            r["categorie"] = categorie({"caption": r["legende"], "hashtags": r["hashtags"]})
+    reels = [r for r in reels if r["categorie"] and r["code"] not in F.get("_ecartes", [])]
 
+    F = {k: v for k, v in F.items() if not k.startswith("_")}
     fiches = "".join(fiche(r, F[r["code"]], vignette(os.path.join(out, "videos", r["code"] + ".mp4")))
                      for r in reels if r["code"] in F)
     autres = [r for r in reels if r["code"] not in F]
@@ -111,7 +118,7 @@ h1{{font-size:clamp(30px,4.6vw,48px)}}
 .vig img{{width:100%;display:block;border-radius:6px;background:#000}}
 .meta{{margin:0 0 6px;color:var(--mut);font-size:15px}}
 .lab{{margin:16px 0 2px;font-size:13px;font-weight:800;color:var(--red)}}
-.sujet{{margin:0;font-weight:600}}
+.cat{{color:var(--red)}}.sujet{{margin:0;font-weight:600}}
 h3{{font-size:clamp(22px,2.8vw,30px)}}
 ol{{margin:4px 0 0;padding-left:1.3em}}li{{margin:5px 0}}
 .cta{{margin:0;font-weight:700}}
@@ -121,8 +128,8 @@ footer{{color:var(--mut);font-size:14px}}
 </style></head><body>
 <header class="band">
   <p class="date">Veille Reels · {jour}</p>
-  <h1>{len(F)} Reels viraux à refaire aujourd'hui</h1>
-  <p class="intro">Publiés depuis moins de {R["fenetre_jours"]} jours dans ta niche, plus de {nb(R["seuil_likes"])} j'aime. Pour chacun : le sujet, le hook, le scénario et l'appel à l'action.</p>
+  <h1>{sum(r["code"] in F for r in reels)} Reel{"s" if sum(r["code"] in F for r in reels) > 1 else ""} viral{"aux" if sum(r["code"] in F for r in reels) > 1 else ""} à refaire aujourd'hui</h1>
+  <p class="intro">Tutos sur Claude et les outils d'IA, conseils de motivation : de vraies personnes, aucune vidéo générée par IA. Publiés depuis moins de {R["fenetre_jours"]} jours, plus de {nb(R["seuil_likes"])} j'aime. Pour chacun : le sujet, le hook, le scénario et l'appel à l'action.</p>
 </header>
 <main class="band">{fiches or "<p>Aucun Reel décortiqué aujourd'hui.</p>"}</main>
 {f'<section class="band"><p class="lab">Aussi viraux, vidéo non récupérée</p><ul class="autres">{lignes}</ul></section>' if lignes else ""}

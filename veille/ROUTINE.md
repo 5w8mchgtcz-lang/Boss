@@ -4,7 +4,10 @@ Page à mettre à jour : artifact « Veille Reels du matin », slug `96bbae21-53
 Elle doit être publiée **avant 8 h (heure de Paris)**.
 
 ## Pour qui
-Lucas, créateur qui débute sur Instagram (Reels uniquement), niche business en ligne, éducation, lifestyle, motivation.
+Lucas, créateur qui débute sur Instagram (Reels uniquement). Il veut **uniquement** :
+- des tutos sur Claude AI et les outils d'IA ;
+- des conseils de motivation ;
+tournés par de **vraies personnes**. **Jamais de vidéos générées par IA** (animations, personnages IA).
 Il filme à l'iPhone, sans autre matériel pour l'instant (micro-cravate conseillé), lumière naturelle, export 4K.
 Public francophone. Il génère aussi des images et vidéos par IA (Higgsfield, Muapi).
 
@@ -24,6 +27,8 @@ Public francophone. Il génère aussi des images et vidéos par IA (Higgsfield, 
    - `scenario` : les étapes dans l'ordre, une ligne chacune, avec le contenu réel (arguments, répliques, chute) ;
    - `cta` : l'appel à l'action exact (abonne-toi, commente, lien en bio…) ou « Aucun » s'il n'y en a pas.
    Aucun chiffre ni réplique inventés : seulement ce qui est dans la vidéo.
+   Si les planches montrent une vidéo générée par IA, ou un sujet qui n'est ni un tuto IA ni un conseil de motivation,
+   ne pas faire de fiche et mettre son code dans la liste `"_ecartes"` de fiches.json (il disparaît de la page).
 7. Page : `python3 veille/page.py` → `veille/out/<date>/index.html`.
 8. Publier : `get_artifact` sur le slug pour la version en ligne, puis `publish_files` avec
    `[{"as": "index.html", "path": "<chemin absolu>"}]`, `slug`, `base_version`, `label` = la date

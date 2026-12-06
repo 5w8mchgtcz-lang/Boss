@@ -1,18 +1,18 @@
 {
-  "_aide": "Réglages de la veille Reels. Modifie les listes librement ; les comptes trouvés automatiquement s'ajoutent tout seuls dans la mémoire Apify.",
+  "_aide": "Réglages de la veille Reels : tutos sur Claude / les IA et conseils de motivation, par de vraies personnes (pas de vidéos générées par IA). Les comptes trouvés automatiquement s'ajoutent dans la mémoire Apify ; comptes_exclus les écarte.",
   "hashtags": [
-    "businessenligne",
-    "argentenligne",
-    "entrepreneuriat",
-    "entrepreneurfrancais",
-    "developpementpersonnel",
+    "claudeai",
+    "chatgpt",
+    "intelligenceartificielle",
+    "outilsia",
+    "iafrancais",
+    "aitools",
+    "chatgpttips",
     "motivationfr",
-    "libertefinanciere",
-    "culturegenerale",
-    "onlinebusiness",
-    "entrepreneurmindset",
-    "sidehustle",
-    "lifestyleentrepreneur"
+    "developpementpersonnel",
+    "mindset",
+    "motivation",
+    "selfimprovement"
   ],
   "comptes_manuels": [],
   "reels_par_hashtag": 25,
@@ -23,5 +23,11 @@
   "comptes_suivis_max": 20,
   "reels_par_compte": 4,
   "videos_a_analyser": 10,
-  "budget_max_usd_par_jour": 1.6
+  "budget_max_usd_par_jour": 1.6,
+  "comptes_exclus": [
+    "bharathfx1",
+    "aidylikestech",
+    "neuronvisuals",
+    "buildwithyamato"
+  ]
 }

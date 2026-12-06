@@ -81,6 +81,27 @@ def langue(texte):
     return "FR" if sum(m in MOTS_FR for m in mots) / len(mots) > 0.08 else "EN"
 
 
+THEME = "tutos-ia-et-motivation"
+# Thèmes voulus : tutos sur Claude / les outils d'IA, ou conseils de motivation, par de vraies personnes.
+GENERE_PAR_IA = re.compile(r"ai ?animation|ai ?art\b|ai ?generated|g[ée]n[ée]r[ée]e? (par|avec) (l'?)?ia|ai ?video|ai ?film|ai ?short|ai ?story|ai ?character|"
+                           r"#animation|#3danimation|midjourney|higgsfield|kling|#sora|veo ?3|runway|hailuo|seedance|made with ai", re.I)
+THEME_IA = re.compile(r"\b(claude ?(ai|code)|anthropic|chat ?gpt|gpt|openai|gemini|copilot|perplexity|prompts?|(?-i:IA|AI)|#ia|#ai|intelligence artificielle|"
+                      r"artificial intelligence|automatisation|automation|n8n|agent ia|ai agent|aitools|outilsia|chatgpttips|claudeai)\b", re.I)
+THEME_MOTIV = re.compile(r"motivation|mindset|discipline|d[ée]veloppement ?personnel|self ?improvement|personal ?development|conseils?|habitudes?|"
+                         r"\bhabits?\b|succ[eè]s|success|r[ée]ussi|confiance|procrastin|objectifs?|\bgoals?\b|mental|grind|ambition", re.I)
+
+
+def categorie(x):
+    texte = (x.get("caption") or "") + " " + " ".join("#" + h for h in (x.get("hashtags") or []))
+    if GENERE_PAR_IA.search(texte):
+        return None
+    if THEME_IA.search(texte):
+        return "Tuto IA"
+    if THEME_MOTIV.search(texte):
+        return "Motivation"
+    return None
+
+
 def normaliser(x, source):
     ts = x.get("timestamp")
     if not ts:
@@ -108,6 +129,7 @@ def normaliser(x, source):
         "langue": langue(x.get("caption")),
         "likes_par_heure": round(likes / heures) if likes else None,
         "source": source,
+        "categorie": categorie(x),
     }
 
 
@@ -125,6 +147,8 @@ def main():
 
     sid = store_id()
     mem = lire_memoire(sid)
+    if mem.get("theme") != THEME:  # thème changé : on repart de zéro sur les comptes suivis
+        mem["comptes"], mem["theme"] = {}, THEME
     depuis = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=cfg["fenetre_jours"]))
 
     # 1. Hashtags
@@ -163,6 +187,8 @@ def main():
 
     # 3. Filtre
     def explose(r):
+        if not r.get("categorie") or r["compte"] in cfg.get("comptes_exclus", []):
+            return False
         if dt.datetime.fromisoformat(r["publie"].replace("Z", "+00:00")) < depuis or r["type"] not in ("Video", None):
             return False
         if r["likes"] is not None:
