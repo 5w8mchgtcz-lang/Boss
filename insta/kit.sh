@@ -17,6 +17,8 @@ M="$D/sr/realesr-general-x4v3.onnx"                                          # R
 R="$D/sr/rnnoise.rnnn"                                                        # RNNoise (somnolent-hogwash) : repère les silences de la voix pour recaler les coupes
 [ -s "$R" ] || curl -sSL -m 60 -o "$R" "https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn"
 [ -s "$M" ] || curl -sSL -m 120 -o "$M" "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx"
+T="$D/sr/modnet.onnx"                                                         # MODNet (détourage du sujet, look "pro")
+[ -s "$T" ] || curl -sSL -m 120 -o "$T" "https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx"
 
 echo "prêt : $D"
 missing=""

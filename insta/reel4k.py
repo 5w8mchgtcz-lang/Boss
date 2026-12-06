@@ -32,6 +32,7 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 # mode : "full" = plan entier ; "crop" = recadré (fenêtre CROP du rush) ; "broll" = fenêtre B-roll (<clips>/<clip>.mp4|.png)
 CROP = (0, 0, 0)
 SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
+LOOK, PLAIN, PUSH = "studio", False, 0.025                                      # plan["look"] : "pro" = fond flouté sombre + sujet détouré ; "plain" : version sans montage ; "push" : push-in continu
 RETIME = {}                                                                # plan["retime"] : {indice du mot: [début, fin]} quand whisper se trompe sur les temps (parole rapide, bégaiement)
 LAYOUT = dict(sub_y=1010 / 1920, handle_y=1 - 330 / 1920, key=1.0)   # key : force de la key light (baisser si le visage est déjà éclairé)              # hauteur des sous-titres et de la signature (fraction de l'image)
 FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}                    # visage par défaut dans le rush (fraction), remplacé par plan["face"]
@@ -47,13 +48,14 @@ def plan_flag(k, default=False): return bool(PLAN_RAW.get(k, default))
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
-    global CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
+    global LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
     P = json.load(open(path)); PLAN_RAW.clear(); PLAN_RAW.update(P)
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
         if "kill" in g: g["kill"] = [tuple(r) for r in g["kill"]]
     W0 = P.get("crop")
     CROP = tuple(W0) if W0 else (0, 0, SW)
+    LOOK, PLAIN, PUSH = P.get("look", "studio"), bool(P.get("plain")), float(P.get("push", 0.025))
     FIX = {int(k): v for k, v in P.get("fix", {}).items()}; RETIME = {int(k): v for k, v in P.get("retime", {}).items()}
     hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
     CTA = dict(top="commente", word="PROTOCOLE", bottom="je t'envoie le guide", y=1010 / 1920); CTA.update(P.get("cta", {}))
@@ -98,6 +100,7 @@ def pick_transitions(tl):
     (pas les 3 dernières, pas deux fois la même famille d'affilée)."""
     import random
     rng = random.Random(len(tl) * 7 + 3); out = {}; hist = []
+    if PLAIN: return {round(g["t0"], 3): "none" for g in tl[1:]}
     for i, g in enumerate(tl[1:], 1):
         b = (tl[i - 1]["mode"] == "broll") != (g["mode"] == "broll"); k = g.get("tr")
         if not k:
@@ -153,6 +156,7 @@ def trans_fx(k, im, ue, sg, rng):
 # ------------------------------------------------------------------ timeline du Reel
 def emph_times(tl, disp):
     """mots forts -> zoom sec + bruitage ; jamais collé à une coupe, au moins 0,7 s entre deux."""
+    if PLAIN: return []
     cuts = [g["t0"] for g in tl[1:]]; out = []
     for w, a, b in disp:
         k = w.lower().strip(".,!?'")
@@ -356,6 +360,30 @@ def view_matrix(mode, z, face):
     return np.float32([[PW / w2, 0, -(cx - w2 / 2) * PW / w2], [0, PH / h2, -(cy - h2 / 2) * PH / h2]])
 
 
+# ------------------------------------------------------------------ détourage du sujet (MODNet, portrait matting, ONNX) pour le look « pro »
+_MM = {}
+
+
+def get_matte(fr, path):
+    """canal alpha du sujet (0..1, résolution du rush). Garde le corps et les mains, retire les taches parasites (plafond, meubles)."""
+    if "s" not in _MM:
+        import onnxruntime as ort
+        o = ort.SessionOptions(); o.intra_op_num_threads = int(os.environ.get("SR_THREADS", "2"))
+        _MM["s"] = ort.InferenceSession(path, o, providers=["CPUExecutionProvider"])
+    h, w = fr.shape[:2]; sc = 512 / min(h, w); nh, nw = int(round(h * sc / 32) * 32), int(round(w * sc / 32) * 32)
+    x = (cv2.resize(fr, (nw, nh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0 - 0.5) / 0.5
+    s = _MM["s"]; a = s.run(None, {s.get_inputs()[0].name: x.transpose(2, 0, 1)[None]})[0][0, 0]
+    a = np.clip(cv2.resize(a, (w, h), interpolation=cv2.INTER_LINEAR), 0, 1)
+    n, lab, st, cen = cv2.connectedComponentsWithStats((a > 0.5).astype(np.uint8), connectivity=8)
+    if n > 2:
+        big = 1 + int(np.argmax(st[1:, 4])); keep = np.zeros(n, bool); keep[big] = True
+        for k in range(1, n):
+            if st[k, 4] >= 0.08 * st[big, 4] and cen[k][1] > 0.30 * h: keep[k] = True        # une main séparée du corps reste nette ; les taches du haut non
+        m = cv2.dilate(keep[lab].astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32)
+        a = a * cv2.GaussianBlur(m, (0, 0), 3)
+    return a
+
+
 # ------------------------------------------------------------------ super-résolution (Real-ESRGAN general x4v3, ONNX, CPU)
 _SRM = {}
 
@@ -480,7 +508,26 @@ def radial(cx, cy, rx, ry):
 VIG = np.clip(1.0 - 0.55 * (((XX - PW / 2) / (PW * 0.75)) ** 2 + ((YY - PH * 0.45) / (PH * 0.70)) ** 2), 0.35, 1.0)
 
 
-def studio_light(im, face_px, key=1.0):
+def pro_separate(x, a, fp, key):
+    """look « pro » : fond en flou d'objectif, sombre, avec bokeh chaud et halo doré derrière la tête ; sujet net, lumineux, avec un contre-jour doré sur le contour."""
+    lw = np.array([0.2126, 0.7152, 0.0722], np.float32); a = cv2.GaussianBlur(a, (0, 0), 1.2)
+    sm = lambda im: cv2.resize(im, (PW // 4, PH // 4), interpolation=cv2.INTER_AREA)
+    ws = sm(1 - a); r = PW * 0.022 / 4                                            # flou fort, calculé sans le sujet (pas de bavure sombre autour de la tête)
+    num = cv2.GaussianBlur(sm(x) * ws[..., None], (0, 0), r); den = cv2.GaussianBlur(ws, (0, 0), r)[..., None]
+    bg = cv2.resize(num / np.maximum(den, 1e-3), (PW, PH), interpolation=cv2.INTER_CUBIC)
+    bg = np.where(cv2.resize(den, (PW, PH))[..., None] > 0.02, bg, np.float32(0.2))
+    lum = (bg @ lw)[..., None]; bg = lum + (bg - lum) * 0.72                         # désaturé
+    hi = np.clip((lum - 0.50) / 0.50, 0, 1) ** 1.6
+    bg = bg * 0.36 + hi * np.array([1.0, 0.80, 0.50], np.float32) * 0.26              # sombre, hautes lumières = bokeh chaud
+    fx, fy = fp if fp is not None else (PW * 0.5, PH * 0.4)
+    bg = bg + radial(fx, fy - PH * 0.04, PW * 0.62, PH * 0.27)[..., None] * np.array([0.12, 0.08, 0.035], np.float32)   # halo doré
+    aa = a[..., None]; edge = np.clip(a - cv2.GaussianBlur(a, (0, 0), PW * 0.014), 0, 1) * 3.4
+    left = 0.5 + 0.5 * np.clip((fx - XX) / (PW * 0.30), -1, 1)
+    sub = x + (edge * (0.25 + 0.75 * left) * key)[..., None] * np.array([1.0, 0.72, 0.38], np.float32) * 0.55   # contre-jour doré
+    return sub * aa + bg * (1 - aa)
+
+
+def studio_light(im, face_px, key=1.0, matte=None):
     """key light chaude sur le visage, fill doux, décor qui tombe, bloom doré + reflets anamorphiques, noirs « nuit »."""
     x = im / 255.0
     if face_px is not None:
@@ -494,6 +541,7 @@ def studio_light(im, face_px, key=1.0):
         x = x + (rim * 0.05)[..., None] * np.array([1.0, 0.72, 0.38], np.float32) * np.clip(x.mean(2, keepdims=True) * 3, 0, 1)
         lc = cv2.GaussianBlur(x, (0, 0), PW * 0.012)                                # contraste local (clarté) sur le visage
         x = x + (x - lc) * (0.35 * k * key)[..., None]
+    if matte is not None: x = pro_separate(x, matte, face_px, key)
     x = x * VIG[..., None]
     lum = x @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     hi = np.clip((lum - 0.62) / 0.38, 0, 1) ** 1.5
@@ -598,21 +646,25 @@ def render(args):
             c = night_grade(cv2.warpAffine(c, M, (PW, PH), borderMode=cv2.BORDER_REFLECT))
             return studio_light(c, (PW * .5, PH * .45), key=0.3)
         fr = clean(raw[j], src_t, seg.get("kill", ()))
-        z = seg.get("z", 1.0) * (1.0 + 0.025 * (j / max(1, seg["n"])))          # léger push-in continu
+        z = seg.get("z", 1.0) * (1.0 + PUSH * (j / max(1, seg["n"])))          # léger push-in continu
         face = seg.get("face", FACE[mode]); fp = face_px(mode, z, face)
+        al = None
+        if LOOK == "pro" and args.matte:                                         # sujet détouré, mis dans la vue du plan
+            al = cv2.warpAffine(get_matte(fr, args.matte), view_matrix(mode, z, face), (PW, PH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         if not args.sr:
-            return studio_light(frame_view(fr, mode, z, face), fp, LAYOUT["key"])
+            return studio_light(frame_view(fr, mode, z, face), fp, LAYOUT["key"], al)
         M = view_matrix(mode, z, face); sr = super_res(fr, args.sr)            # rush agrandi x4 par IA
         sr2 = cv2.resize(sr, (sr.shape[1] // 2, sr.shape[0] // 2), interpolation=cv2.INTER_AREA)
         M2 = M.copy(); M2[:, :2] /= 2
         base = cv2.warpAffine(sr2, M2, (PW, PH), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
-        out = studio_light(base, fp, LAYOUT["key"])
+        out = studio_light(base, fp, LAYOUT["key"], al)
         if W != PW:                                                              # détails fins 4K pris dans l'image IA, à la lumière du plan
             M4 = M.copy(); M4[:, :2] /= 4; M4 *= W / PW
             hi = cv2.warpAffine(sr, M4, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
             det = hi - cv2.GaussianBlur(hi, (0, 0), 2.0)
             lum = lambda a: a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
             ratio = cv2.resize(np.clip((lum(out) + 6) / (lum(base) + 6), 0, 3), (W, H), interpolation=cv2.INTER_LINEAR)
+            if al is not None: ratio = ratio * (0.15 + 0.85 * cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR))      # le fond reste en flou d'objectif : pas de détails réinjectés
             DET[round(t, 4)] = det * ratio[..., None]
         return out
 
@@ -632,6 +684,7 @@ def render(args):
         return np.clip(im, 0, 255)
 
     def overlays(img, t, seg):
+        if PLAIN: return img                                                    # version sans montage : ni sous-titres, ni hook, ni CTA
         # sous-titres (un mot à la fois, pop) : même rendu que soustitres2.py, à l'échelle
         cy = LAYOUT["sub_y"] * H
         cta_on = seg.get("cta") is not None and t >= seg["cta"] + seg["shift"] - 0.05
@@ -711,7 +764,7 @@ def render(args):
     for i in range(len(tl)):
         if args.resume and os.path.exists(f"{args.out}.seg{i:02d}.mp4"): continue                  # plan déjà rendu (reprise après interruption)
         cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--plan", args.plan, "--seg", str(i)] + \
-              (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--rnn", args.rnn] if args.rnn else []) + (["--half"] if args.half else [])
+              (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--rnn", args.rnn] if args.rnn else []) + (["--matte", args.matte] if args.matte else []) + (["--half"] if args.half else [])
         procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
         while sum(p.poll() is None for p in procs) >= jobs: __import__("time").sleep(1)
     for p in procs: p.wait()
@@ -728,6 +781,7 @@ def render(args):
 
 # ------------------------------------------------------------------ son
 SR = 48000
+SFX_GAIN = 0.62
 
 
 def dec(path, ss=0.0, t=None):
@@ -834,8 +888,9 @@ def build_audio(args, tl, total, disp, out):
     V = VOICE[0] if VOICE else voice_clean(args.src)                   # voix débruitée (fontaine, vent, rue)
     for k, g in enumerate(tl):
         i0 = int(round(g["a"] * SR)); a = np.zeros(int(g["n"] / FPS * SR), np.float32); seg_a = V[i0:i0 + len(a)]; a[:len(seg_a)] = seg_a; f = int(0.012 * SR)
-        if not g.get("cont_prev"): a[:f] *= np.linspace(0, 1, f)                  # fondu 12 ms aux coupes (pas dans un plan contigu : son continu)
-        if not (k + 1 < len(tl) and tl[k + 1].get("cont_prev")): a[-f:] *= np.linspace(1, 0, f)
+        cont_in = k > 0 and abs(g["a"] - tl[k - 1]["b"]) < 0.01; cont_out = k + 1 < len(tl) and abs(tl[k + 1]["a"] - g["b"]) < 0.01
+        if not cont_in: a[:f] *= np.linspace(0, 1, f)                            # fondu 12 ms aux coupes (pas dans un plan contigu : son continu)
+        if not cont_out: a[-f:] *= np.linspace(1, 0, f)
         i = int(g["t0"] * SR); voice[i:i + len(a)] += a[: N - i]
     # voix : passe-haut, présence, compression douce
     voice = signal.sosfilt(signal.butter(2, 85, "hp", fs=SR, output="sos"), voice)
@@ -845,7 +900,7 @@ def build_audio(args, tl, total, disp, out):
     voice = np.tanh(voice * 1.2) * 0.85
     snd = lambda n: dec(f"{args.snd}/{n}.aac")
     S = {}
-    mus = dec(f"{args.snd}/{MUSIC['file']}", MUSIC["start"], total + 1)[:N]; music = np.zeros(N, np.float32); music[:len(mus)] = mus; music /= np.abs(music).max() + 1e-9
+    mus = dec(f"{args.snd}/{MUSIC['file']}", MUSIC["start"], total + 1)[:N] if not PLAIN else np.zeros(0, np.float32); music = np.zeros(N, np.float32); music[:len(mus)] = mus; music /= np.abs(music).max() + 1e-9
     venv = np.sqrt(np.convolve(voice ** 2, np.ones(int(.08 * SR)) / int(.08 * SR), "same"))
     duck = signal.sosfilt(signal.butter(1, 5, "lp", fs=SR, output="sos"), 1 - 0.62 * np.clip(venv / 0.06, 0, 1))
     tt = np.arange(N) / SR; fade = np.clip(tt / 0.05, 0, 1) * np.clip((total - tt) / 1.2, 0, 1)
@@ -899,7 +954,7 @@ def build_audio(args, tl, total, disp, out):
     for q, e in enumerate(emph_times(tl, disp)):                              # bruitage de chaque zoom d'emphase
         put(["whoosh3", "whoosh1"][q % 2], e, 0.24, "peak", 0.8)
         put("hit", e, 0.10 if q % 3 else 0.16, "start", 0.6)
-    mix = mix + sfx * 0.9
+    mix = voice if PLAIN else mix + sfx * SFX_GAIN                            # sans montage : la voix seule ; sinon bruitages un peu plus bas qu'avant (0,9 -> 0,62)
     st = np.stack([mix, mix], 1) * 0.7
     tmp = out + ".pre.wav"
     with wave.open(tmp, "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(st, -1, 1) * 32767).astype("<i2").tobytes())
@@ -916,6 +971,7 @@ if __name__ == "__main__":
     for k in ("src", "words", "snd", "fonts", "out"): ap.add_argument(k)
     ap.add_argument("--clips"); ap.add_argument("--sr", help="modèle ONNX Real-ESRGAN (realesr-general-x4v3) : agrandissement IA du rush"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
     ap.add_argument("--rnn", help="modèle RNNoise .rnnn : repérage précis des silences pour recaler les coupes (kit.sh le télécharge dans sr/)")
+    ap.add_argument("--matte", help="modèle MODNet .onnx : détourage du sujet pour le look « pro » (kit.sh le télécharge dans sr/)")
     ap.add_argument("--plan", required=True, help="plan de montage JSON de la vidéo (insta/plans/)")
     ap.add_argument("--seg", type=int); ap.add_argument("--resume", action="store_true", help="reprend un rendu interrompu : les plans déjà rendus sont gardés"); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())

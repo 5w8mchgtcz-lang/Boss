@@ -78,6 +78,9 @@ Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fa
   "emph": ["marseille", "cocktail", "business"], // mots forts : préfixes en minuscules
   "word_sfx": {"cocktail": {"s": "ice", "dt": 0.05, "g": 0.45}},
   "music": {"file": "music.aac", "start": 18.95, "gain": 0.26},   // start : on démarre sur le drop
+  "look": "pro",                      // "pro" : rendu « filmé pro 4K » (fond flouté sombre, bokeh chaud, halo doré, liseré doré sur le sujet) ; défaut "studio". Demande --matte sr/modnet.onnx
+  "plain": true, "push": 0,           // version SANS montage : prise continue, voix débruitée seule (ni zoom, transition, bruitage, musique, hook, CTA, sous-titres). push : push-in continu (défaut 0.025 ; 0 si plan segmenté)
+  "retime": {"120": [32.90, 32.98]},   // corrige le temps d'un mot de la transcription (indice -> [début, fin])
   "old_subs": [{"t": [0, 10.36], "y": [0.475, 0.60], "scales": [0.46, 0.62]}]   // seulement si le rush a des sous-titres incrustés
 }
 ```
@@ -116,6 +119,10 @@ Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même faço
 - **Les 3 premières secondes** doivent montrer l'action ou le lieu tout de suite, sans intro.
 
 ## 6. Pièges connus
+
+- **Look « pro »** : il a été demandé quand le rendu « studio » faisait « trop naturel ». Détourage MODNet (`--matte sr/modnet.onnx`, installé par `kit.sh`), fond flouté et assombri, sujet détouré par un liseré doré. À proposer en option pour les anciens Reels. Plan modèle : `plans/menage.json` (avec montage) et `plans/menage_brut.json` (sans montage, 6 blocs contigus de 8 s pour paralléliser le rendu 4K).
+- **Bruitages** : gain global `SFX_GAIN` = 0.62 (il l'a trouvé trop fort à 0.9).
+- **Transcription** : `transcribe.py --model large-v3 --prompt "vocabulaire…"` ; le modèle medium se trompe sur l'argot. `--resume` du moteur reprend un rendu 4K interrompu (segments `.part.mp4`).
 
 - **Mots coupés** : les temps de mots de whisper sont approximatifs (écart jusqu'à 0,25 s, surtout en début de mot). Le moteur recale donc chaque `a`/`b` du plan sur les silences réels de la voix (`snap_cuts`) : début 70 ms avant l'attaque, fin 70 ms après la chute, silence ≥ 90 ms avant un mot et ≥ 120 ms après (les « p », « t », « k » font des creux de 50-100 ms DANS un mot : « disci|pline »). Deux plans contigus restent contigus (son continu). Un plan peut garder ses temps avec `"nosnap": true`.
 - **Fontaine / bruit de fond** : ne jamais passer RNNoise à fond sur le son du Reel (test : 6 plans sur 16 intelligibles, contre 10 sur la voix brute) ; il ne sert qu'à repérer les silences.
