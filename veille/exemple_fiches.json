@@ -1,0 +1,38 @@
+{
+ "DgkTdlKSKJk": {
+  "sujet": "Le sacrifice d'un père qui court toute sa vie pour que ses enfants réussissent (animation IA, sans voix, musique seule).",
+  "hook": "Visuel, sans voix : un père court sur un tapis roulant qui fait tourner la roue de sa maison, avec écrit en haut « Le cycle sans fin de chaque père ».",
+  "scenario": [
+   "0–4 s : le père court sur le tapis, la roue alimente une petite maison ; sa femme et le bébé l'attendent à la porte.",
+   "4–9 s : les enfants grandissent, partent à l'école, font du vélo ; il court toujours sous le soleil.",
+   "9–12 s : pluie et orage : il ne s'arrête pas.",
+   "12–16 s : la nuit tombe, il a les cheveux blancs ; la maison a pris un étage.",
+   "16–21 s : ses enfants reviennent diplômés devant la maison.",
+   "21–30 s : ils l'aident à descendre du tapis, il s'assoit dans un fauteuil à bascule avec sa femme, coucher de soleil : les enfants prennent le relais."
+  ],
+  "cta": "Aucun : l'émotion suffit à faire partager."
+ },
+ "Dgia7zopIE2": {
+  "sujet": "Les erreurs à ne plus faire en 2027 (argent et développement personnel), en liste.",
+  "hook": "« Les erreurs à éviter en 2027… et elles sont de plus en plus dures à faire. »",
+  "scenario": [
+   "Arrête de dépenser pour avoir l'air riche : 59 % de la génération Z avoue le faire. Avant d'acheter, demande-toi : « je l'achèterais si personne ne le voyait ? »",
+   "Arrête de consommer, commence à créer : pour 30 min passées à apprendre, passe 1 h à appliquer.",
+   "Arrête d'attendre qu'on vienne vers toi : lance les conversations, fais le premier pas.",
+   "Arrête d'avoir peur de décevoir : ton temps a de la valeur, dis non à ce que tu ne veux pas faire.",
+   "Arrête de fuir les critiques : demande à 3 proches quel est ton plus gros défaut."
+  ],
+  "cta": "« N'attends pas 2027, commence maintenant. Abonne-toi : je serai là toute l'année pour t'aider. »"
+ },
+ "DgdQv6JJDho": {
+  "sujet": "Sketch pour vendre un chargeur 3 en 1 : le créateur joue les deux personnages.",
+  "hook": "« Deux mecs dorment ensemble… C'est juste une soirée pyjama, promis. »",
+  "scenario": [
+   "Les deux (même acteur) assis dans le lit, un ❌ rouge au-dessus de l'un, un ✅ vert au-dessus de l'autre.",
+   "Le problème : un seul câble pour le téléphone, les écouteurs et la montre. « Je réserve ! » Il échange les appareils sans arrêt.",
+   "La révélation : l'autre sort un chargeur 3 en 1. « Tu l'avais depuis le début ? »",
+   "Les objections, une par une : « ça charge moins vite ? » non, 25 W et refroidissement ; « c'est encombrant » : il se plie dans la poche, la partie chargeur se détache pour l'aéroport ou le café."
+  ],
+  "cta": "« J'en veux un, je le trouve où ? » « Le lien est dans mon link tree. »"
+ }
+}

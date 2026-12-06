@@ -197,7 +197,7 @@ def main():
     if not a.sans_video:
         print("4. Téléchargement des vidéos à analyser")
         # Un Reel introuvable dans l'onglet Reels du compte (collab, post vidéo) : on passe au suivant.
-        for r in nouveaux[: cfg["videos_a_analyser"] + 4]:
+        for r in nouveaux[: cfg["videos_a_analyser"] + 5]:
             if len(videos) >= cfg["videos_a_analyser"]:
                 break
             if budget - depense < 0.05:
@@ -205,9 +205,11 @@ def main():
                 break
             pub = dt.datetime.fromisoformat(r["publie"].replace("Z", "+00:00"))
             items, c = lancer("apify~instagram-reel-scraper",
-                              {"username": [r["compte"]], "resultsLimit": 5, "includeDownloadedVideo": True,
-                               "onlyPostsNewerThan": pub.strftime("%Y-%m-%d")},
-                              min(budget - depense, 0.15))
+                              # heure exacte de publication (moins 1 min) : seuls ce Reel et les plus récents sont repris.
+                              # Plafond large : s'il est atteint, Apify arrête tout et ne rend aucune vidéo.
+                              {"username": [r["compte"]], "resultsLimit": 12, "includeDownloadedVideo": True,
+                               "onlyPostsNewerThan": (pub - dt.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                              min(budget - depense, 0.4))
             depense += c
             for x in items:
                 if x.get("shortCode") == r["code"] and x.get("downloadedVideo"):

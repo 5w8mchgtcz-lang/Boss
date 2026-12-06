@@ -22,6 +22,6 @@
   "comptes_recents_jours": 7,
   "comptes_suivis_max": 20,
   "reels_par_compte": 4,
-  "videos_a_analyser": 3,
-  "budget_max_usd_par_jour": 1.2
+  "videos_a_analyser": 10,
+  "budget_max_usd_par_jour": 1.6
 }

@@ -15,21 +15,19 @@ Public francophone. Il génère aussi des images et vidéos par IA (Higgsfield, 
 4. Analyse de chaque vidéo téléchargée (liste `videos` de `veille/out/<date>/reels.json`) :
    `python3 veille/analyse.py veille/out/<date>/videos/<code>.mp4 veille/out/<date>/analyses/<code> --langue fr|en`
    (langue : champ `langue` du Reel, en minuscules ; `?` → ne pas passer l'option).
-5. Regarder vraiment `hook.jpg` et `plans.jpg` de chaque analyse (outil Read) et lire `analyse.json`
-   (phrases, rythme, coupes, sons de confiance haute). Le texte écrit à l'écran prime sur la transcription.
-6. Écrire `veille/out/<date>/idees.json` sur le modèle de `veille/exemple_idees.json` :
-   - `resume` : le constat du jour en une phrase (avec un chiffre vrai) ;
-   - `tendances` : 3–4 constats tirés des Reels du jour ;
-   - `idees` : 5 idées de Reels **pour Lucas**, hook en français, déroulé seconde par seconde, montage
-     (coupes, bruitages, texte), pourquoi ça marche (émotion), `inspire_par` = code d'un Reel du jour.
-     Adapter, ne jamais recopier. Réalisables à l'iPhone ou en génération IA. Varier les formats.
-   - `analyses` : pour chaque vidéo analysée : hook_phrase, hook_visuel, expression, camera, sons,
-     structure (moment / quoi / emotion), a_refaire.
-   - Aucun chiffre inventé : seulement ceux de reels.json et analyse.json.
+5. Pour chaque vidéo analysée, regarder vraiment `hook.jpg` et `plans.jpg` (outil Read) et lire les phrases
+   de `analyse.json` en entier. Le texte écrit à l'écran prime sur la transcription.
+6. Écrire `veille/out/<date>/fiches.json` sur le modèle de `veille/exemple_fiches.json`, une fiche par vidéo analysée,
+   **en français**, avec seulement ces 4 éléments (Lucas veut pouvoir refaire la vidéo directement, rien de plus) :
+   - `sujet` : de quoi parle la vidéo, en une phrase (préciser le format : face caméra, sketch, animation IA…) ;
+   - `hook` : la phrase d'accroche traduite entre « », ou, si l'accroche est visuelle, la décrire en une phrase ;
+   - `scenario` : les étapes dans l'ordre, une ligne chacune, avec le contenu réel (arguments, répliques, chute) ;
+   - `cta` : l'appel à l'action exact (abonne-toi, commente, lien en bio…) ou « Aucun » s'il n'y en a pas.
+   Aucun chiffre ni réplique inventés : seulement ce qui est dans la vidéo.
 7. Page : `python3 veille/page.py` → `veille/out/<date>/index.html`.
 8. Publier : `get_artifact` sur le slug pour la version en ligne, puis `publish_files` avec
    `[{"as": "index.html", "path": "<chemin absolu>"}]`, `slug`, `base_version`, `label` = la date
    (et `shared_live` si `read` n'est pas `owner`).
 9. Ne rien committer de `veille/out/`. Résumer en 3 lignes : nombre de Reels, coût, lien de la page.
 
-Si aucun nouveau Reel ne dépasse le seuil, publier quand même la page (elle l'indique) avec des idées tirées des tendances de la semaine.
+Si aucune vidéo n'a pu être analysée, publier quand même la page (elle l'indique).
