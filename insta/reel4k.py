@@ -376,21 +376,36 @@ def render(args):
         rows = [np.hstack(tiles[i:i + 6] + [np.zeros_like(tiles[0])] * (6 - len(tiles[i:i + 6]))) for i in range(0, len(tiles), 6)]
         cv2.imwrite(args.out, cv2.cvtColor(np.vstack(rows), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88]); print("planche", args.out); return
 
+    def encode(path, segs):
+        enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                                "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p",
+                                "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", path], stdin=subprocess.PIPE)
+        for seg in segs:
+            raw = read_segment(args.src, seg["a"], seg["n"]); cache = {}
+            for j in range(seg["n"]):
+                t = seg["t0"] + j / FPS; fi = int(round(t * FPS))
+                im = transition(frame_at(seg, j, raw, cache), t)
+                enc.stdin.write(finish(im, t, fi).tobytes())
+                if j % 30 == 0: print(f"  plan {tl.index(seg)} : {j}/{seg['n']} images", flush=True)
+        enc.stdin.close(); enc.wait()
+
+    if args.seg is not None:                                     # un seul plan (rendu parallèle)
+        encode(f"{args.out}.seg{args.seg:02d}.mp4", [tl[args.seg]]); print("ok plan", args.seg); return
     aud = f"{args.out}.wav"; build_audio(args, tl, total, disp, aud)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", aud,
-                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p",
-                            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-                            "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-shortest", args.out], stdin=subprocess.PIPE)
-    fi = 0
-    for seg in tl:
-        raw = read_segment(args.src, seg["a"], seg["n"]); cache = {}
-        for j in range(seg["n"]):
-            t = seg["t0"] + j / FPS
-            im = transition(frame_at(seg, j, raw, cache), t)
-            enc.stdin.write(finish(im, t, fi).tobytes()); fi += 1
-            if fi % 60 == 0: print(f"  {fi} images ({t:.1f} s)", flush=True)
-        # dernière seconde : fondu vers le noir pour la boucle
-    enc.stdin.close(); enc.wait(); print("ok", args.out, fi, "images")
+    jobs = max(1, args.jobs); procs = []
+    for i in range(len(tl)):
+        cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--seg", str(i)] + \
+              (["--clips", args.clips] if args.clips else []) + (["--half"] if args.half else [])
+        procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
+        while sum(p.poll() is None for p in procs) >= jobs: __import__("time").sleep(1)
+    for p in procs: p.wait()
+    lst = f"{args.out}.txt"
+    with open(lst, "w") as f:
+        for i in range(len(tl)): f.write(f"file '{os.path.abspath(args.out)}.seg{i:02d}.mp4'\n")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", aud, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-shortest", args.out], check=True)
+    for i in range(len(tl)): os.unlink(f"{args.out}.seg{i:02d}.mp4")
+    os.unlink(lst); print("ok", args.out)
 
 
 # ------------------------------------------------------------------ son
@@ -473,4 +488,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     for k in ("src", "words", "snd", "fonts", "out"): ap.add_argument(k)
     ap.add_argument("--clips"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
+    ap.add_argument("--seg", type=int); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())
