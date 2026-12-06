@@ -43,7 +43,7 @@ Sans clés Stripe, le site est en **mode démo** : le paiement est simulé. Sans
 1. Crée un compte sur stripe.com et active-le : statut (micro-entreprise), SIRET, RIB.
 2. **Paramètres → Moyens de paiement** : active **Carte** (Apple Pay et Google Pay en bonus). Laisse le reste désactivé : la caution nécessite une carte.
 3. **Développeurs → Clés API** : copie la clé secrète (`sk_live_…`, ou `sk_test_…` pour tester).
-4. **Développeurs → Webhooks → Ajouter un endpoint** : `https://TON-SITE/api/stripe/webhook`, avec les événements :
+4. **Développeurs → Webhooks → Ajouter un endpoint** : `https://nosleepinboy.com/api/stripe/webhook`, avec les événements :
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `payment_intent.canceled`,
    et pour l'abonnement au club : `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`.
    Copie le « Secret de signature » (`whsec_…`).
@@ -55,7 +55,7 @@ Sans clés Stripe, le site est en **mode démo** : le paiement est simulé. Sans
 2. Copie l'URL (`libsql://…`) et crée un token.
 
 ### 3. Resend (emails, gratuit jusqu'à 3 000 par mois)
-1. Crée un compte sur resend.com et ajoute ton nom de domaine (à vérifier via des enregistrements DNS).
+1. Crée un compte sur resend.com et ajoute le domaine **nosleepinboy.com** (région Europe). Resend affiche 3 ou 4 enregistrements DNS (SPF, DKIM, MX d'envoi) : ajoute-les chez ton registrar, puis clique « Verify ».
 2. Crée une clé API.
 
 ### 4. Hébergement
@@ -66,16 +66,25 @@ Variables d'environnement (voir `.env.example`) :
 
 | Variable | Valeur |
 |---|---|
-| `SITE_URL` | `https://ton-domaine.fr` |
+| `SITE_URL` | `https://nosleepinboy.com` |
 | `SESSION_SECRET` | longue chaîne aléatoire (`openssl rand -hex 32`) |
 | `ADMIN_PASSWORD` | ton mot de passe admin (solide !) |
 | `CRON_SECRET` | chaîne aléatoire (Vercel l'utilise pour le cron quotidien) |
 | `DATABASE_URL` / `DATABASE_AUTH_TOKEN` | Turso |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe |
 | `STRIPE_CLUB_PRICE_ID` (facultatif) | ID d'un prix mensuel créé dans Stripe ; sinon le prix du club réglé dans l'admin est utilisé |
-| `RESEND_API_KEY` / `EMAIL_FROM` | Resend, ex. `Nosleepinboy <reservations@ton-domaine.fr>` |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Resend, ex. `Nosleepinboy <contact@nosleepinboy.com>` |
 
-Le cron quotidien est déclaré dans `vercel.json`. Ailleurs, programme un appel quotidien à `https://TON-SITE/api/cron?key=CRON_SECRET` (cron-job.org par exemple).
+### 5. Brancher nosleepinboy.com
+1. Sur Vercel : **Project → Settings → Domains**, ajoute `nosleepinboy.com` puis `www.nosleepinboy.com` (choisis « redirect to nosleepinboy.com »).
+2. Chez ton registrar (là où tu as acheté le domaine), dans la zone DNS :
+   - enregistrement **A** pour `@` → `76.76.21.21`
+   - enregistrement **CNAME** pour `www` → `cname.vercel-dns.com`
+   (Vercel affiche les valeurs exactes à utiliser si elles diffèrent ; supprime les anciens A/CNAME de `@` et `www` qui pointent vers une page de parking.)
+3. Le certificat HTTPS se crée tout seul. Mets `SITE_URL=https://nosleepinboy.com` dans les variables, puis redéploie.
+4. Dans le lien de ta bio Instagram, mets `https://nosleepinboy.com/insta`.
+
+Le cron quotidien est déclaré dans `vercel.json`. Ailleurs, programme un appel quotidien à `https://nosleepinboy.com/api/cron?key=CRON_SECRET` (cron-job.org par exemple).
 
 ### 5. Dans `/admin/réglages`, avant d'ouvrir
 - Tes **points de retrait** (nom + adresse).

@@ -128,4 +128,8 @@ export const NO_LIMIT_DAYS = 90;
 /** Durée maximale réellement acceptée, en tranches de 24 h. */
 export const maxDuration = (s: Settings) => (s.maxDays > 0 ? s.maxDays : NO_LIMIT_DAYS);
 
-export const siteUrl = () => (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** Le nom de domaine du site. */
+export const DOMAIN = "nosleepinboy.com";
+
+export const siteUrl = () =>
+  (process.env.SITE_URL || (process.env.NODE_ENV === "production" ? `https://${DOMAIN}` : "http://localhost:3000")).replace(/\/$/, "");
