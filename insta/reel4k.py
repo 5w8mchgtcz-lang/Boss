@@ -3,9 +3,10 @@
 A partir de la vidéo Shopify (rush 576x1024 avec sous-titres incrustés et hologramme) :
   - montage resserré (12 plans) coupé dans les silences de la voix ;
   - sous-titres « un mot à la fois » repris tels quels de jarvis/soustitres2.py (Instrument Serif blanc, ombre douce, pop) ;
-  - anciens sous-titres incrustés effacés (inpainting), hologramme sorti du cadre par recadrage ;
+  - anciens sous-titres incrustés effacés mot par mot (inpainting limité aux lettres, la bouche n'est jamais touchée) ;
+  - l'hologramme de Claude et ses cartes restent à l'image quand Claude parle ;
   - lumière studio : key light chaude sur le visage, décor qui tombe dans le noir, bloom + reflets anamorphiques sur les lampes ;
-  - fenêtres B-roll : le plan Artlist <clips>/<nom>.mp4 s'il existe, sinon un fond bokeh flouté du décor ;
+  - fenêtres B-roll : plans Artlist du compte (<clips>/<nom>.mp4, ou .png pour une image fixe posée comme une page), sinon un fond bokeh ;
   - hook (titre d'ouverture) et CTA « PROTOCOLE » dans la DA ;
   - transitions (punch-in, whip, flash doré) et bruitages Artlist calés sur l'image ;
   - musique Artlist avec ducking sous la voix, -14 LUFS.
@@ -31,16 +32,16 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 CROP = (0, 236, 324)                     # x0, y0, largeur (hauteur = largeur * 16/9) dans le rush
 SEGS = [
     dict(a=0.00, b=3.50, mode="full", z=1.00, w=(0, 11)),                       # Les gars, je suis à Marseille, j'ai commandé un petit cocktail
-    dict(a=3.50, b=7.24, mode="full", z=1.10, w=(12, 22), broll=("roulette", 4.95)),   # on va tenter de rentabiliser ça avec une partie de roulette
-    dict(a=7.30, b=10.34, mode="full", z=1.00, w=(23, 36), broll=("terrasse", 9.15)),                     # Non, les gars, je rigole. On va faire un business avec Claude
-    dict(a=10.38, b=14.10, mode="broll", clip="terrasse", w=(37, 51)),         # J'aimerais que tu trouves un produit viral...
+    dict(a=3.50, b=7.24, mode="full", z=1.10, w=(12, 22), roul=5.05),           # on va tenter de rentabiliser ça avec une partie de roulette (icône à 5,05 s)
+    dict(a=7.30, b=10.34, mode="full", z=1.00, w=(23, 36)),                     # Non, les gars, je rigole. On va faire un business avec Claude (l'hologramme apparaît)
+    dict(a=10.38, b=14.10, mode="full", z=1.00, w=(37, 51), face=(0.17, 0.50)), # J'aimerais que tu trouves un produit viral...
     dict(a=14.62, b=16.70, mode="broll", clip="semelles", w=(52, 59)),         # Les semelles Cocon, ce produit explose
-    dict(a=17.32, b=18.72, mode="broll", clip="semelles", w=(64, 68), money="62 %"),   # 62 % de marge
-    dict(a=21.88, b=25.20, mode="broll", clip="laptop", w=(79, 91)),           # fais-moi un site internet qui va donner aux gens envie de payer
-    dict(a=26.38, b=28.24, mode="broll", clip="site", w=(92, 95)),             # Voilà ton site. Regarde.
-    dict(a=29.54, b=31.02, mode="broll", clip="site", w=(98, 104)),            # le site il est banger les gars
-    dict(a=46.50, b=49.04, mode="broll", clip="telephone", w=(145, 150)),      # Maintenant, poste sur tous les réseaux
-    dict(a=56.50, b=57.94, mode="broll", clip="telephone", w=(172, 174), check=True),   # C'est envoyé.
+    dict(a=17.32, b=18.72, mode="broll", clip="marge", w=(64, 68), money="62 %"),   # 62 % de marge
+    dict(a=21.88, b=25.20, mode="full", z=1.00, w=(79, 91), face=(0.15, 0.53)), # fais-moi un site internet qui va donner aux gens envie de payer
+    dict(a=26.38, b=28.24, mode="broll", clip="site", w=(92, 95), still=True), # Voilà ton site. Regarde.
+    dict(a=29.54, b=31.02, mode="full", z=1.00, w=(98, 104), face=(0.15, 0.55)),  # le site il est banger les gars (la page flotte à côté)
+    dict(a=46.50, b=49.04, mode="full", z=1.00, w=(145, 150), face=(0.15, 0.52)), # Maintenant, poste sur tous les réseaux (les pubs flottent)
+    dict(a=56.50, b=57.94, mode="full", z=1.00, w=(172, 174), face=(0.15, 0.52), check=True),   # C'est envoyé. (icônes des réseaux)
     dict(a=58.28, b=60.46, mode="crop", z=1.06, w=(175, 187), kill=[(236, 352, 324, 446)]),  # C'est magnifique les gars, j'aime trop, c'est trop facile
     dict(a=60.98, b=64.50, mode="crop", z=1.00, w=(188, 203), cta=62.28, kill=[(0, 180, 324, 290)]),       # Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide
 ]
@@ -152,18 +153,88 @@ def read_segment(src, a, n):
     return fr
 
 
+def text_mask(band):
+    """lettres blanches de l'ancien sous-titre dans une bande : blanc pur, peu saturé, regroupé en un mot de faible hauteur.
+    Les dents, les reflets et les mèches ne forment pas de mot : ils ne sont pas touchés."""
+    mn = band.min(2).astype(np.int16); mx = band.max(2).astype(np.int16)
+    core = ((mn > 175) & (mx - mn < 55)).astype(np.uint8)
+    word = cv2.dilate(core, np.ones((5, 17), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(word)
+    keep = np.zeros(k, bool)
+    for i in range(1, k):
+        x, y, w, h, _a = st[i]
+        npx = int(core[lab == i].sum())
+        keep[i] = npx >= 25 and 8 <= h <= 60 and w >= 14 and w / h >= 0.9
+    m = (keep[lab] & (core > 0)).astype(np.uint8) * 255
+    return cv2.dilate(m, np.ones((7, 7), np.uint8))
+
+
+OLD = {}                                  # mots de la transcription + police : pour retrouver les anciens sous-titres incrustés
+
+
+def _word_tmpl(w):
+    """forme du mot dans la police des sous-titres (taille 120 à 1080 de large), recadrée au plus près."""
+    if w not in OLD.setdefault("tm", {}):
+        f = ImageFont.truetype(OLD["F"].serif, 120); P = 20; tw = int(f.getlength(w)) + 2 * P
+        im = Image.new("L", (tw, 150), 0); ImageDraw.Draw(im).text((P, 75), w, font=f, fill=255, anchor="lm", stroke_width=1, stroke_fill=255)
+        a = np.array(im); ys, xs = np.where(a > 0)
+        OLD["tm"][w] = a[max(0, ys.min() - 4):ys.max() + 5, max(0, xs.min() - 4):xs.max() + 5].astype(np.float32)
+    return OLD["tm"][w]
+
+
+def _old_words(t):
+    ws, c = OLD["words"], []
+    for i, (w, a, b) in enumerate(ws):
+        if a - 0.35 <= t <= b + 0.45:
+            c.append(w)
+            if i + 1 < len(ws) and ws[i + 1][0][:1] in "'-": c.append(w + ws[i + 1][0])
+            if w[:1] in "'-" and i > 0: c.append(ws[i - 1][0] + w)
+    return c
+
+
+def old_sub_mask(fr, src_t, y0, y1, scales):
+    """retrouve l'ancien sous-titre par sa forme exacte (mot prononcé à ce moment-là, même police) : masque des lettres seules."""
+    g = fr[y0:y1].min(2).astype(np.float32); best = (0.0, None)
+    for w in _old_words(src_t):
+        T = _word_tmpl(w)
+        for sc in scales:
+            Ts = cv2.resize(T, (max(3, int(T.shape[1] * sc)), max(3, int(T.shape[0] * sc))), interpolation=cv2.INTER_AREA)
+            if Ts.shape[0] >= g.shape[0] or Ts.shape[1] >= g.shape[1]: continue
+            _, mv, _, ml = cv2.minMaxLoc(cv2.matchTemplate(g, Ts, cv2.TM_CCOEFF_NORMED))
+            if mv > best[0]: best = (mv, (Ts, ml))
+    m = np.zeros(g.shape, np.uint8)
+    if best[0] < 0.55: return m, best[0]
+    Ts, (x, y) = best[1]; h, w = Ts.shape
+    m[y:y + h, x:x + w] = (Ts > 40).astype(np.uint8) * 255
+    return cv2.dilate(m, np.ones((5, 5), np.uint8)), best[0]
+
+
+def text_mask(band):
+    """repli : lettres blanches regroupées en un mot de faible hauteur (dents, reflets et mèches ne forment pas de mot)."""
+    mn = band.min(2).astype(np.int16); mx = band.max(2).astype(np.int16)
+    core = ((mn > 175) & (mx - mn < 55)).astype(np.uint8)
+    word = cv2.dilate(core, np.ones((5, 17), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(word)
+    keep = np.zeros(k, bool)
+    for i in range(1, k):
+        x, y, w, h, _a = st[i]
+        keep[i] = int(core[lab == i].sum()) >= 25 and 8 <= h <= 60 and w >= 14 and w / h >= 0.9
+    return cv2.dilate((keep[lab] & (core > 0)).astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
+
+
 def clean(fr, src_t, kill=()):
-    """efface les anciens sous-titres incrustés (blanc pur, bande horizontale qui dépend du moment) + zones à supprimer."""
-    y0, y1 = (int(.44 * SH), int(.61 * SH)) if src_t < 10.36 else (int(.62 * SH), int(.76 * SH))
-    band = fr[y0:y1]; mn = band.min(2).astype(np.int16); mx = band.max(2).astype(np.int16)
-    g = band.mean(2).astype(np.uint8); th = cv2.morphologyEx(g, cv2.MORPH_TOPHAT, np.ones((11, 11), np.uint8)).astype(np.int16)
-    m = (((mn > 150) & (mx - mn < 75)) | ((th > 28) & (mx - mn < 90) & (mn > 95))).astype(np.uint8) * 255
-    m = cv2.dilate(m, np.ones((9, 9), np.uint8)); mask = np.zeros((SH, SW), np.uint8); mask[y0:y1] = m
+    """efface les anciens sous-titres incrustés (uniquement les lettres : la bouche n'est jamais touchée) + zones à supprimer."""
+    mask = np.zeros((SH, SW), np.uint8)
+    if src_t < 10.36:                                                 # gros mot centré, sous le visage
+        y0, y1 = int(.475 * SH), int(.60 * SH)
+        m, sc = old_sub_mask(fr, src_t, y0, y1, np.arange(0.46, 0.62, 0.02)) if OLD else (None, 0)
+        if sc >= 0.55: mask[y0:y1] |= m
+        elif src_t < 9.3: mask[y0:y1] |= text_mask(fr[y0:y1])
+    if src_t > 9.3:                                                   # petit mot en bas, à côté de l'hologramme
+        y0, y1 = int(.60 * SH), int(.78 * SH)
+        if OLD: mask[y0:y1] |= old_sub_mask(fr, src_t, y0, y1, np.arange(0.24, 0.33, 0.02))[0]
     for (xa, ya, xb, yb) in kill: mask[ya:yb, xa:xb] = 255
-    if 9.3 < src_t < 10.36:                                          # transition de l'ancien montage : petit texte déjà en bas
-        b2 = fr[int(.62 * SH):int(.76 * SH)]; mn2 = b2.min(2).astype(np.int16); mx2 = b2.max(2).astype(np.int16)
-        m2 = cv2.dilate(((mn2 > 150) & (mx2 - mn2 < 75)).astype(np.uint8) * 255, np.ones((9, 9), np.uint8)); mask[int(.62 * SH):int(.76 * SH)] |= m2
-    if mask.any(): fr = cv2.inpaint(np.ascontiguousarray(fr), mask, 6, cv2.INPAINT_TELEA)
+    if mask.any(): fr = cv2.inpaint(np.ascontiguousarray(fr), mask, 5, cv2.INPAINT_TELEA)
     return fr
 
 
@@ -191,20 +262,67 @@ def bokeh_bg(fr):
 _caps = {}
 
 
-def clip_frame(clips, name, tl):
-    path = f"{clips}/{name}.mp4" if clips else None
-    if not path or not os.path.exists(path): return None
-    if name not in _caps: _caps[name] = cv2.VideoCapture(path)
-    c = _caps[name]; n = max(1, int(c.get(cv2.CAP_PROP_FRAME_COUNT))); fps = c.get(cv2.CAP_PROP_FPS) or 30
-    c.set(cv2.CAP_PROP_POS_FRAMES, int(tl * fps) % n); ok, f = c.read()
-    if not ok: return None
-    f = cv2.cvtColor(f, cv2.COLOR_BGR2RGB); h, w = f.shape[:2]; k = max(PW / w, PH / h)
+def _fill(f):
+    h, w = f.shape[:2]; k = max(PW / w, PH / h)
     f = cv2.resize(f, (int(w * k + .5), int(h * k + .5)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LANCZOS4)
     y0, x0 = (f.shape[0] - PH) // 2, (f.shape[1] - PW) // 2
     return f[y0:y0 + PH, x0:x0 + PW].astype(np.float32)
 
 
+_card = {}
+
+
+def page_card(img, u):
+    """image fixe Artlist (visuel de la page) posée comme une page qui flotte : fond flou sombre, carte arrondie, ombre, Ken Burns."""
+    if "bg" not in _card:
+        _card["bg"] = night_grade(cv2.GaussianBlur(_fill(img), (0, 0), 30)) * 0.45
+        h, w = img.shape[:2]; cw = int(PW * 0.62); ch = int(cw * h / w)
+        card = cv2.resize(img, (cw, ch), interpolation=cv2.INTER_AREA) * 0.94
+        r = int(34); a = np.zeros((ch, cw), np.uint8)
+        cv2.rectangle(a, (r, 0), (cw - r, ch), 255, -1); cv2.rectangle(a, (0, r), (cw, ch - r), 255, -1)
+        for (cx, cy) in ((r, r), (cw - r, r), (r, ch - r), (cw - r, ch - r)): cv2.circle(a, (cx, cy), r, 255, -1, cv2.LINE_AA)
+        _card["card"], _card["alpha"] = card, a.astype(np.float32) / 255.0
+    bg = _card["bg"].copy(); card, al = _card["card"], _card["alpha"]
+    k = 0.94 + 0.08 * ease_out(u)                                            # la page arrive vers la caméra
+    cw, ch = int(card.shape[1] * k), int(card.shape[0] * k)
+    cd = cv2.resize(card, (cw, ch), interpolation=cv2.INTER_LINEAR); a = cv2.resize(al, (cw, ch))
+    x0 = (PW - cw) // 2; y0 = int(PH * (0.285 - 0.01 * u)) - ch // 2
+    sh = np.zeros((PH, PW), np.float32); sh[max(0, y0 + 40):y0 + ch + 40, max(0, x0):x0 + cw] = 1
+    sh = cv2.GaussianBlur(sh, (0, 0), 40); bg *= (1 - 0.75 * sh)[..., None]                   # ombre portée
+    ya, yb = max(0, y0), min(PH, y0 + ch); xa, xb = max(0, x0), min(PW, x0 + cw)
+    a = a[ya - y0:yb - y0, xa - x0:xb - x0][..., None]
+    bg[ya:yb, xa:xb] = bg[ya:yb, xa:xb] * (1 - a) + cd[ya - y0:yb - y0, xa - x0:xb - x0] * a
+    return bg
+
+
+def clip_frame(clips, name, tl):
+    """image du plan Artlist <clips>/<nom>.mp4 (vidéo) ou .png/.jpg (image fixe), recadrée en 9:16."""
+    if not clips: return None
+    for ext in (".mp4", ".mov", ".png", ".jpg"):
+        path = f"{clips}/{name}{ext}"
+        if os.path.exists(path): break
+    else: return None
+    if ext in (".png", ".jpg"):
+        if name not in _caps: _caps[name] = cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2RGB).astype(np.float32)
+        return _caps[name]
+    if name not in _caps: _caps[name] = cv2.VideoCapture(path)
+    c = _caps[name]; n = max(1, int(c.get(cv2.CAP_PROP_FRAME_COUNT))); fps = c.get(cv2.CAP_PROP_FPS) or 30
+    c.set(cv2.CAP_PROP_POS_FRAMES, int(tl * fps) % n); ok, f = c.read()
+    if not ok: return None
+    return _fill(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))
+
+
 # ------------------------------------------------------------------ lumière studio + étalonnage
+def night_grade(im):
+    """plans Artlist tournés en plein jour : exposition baissée, ciel bleu tiré vers l'ardoise, hautes lumières chaudes."""
+    x = im / 255.0
+    lum = (x @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    x = lum + (x - lum) * 0.80                                               # moins de bleu ciel
+    x = x * np.array([1.06, 0.98, 0.86], np.float32)                         # balance chaude (or)
+    x = np.power(np.clip(x, 0, 1), 1.18) * 0.86                              # plus dense, plus nuit
+    return np.clip(x * 255.0, 0, 255).astype(np.float32)
+
+
 YY, XX = np.mgrid[0:PH, 0:PW].astype(np.float32)
 
 
@@ -287,6 +405,7 @@ def draw_check(fr, cx, cy, r, u, s):
 # ------------------------------------------------------------------ rendu
 def render(args):
     words = json.load(open(args.words)); F = Fonts(args.fonts)
+    OLD.update(F=F, words=words)
     tl, total, disp = build_timeline(words)
     W, H = (PW, PH) if args.half else (2160, 3840); s = W / 1080.0
     OV = Overlays(F, W, H)
@@ -310,11 +429,14 @@ def render(args):
                 im = bokeh_bg(raw[j]); zz = 1.0 + 0.04 * (j / max(1, seg["n"]))
                 M = cv2.getRotationMatrix2D((PW / 2, PH / 2), 0, zz); im = cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
                 return studio_light(im, None)
-            zz = 1.0 + 0.05 * (j / max(1, seg["n"])); M = cv2.getRotationMatrix2D((PW / 2, PH / 2), 0, zz)
-            return studio_light(cv2.warpAffine(c, M, (PW, PH), borderMode=cv2.BORDER_REFLECT), (PW * .5, PH * .45), key=0.3)
+            u = j / max(1, seg["n"])
+            if seg.get("still"): return studio_light(page_card(c, u), (PW * .5, PH * .30), key=0.5)
+            zz = 1.0 + 0.05 * u; M = cv2.getRotationMatrix2D((PW / 2, PH / 2), 0, zz)
+            c = night_grade(cv2.warpAffine(c, M, (PW, PH), borderMode=cv2.BORDER_REFLECT))
+            return studio_light(c, (PW * .5, PH * .45), key=0.3)
         fr = clean(raw[j], src_t, seg.get("kill", ()))
         z = seg.get("z", 1.0) * (1.0 + 0.025 * (j / max(1, seg["n"])))          # léger push-in continu
-        face = FACE[mode]; im = frame_view(fr, mode, z, face)
+        face = seg.get("face", FACE[mode]); im = frame_view(fr, mode, z, face)
         return studio_light(im, (face[0] * PW, face[1] * PH))
 
     def transition(im, t):
@@ -459,18 +581,19 @@ def build_audio(args, tl, total, disp, out):
 
     put("boom", 0.0, 0.55, "peak", 2.5); put("shutter", 0.02, 0.35)
     tc = word_t("cocktail"); put("ice", tc + 0.05, 0.45) if tc else None
-    rb = tl[1]; t_r = rb["broll"][1] + rb["shift"]
+    rb = tl[1]; t_r = rb["roul"] + rb["shift"]
     put("whoosh2", t_r - 0.10, 0.40, "peak"); put("hit", t_r - 0.20, 0.25, "start", 3.0)  # roulette : la bille, puis l'impact du « je rigole »
     for i, g in enumerate(tl[1:], 1):
         p = tl[i - 1]; whip = (p["mode"] == "broll") != (g["mode"] == "broll")
         if whip: put(["whoosh1", "whoosh3"][i % 2], g["t0"], 0.42, "peak")
         else: put("whoosh2", g["t0"], 0.22, "peak")
     for g in tl:
-        if g.get("clip") in ("terrasse", "laptop"): put("typing", g["t0"] + 0.15, 0.16, "start", min(2.6, g["n"] / FPS - 0.3))
+        if g["a"] in (10.38, 21.88): put("typing", g["t0"] + 0.15, 0.16, "start", min(2.6, g["n"] / FPS - 0.3))
         if g.get("money"): put("cash", g["t0"] + 0.02, 0.55); put("boom", g["t0"], 0.30, "peak", 1.5)
-        if g.get("clip") == "site": put("ping", g["t0"] + 0.05, 0.40)
+        if g.get("clip") == "site": put("ping", g["t0"] + 0.05, 0.40); put("shutter", g["t0"] + 0.02, 0.20)
+        if g.get("clip") == "semelles": put("hit", g["t0"], 0.22, "start", 1.2)
         if g.get("check"): put("ping", g["t0"] + 0.05, 0.40); put("cash", g["t0"] + 0.35, 0.35)
-        if g.get("clip") == "telephone" and not g.get("check"):
+        if g["a"] == 46.50:
             for q in range(3): put("pop", g["t0"] + 0.9 + 0.32 * q, 0.30)
         if g.get("cta") is not None:
             tc = g["cta"] + g["shift"]; put("riser", tc - 1.4, 0.18, "start", 1.4); put("boom", tc, 0.50, "peak", 2.5); put("shutter", tc, 0.25)
