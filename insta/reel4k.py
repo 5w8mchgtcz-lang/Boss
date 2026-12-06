@@ -705,10 +705,11 @@ def render(args):
         enc.stdin.close(); enc.wait()
 
     if args.seg is not None:                                     # un seul plan (rendu parallèle)
-        encode(f"{args.out}.seg{args.seg:02d}.mp4", [tl[args.seg]]); print("ok plan", args.seg); return
+        part = f"{args.out}.seg{args.seg:02d}.part.mp4"; encode(part, [tl[args.seg]]); os.replace(part, f"{args.out}.seg{args.seg:02d}.mp4"); print("ok plan", args.seg); return
     aud = f"{args.out}.wav"; build_audio(args, tl, total, disp, aud)
     jobs = max(1, args.jobs); procs = []
     for i in range(len(tl)):
+        if args.resume and os.path.exists(f"{args.out}.seg{i:02d}.mp4"): continue                  # plan déjà rendu (reprise après interruption)
         cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--plan", args.plan, "--seg", str(i)] + \
               (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--rnn", args.rnn] if args.rnn else []) + (["--half"] if args.half else [])
         procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
@@ -916,5 +917,5 @@ if __name__ == "__main__":
     ap.add_argument("--clips"); ap.add_argument("--sr", help="modèle ONNX Real-ESRGAN (realesr-general-x4v3) : agrandissement IA du rush"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
     ap.add_argument("--rnn", help="modèle RNNoise .rnnn : repérage précis des silences pour recaler les coupes (kit.sh le télécharge dans sr/)")
     ap.add_argument("--plan", required=True, help="plan de montage JSON de la vidéo (insta/plans/)")
-    ap.add_argument("--seg", type=int); ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--seg", type=int); ap.add_argument("--resume", action="store_true", help="reprend un rendu interrompu : les plans déjà rendus sont gardés"); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())
