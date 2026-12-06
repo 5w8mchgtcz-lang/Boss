@@ -37,7 +37,8 @@ def life(t, t0, t1, fin=0.35, fout=0.30): return clip01((t - t0) / fin) * clip01
 
 # ------------------------------------------------------------------------------------------------ calendrier (secondes)
 T_LISS = (4.20, 7.45)
-T_CLAUDE = (8.00, 10.85)
+T_CLAUDE = (8.00, 10.45)
+T_SITE1 = (10.30, 12.20); T_SITE2 = (20.85, 22.40)
 T_RING1 = 11.00; FLASH1 = T_RING1 + 1.10        # effet CAPTURE : 1,1 s, flash à la fin
 T_CROWD = (13.00, 16.70)
 T_PROMPT = (17.00, 20.90)
@@ -167,7 +168,7 @@ def wrap(text, font, maxw):
     return out
 
 
-def draw_typed(d, lines, n, x, y, font, lh, col=(255, 255, 255, 255), hi=(120, 225, 255, 255), caret=True, t=0.0):
+def draw_typed(d, lines, n, x, y, font, lh, col=(255, 255, 255, 255), hi=(120, 225, 255, 255), caret=True, t=0.0, ccol=(255, 255, 255, 255)):
     """écrit n caractères des lignes ; les parties entre [crochets] sont colorées."""
     cnt = 0; inb = False; cx = cy = None
     for li, ln in enumerate(lines):
@@ -180,20 +181,29 @@ def draw_typed(d, lines, n, x, y, font, lh, col=(255, 255, 255, 255), hi=(120, 2
             cnt += 1
         cnt += 1                                       # saut de ligne (espace)
         if cnt > n: break
-    if caret and cx is not None and int(t * 2.5) % 2 == 0: d.rectangle([cx + 2, cy + 2, cx + 5, cy + lh - 6], fill=(255, 255, 255, 255))
+    if caret and cx is not None and int(t * 2.5) % 2 == 0: d.rectangle([cx + 2, cy + 2, cx + 5, cy + lh - 6], fill=ccol)
 
 
-# ---------------------------------------------------------- carte produit
+# ---------------------------------------------------------- cartes « interface » plates, blanches (même esprit que les captures de la boutique)
+BLK, GRY, BLU, BRD = (17, 17, 17, 255), (95, 95, 100, 255), (30, 94, 255, 255), (223, 223, 223, 255)
+
+
+def wcard(w, h, r=30):
+    S = 2; im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w * S - 1, h * S - 1], r * S, fill=(255, 255, 255, 255), outline=BRD, width=2 * S)
+    return im.resize((w, h), Image.LANCZOS)
+
+
 def tex_product():
-    w, h = 560, 700; im = glass(w, h)
-    ph = tile(Image.open(N2 + "/lisseur.jpg"), (w - 36, w - 36), 22); im.alpha_composite(ph, (18, 18))
-    d = ImageDraw.Draw(im); d.text((26, w - 4 + 26), "LISSEUR BOUCLEUR", font=RJ(36), fill=(255, 255, 255, 255))
-    d.text((26, w - 4 + 70), "Céramique 28 mm  ·  TikTok Shop", font=IN(22), fill=(190, 215, 240, 255))
-    d.rounded_rectangle([w - 150, w - 4 + 28, w - 24, w - 4 + 64], 18, fill=(255, 255, 255, 235)); d.text((w - 87, w - 4 + 47), "PRODUIT", font=RJ(22), fill=(10, 20, 40, 255), anchor="mm")
+    w, h = 560, 770; im = wcard(w, h); d = ImageDraw.Draw(im)
+    d.text((32, 40), "Produit viral", font=IN(30, "Bold"), fill=BLK, anchor="lm")
+    ph = tile(Image.open(N2 + "/lisseur.jpg"), (w - 64, w - 64), 22); im.alpha_composite(ph, (32, 80))
+    y = 80 + w - 64 + 44
+    for k, v, c in (("Produit", "Lisseur boucleur 28 mm", BLK), ("Marge estimée", "64 %", BLU), ("Tendance", "+210 %", BLU)):
+        d.text((34, y), k, font=IN(23), fill=GRY, anchor="lm"); d.text((w - 34, y), v, font=IN(24, "SemiBold"), fill=c, anchor="rm"); y += 46
     return pm(im)
 
 
-# ---------------------------------------------------------- prompt Claude (court)
 P1 = ("Tu es expert en copywriting et en design web.\n"
       "Crée un site web qui raconte l'histoire de mon lisseur boucleur : une cliente qui galère chaque matin, puis qui découvre des boucles parfaites en 10 minutes.\n"
       "Ton chaleureux, phrases courtes, images fortes qui donnent envie d'acheter, et un bouton « Acheter » bien visible.")
@@ -203,15 +213,15 @@ _BASE1 = {}
 def tex_claude(n, t):
     w, h = 920, 520
     if "b" not in _BASE1:
-        im = glass(w, h); d = ImageDraw.Draw(im); ic = CLAUDE_ICON.resize((54, 54), Image.LANCZOS); im.alpha_composite(ic, (34, 30))
-        d.text((104, 57), "Claude", font=RJ(44), fill=(255, 255, 255, 255), anchor="lm"); d.text((250, 60), "Opus  ·  nouveau chat", font=IN(21), fill=(150, 185, 220, 255), anchor="lm")
-        d.line([(34, 100), (w - 34, 100)], fill=(130, 205, 255, 90), width=2)
-        d.rounded_rectangle([34, h - 100, w - 34, h - 34], 33, outline=(190, 225, 255, 200), width=2, fill=(20, 34, 62, 255))
-        d.ellipse([w - 104, h - 98, w - 40, h - 36], fill=(255, 255, 255, 255)); d.polygon([(w - 72, h - 84), (w - 86, h - 66), (w - 58, h - 66)], fill=(12, 24, 48, 255))
+        im = wcard(w, h); d = ImageDraw.Draw(im); im.alpha_composite(CLAUDE_ICON.resize((54, 54), Image.LANCZOS), (34, 28))
+        d.text((104, 56), "Claude", font=IN(38, "SemiBold"), fill=BLK, anchor="lm"); d.rounded_rectangle([262, 38, 456, 76], 19, fill=(243, 242, 238, 255)); d.text((359, 57), "Nouveau chat", font=IN(20, "Medium"), fill=GRY, anchor="mm")
+        d.line([(34, 100), (w - 34, 100)], fill=(232, 232, 232, 255), width=2)
+        d.rounded_rectangle([34, h - 106, w - 34, h - 34], 36, outline=(205, 203, 196, 255), width=2, fill=(250, 249, 245, 255))
+        d.ellipse([w - 108, h - 100, w - 42, h - 40], fill=(217, 119, 87, 255)); d.line([(w - 75, h - 56), (w - 75, h - 84)], fill=(255, 255, 255, 255), width=5); d.line([(w - 88, h - 71), (w - 75, h - 84), (w - 62, h - 71)], fill=(255, 255, 255, 255), width=5, joint="curve")
         _BASE1["b"] = im
     im = _BASE1["b"].copy(); d = ImageDraw.Draw(im)
-    if n <= 0: d.text((64, h - 67), "Écris ton prompt…", font=IN(25), fill=(120, 150, 185, 255), anchor="lm")
-    f = IN(28, "Medium"); lines = wrap(P1, f, w - 100); draw_typed(d, lines, n, 52, 124, f, 39, t=t)
+    if n <= 0: d.text((64, h - 70), "Écris ton prompt…", font=IN(25), fill=(150, 150, 150, 255), anchor="lm")
+    f = IN(28, "Medium"); lines = wrap(P1, f, w - 100); draw_typed(d, lines, n, 52, 124, f, 39, col=BLK, hi=BLU, t=t, ccol=(217, 119, 87, 255))
     return pm(im)
 
 
@@ -228,24 +238,27 @@ _BASE2 = {}
 def tex_prompt(n, t):
     w, h = 980, 690
     if "b" not in _BASE2:
-        im = glass(w, h); d = ImageDraw.Draw(im); im.alpha_composite(CLAUDE_ICON.resize((50, 50), Image.LANCZOS), (34, 26))
-        d.text((98, 51), "Prompt à copier-coller", font=RJ(40), fill=(255, 255, 255, 255), anchor="lm")
-        d.line([(34, 98), (w - 34, 98)], fill=(130, 205, 255, 90), width=2)
+        im = wcard(w, h); d = ImageDraw.Draw(im); im.alpha_composite(CLAUDE_ICON.resize((50, 50), Image.LANCZOS), (34, 26))
+        d.text((98, 51), "Prompt à copier-coller", font=IN(34, "SemiBold"), fill=BLK, anchor="lm"); d.line([(34, 98), (w - 34, 98)], fill=(232, 232, 232, 255), width=2)
         _BASE2["lines"] = wrap(P2, IN(27, "Medium"), w - 84); _BASE2["b"] = im
-    im = _BASE2["b"].copy(); d = ImageDraw.Draw(im); draw_typed(d, _BASE2["lines"], n, 42, 116, IN(27, "Medium"), 38, t=t)
-    tc = t - T_PROMPT[0]; done = tc > 1.95; bx = [w - 250, 20, w - 30, 82]                      # bouton COPIER -> COPIÉ !
+    im = _BASE2["b"].copy(); d = ImageDraw.Draw(im); draw_typed(d, _BASE2["lines"], n, 42, 116, IN(27, "Medium"), 38, col=BLK, hi=BLU, t=t, ccol=BLU)
+    tc = t - T_PROMPT[0]; done = tc > 1.95; bx = [w - 262, 20, w - 30, 82]                      # bouton COPIER -> COPIÉ !
     if 1.95 < tc < 2.6:
-        r_ = (tc - 1.95) / 0.65; d.rounded_rectangle([bx[0] - 30 * r_, bx[1] - 20 * r_, bx[2] + 30 * r_, bx[3] + 20 * r_], 41 + 20 * r_, outline=(120, 225, 255, int(255 * (1 - r_))), width=4)
-    d.rounded_rectangle(bx, 31, fill=(120, 225, 255, 255) if done else (255, 255, 255, 245)); d.text(((bx[0] + bx[2]) / 2, 51), "COPIÉ !" if done else "COPIER", font=RJ(38, "SemiBold"), fill=(10, 20, 44, 255), anchor="mm")
+        r_ = (tc - 1.95) / 0.65; d.rounded_rectangle([bx[0] - 30 * r_, bx[1] - 20 * r_, bx[2] + 30 * r_, bx[3] + 20 * r_], 41 + 20 * r_, outline=(30, 94, 255, int(255 * (1 - r_))), width=4)
+    d.rounded_rectangle(bx, 31, fill=(34, 160, 90, 255) if done else BLU); d.text(((bx[0] + bx[2]) / 2, 51), "COPIÉ !" if done else "COPIER", font=IN(28, "Bold"), fill=(255, 255, 255, 255), anchor="mm")
     return pm(im)
 
 
-# ---------------------------------------------------------- foule
+# ---------------------------------------------------------- foule + pages du site généré par Claude
 def tex_crowd():
-    w, h = 700, 790; im = glass(w, h); ph = tile(Image.open(IMG + "crowd_sq.png"), (w - 32, w - 32), 22); im.alpha_composite(ph, (16, 16))
-    d = ImageDraw.Draw(im); y0 = 16 + w - 32 + 50; d.text((34, y0), "ILS ACHÈTENT", font=RJ(54), fill=(255, 255, 255, 255), anchor="lm")
-    d.rounded_rectangle([w - 224, y0 - 28, w - 28, y0 + 28], 28, fill=(255, 255, 255, 240)); d.text((w - 126, y0), "+ DE VENTES", font=RJ(32), fill=(10, 20, 44, 255), anchor="mm")
+    w, h = 700, 790; im = wcard(w, h); ph = tile(Image.open(IMG + "crowd_sq.png"), (w - 32, w - 32), 22); im.alpha_composite(ph, (16, 16))
+    d = ImageDraw.Draw(im); y0 = 16 + w - 32 + 50; d.text((34, y0), "Ils achètent", font=IN(48, "Bold"), fill=BLK, anchor="lm")
+    d.rounded_rectangle([w - 232, y0 - 28, w - 28, y0 + 28], 28, fill=BLU); d.text((w - 130, y0), "+ de ventes", font=IN(26, "SemiBold"), fill=(255, 255, 255, 255), anchor="mm")
     return pm(im)
+
+
+def tex_site(name):
+    w, h = 420, 836; im = wcard(w, h, 32); ph = tile(Image.open(IMG + name + ".png"), (w - 24, h - 24), 22); im.alpha_composite(ph, (12, 12)); return pm(im)
 
 
 def euro_particles(canvas, t, t0, cx, cy, a):
@@ -455,10 +468,14 @@ def fan_rays(canvas, cx, cy, a, t):
 CAP_Y = 700.0
 
 
+def capture_light(canvas, tau, t):
+    """projection lumineuse plein écran (dessinée AVANT les cartes)."""
+    if tau >= 0: fan_rays(canvas, 540.0, 1010.0, ease_out(tau / 0.22), t)
+
+
 def capture_fx(canvas, tau, t, seed):
     """mot CAPTURE en 3D scintillant, projeté DERRIÈRE sa tête (dessiné sur la couche arrière) juste avant le flash."""
     if tau < 0: return
-    a_ray = ease_out(tau / 0.22); fan_rays(canvas, 540.0, 1010.0, a_ray, t)
     ta = clip01((tau - 0.04) / 0.14)
     if ta <= 0.01: return
     tex = word_tex("CAPTURE").copy(); th_, tw_ = tex.shape[:2]
@@ -477,20 +494,20 @@ def capture_fx(canvas, tau, t, seed):
 
 
 # ------------------------------------------------------------------------------------------------ légendes : une étape = une phrase très simple
-CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.80, "2", "COLLE CE PROMPT DANS CLAUDE"), (11.00, 12.10, "3", "CAPTURE D'ÉCRAN DU SITE"),
+CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.40, "2", "COLLE CE PROMPT DANS CLAUDE"), (10.40, 12.10, "3", "LE SITE EST PRÊT : CAPTURE !"),
         (13.10, 16.60, "4", "ET TES CLIENTS ACHÈTENT"), (17.10, 18.95, "5", "COPIE CE PROMPT"), (18.95, 20.85, "5", "COLLE-LE DANS CLAUDE"),
-        (21.20, 22.30, "6", "CAPTURE D'ÉCRAN DU SITE"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
+        (20.85, 22.30, "6", "LE SITE EST PRÊT : CAPTURE !"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
 _CT = {}
 
 
 def cap_tex(num, text):
     if (num, text) in _CT: return _CT[(num, text)]
-    f = RJ(62, "SemiBold"); tw = int(sum(f.getlength(c) for c in text) + 3 * len(text)); h = 124; w = 150 + tw + 44; m = 14
-    im = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([m, m, m + w, m + h], 62, fill=(8, 18, 42, 242), outline=(255, 255, 255, 255), width=4)
-    d.ellipse([m + 16, m + 16, m + 16 + 92, m + 16 + 92], fill=(255, 255, 255, 255)); d.text((m + 62, m + 63), num, font=RJ(68, "SemiBold"), fill=(8, 18, 42, 255), anchor="mm")
-    x = m + 130
-    for c in text: d.text((x, m + h / 2 + 2), c, font=f, fill=(255, 255, 255, 255), anchor="lm"); x += f.getlength(c) + 3
+    f = IN(46, "Bold"); tw = int(f.getlength(text)); h = 112; w = 130 + tw + 44; m = 40
+    sh = Image.new("L", (w + 2 * m, h + 2 * m), 0); ImageDraw.Draw(sh).rounded_rectangle([m, m + 10, m + w, m + h + 10], 56, fill=90); sh = sh.filter(ImageFilter.GaussianBlur(14))
+    im = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0)); im.putalpha(sh); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([m, m, m + w, m + h], 56, fill=(255, 255, 255, 255), outline=BRD, width=2)
+    d.ellipse([m + 14, m + 14, m + 14 + 84, m + 14 + 84], fill=BLU); d.text((m + 56, m + 57), num, font=IN(50, "Bold"), fill=(255, 255, 255, 255), anchor="mm")
+    d.text((m + 118, m + h / 2 + 1), text, font=f, fill=BLK, anchor="lm")
     _CT[(num, text)] = pm(im); return _CT[(num, text)]
 
 
@@ -498,7 +515,7 @@ def draw_caption(front, t):
     for a0, a1, num, text in CAPS:
         if a0 <= t <= a1:
             al = clip01((t - a0) / 0.16) * clip01((a1 - t) / 0.12); tex = cap_tex(num, text); th_, tw_ = tex.shape[:2]
-            over_axis(front, tex, int((W - tw_) / 2), int(1625 + 36 * (1 - ease_out((t - a0) / 0.25))), al)
+            over_axis(front, tex, int((W - tw_) / 2), int(1590 + 36 * (1 - ease_out((t - a0) / 0.25))), al)
 
 
 # ------------------------------------------------------------------------------------------------ message final
@@ -563,7 +580,7 @@ def ease_in(x): x = clip01(x); return x * x
 def dim_level(t):
     """assombrit le mur pendant les projections pour que la lumière blanche ressorte."""
     d = 0.0
-    for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), (T_RING1 - 0.2, FLASH1 + 0.2, 0.75), (T_RING2 - 0.2, FLASH2 + 0.2, 0.75), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_VIRAL - 0.1, 99.0, 0.70)):
+    for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), T_SITE1 + (0.30,), T_SITE2 + (0.30,), (T_RING1 - 0.2, FLASH1 + 0.2, 0.75), (T_RING2 - 0.2, FLASH2 + 0.2, 0.75), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_VIRAL - 0.1, 99.0, 0.70)):
         d = max(d, k * clip01((t - a0) / 0.5) * clip01((a1 - t) / 0.5))
     return d
 
@@ -604,7 +621,7 @@ class Renderer:
         self.mp = mp
         self.seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=mpp.BaseOptions(model_asset_path=N2 + "/seg.tflite"), running_mode=vision.RunningMode.VIDEO, output_confidence_masks=True, output_category_mask=False))
         self.snap = {}; self.mprev = None; self.tex_cache = {}
-        self.T_PRODUCT = tex_product(); self.T_CROWD = tex_crowd()
+        self.T_PRODUCT = tex_product(); self.T_CROWD = tex_crowd(); self.T_SITEA = tex_site("siteA"); self.T_SITEB = tex_site("siteB")
 
     def person(self, frame720, ts):
         mp = self.mp; r = self.seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame720, cv2.COLOR_BGR2RGB)), ts)
@@ -617,13 +634,16 @@ class Renderer:
         d_ = dim_level(t); tint = np.float32([1 - d_ * 0.62, 1 - d_ * 0.78, 1 - d_ * 0.90]); wall = base * tint; base = base * (1 - (1 - tint) * 0.35)      # le mur s'assombrit : la lumière blanche ressort ; lui un peu moins
         back = wall.copy()
         caps = [(T_RING1, FLASH1), (T_RING2, FLASH2)]
-        for T0, FL in caps:                                                             # CAPTURE derrière sa tête, juste avant le flash
-            if 0 <= t - T0 <= FL - T0 + 0.01: capture_fx(back, t - T0, t, int(T0 * 10))
+        for T0, FL in caps:                                                             # projection lumineuse plein écran
+            if 0 <= t - T0 <= FL - T0 + 0.01: capture_light(back, t - T0, t)
         draw_card(back, self.T_PRODUCT, 330, 395, 560, 700, t, *T_LISS, ph=0.3)                                          # 1 : produit
-        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.40) / 1.95)); draw_card(back, tex_claude(n1, t), 540, 380, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
-        draw_card(back, self.T_CROWD, 540, 430, 700, 790, t, *T_CROWD, ph=2.0)                                            # 4 : foule
-        if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 430, life(t, *T_CROWD))
+        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.35) / 1.60)); draw_card(back, tex_claude(n1, t), 540, 380, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
+        draw_card(back, self.T_CROWD, 540, 400, 640, 722, t, *T_CROWD, ph=2.0)                                            # 4 : foule
+        if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 400, life(t, *T_CROWD))
         n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.55)); draw_card(back, tex_prompt(n2, t), 540, 392, 980, 690, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
+        draw_card(back, self.T_SITEA, 540, 345, 290, 578, t, *T_SITE1, ph=0.7, use_tip=False); draw_card(back, self.T_SITEB, 540, 345, 290, 578, t, *T_SITE2, ph=1.9, use_tip=False)   # site généré par Claude
+        for T0, FL in caps:                                                             # mot CAPTURE en 3D, devant le site, derrière sa tête
+            if 0 <= t - T0 <= FL - T0 + 0.01: capture_fx(back, t - T0, t, int(T0 * 10))
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(back, t, -1, back_for_beam=back)
         out = back * (1 - m) + base * m                                                  # lui par-dessus tout ce qui est derrière
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(out, t, +1)

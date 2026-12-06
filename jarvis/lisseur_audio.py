@@ -22,10 +22,30 @@ def put(sig, t, g=1.0, pan=0.0):
     l, r = (1 - max(0, pan)), (1 + min(0, pan)); s = sig[:j - i] * g; y[i:j, 0] += s[:, 0] * l; y[i:j, 1] += s[:, 1] * r
 
 
+SFX2 = SP + "/sfx2"
+
+
+def L(name, dur=None, thr=0.04):
+    """son de la bibliothèque Epidemic Sound : silence de tête retiré, crête normalisée."""
+    a = load(f"{SFX2}/{name}.mp3"); m = np.abs(a).max(); i = int(np.argmax(np.abs(a).max(1) > thr * m)); a = a[i:]
+    if dur: a = a[:int(dur * SR)].copy(); n = int(0.03 * SR); a[-n:] *= np.linspace(1, 0, n)[:, None]
+    return a / max(1e-6, np.abs(a).max())
+
+
+def peak_at(a): return int(np.argmax(np.abs(a).max(1))) / SR
+
+
 W1, W2, IMP, POP, GLI = (load(f"{SP}/sfx/{n}.aac") for n in ("whoosh1", "whoosh2", "impact1", "pop1", "glitch1"))
+for a in (W1, W2, IMP, POP, GLI): a /= max(1e-6, np.abs(a).max())
+S_WL, S_W2, S_W1, S_WT = L("whoosh_light"), L("whoosh_s2"), L("whoosh_s1"), L("whoosh_tech")
+S_BUB, S_NOT, S_GLS, S_CASH, S_BOOM, S_CLK = L("ui_bubble"), L("ui_notif"), L("ui_glass"), L("cash"), L("boom"), L("click")
+S_TYPE = L("type_vfast", 12.0, 0.1)
 SHUT = load(f"{SP}/ref6/shut/crispy.aac"); SHUT /= np.abs(SHUT).max()
-CASH = load(f"{SP}/sons/shopify_chaching_seul.wav")
-for a in (W1, W2, IMP, POP, GLI, CASH): a /= max(1e-6, np.abs(a).max())
+
+
+def whoosh(S, t_peak, g=0.6, pan=0.0):
+    """pose le whoosh pour que sa crête tombe sur t_peak (l'instant où la carte apparaît)."""
+    put(S, t_peak - peak_at(S), g, pan)
 
 
 def tick(f=2600.0, d=0.012, g=1.0):
@@ -54,31 +74,31 @@ def pad():
     return np.stack([out, out], 1)
 
 
-y += pad() * 1.0
-# --- whooshs à la naissance de chaque projection
-for t0 in (4.2, 8.0, 13.0, 17.0): put(W2, t0 - 0.35, 0.55)
-put(W1, 23.2 - 0.9, 0.6); put(W1, 31.9 - 0.9, 0.6)
-for t0 in (23.7, 24.2, 24.7): put(W2, t0 - 0.35, 0.40, pan=-0.3 if t0 < 24.4 else 0.3)
-for t0 in (23.2, 23.7, 24.2, 24.7): put(POP, t0 + 0.1, 0.65)
-# --- frappe du prompt (clics doux)
-for a, b, dt in ((8.40, 10.35, 0.04), (17.3, 18.85, 0.033)):
-    for t0 in np.arange(a, b, dt): put(tick(rng.uniform(1800, 3200), 0.010, 1.0), t0 + rng.uniform(-0.004, 0.004), 0.16 * rng.uniform(0.6, 1.0))
-# --- captures d'écran : montée -> impact + obturateur
+y += pad() * 0.8
+# --- chaque carte qui apparaît : un whoosh (crête sur l'apparition) + un pop d'interface ; chacun avec son propre son
+for t0, S, g in ((4.20, S_WL, 0.50), (8.00, S_W2, 0.50), (13.00, S_WT, 0.55), (17.00, S_W1, 0.45)):
+    whoosh(S, t0, g); put(S_BUB, t0 + 0.04, 0.34)
+# --- frappe réelle de clavier pendant que le prompt s'écrit (Claude 8.40 -> 10.35, prompt long 17.30 -> 18.85)
+for a_, b_, g_ in ((8.40, 10.35, 0.42), (17.30, 18.85, 0.42)):
+    seg = S_TYPE[int(0.35 * SR):int((0.35 + (b_ - a_)) * SR)].copy(); n = int(0.05 * SR); seg[-n:] *= np.linspace(1, 0, n)[:, None]; put(seg, a_, g_)
+put(S_CLK, 10.40, 0.40)                                               # « envoyer » : clic du bouton
+# --- légendes pédagogiques : petit son de verre à chaque nouvelle étape
+for t0 in (4.35, 8.10, 13.10, 17.10, 18.95, 23.30): put(S_GLS, t0, 0.30)
+put(S_CLK, 18.95, 0.55); put(S_NOT, 19.00, 0.34)                       # COPIER -> COPIÉ !
+# --- captures d'écran : montée qui monte vite jusqu'au flash, puis déclic d'obturateur iPhone seul
 for T0, FL in ((11.0, 12.1), (21.2, 22.3)):
-    put(W1, T0 - 0.05, 0.45); put(W1[::-1].copy(), FL - 0.75, 0.30)
-    put(SHUT, FL - 0.082, 1.0)                      # déclic d'obturateur type capture d'écran iPhone, 1er transitoire pile sur le flash
-# --- foule : « cash »
-put(CASH, 13.15, 0.55)
-# --- pubs sociales : petits tics de compteur
-for t0 in np.arange(24.9, 29.2, 0.42): put(tick(1700 + 600 * rng.random(), 0.022, 1.0), t0, 0.10, pan=rng.uniform(-0.5, 0.5))
-# --- légendes pédagogiques : petit « pop » à chaque nouvelle étape, clic sur COPIER, projection « vidéo virale »
-for t0 in (4.35, 8.10, 13.10, 17.10, 18.95, 23.30): put(POP, t0, 0.30)
-put(tick(2400, 0.03, 1.0), 18.95, 0.45); put(tick(1500, 0.05, 1.0), 18.98, 0.30)
-put(W2, 29.55 - 0.35, 0.5); put(POP, 29.6, 0.5)
-# --- message final
-put(IMP, 31.9 - 0.05, 0.8)
-for t0 in np.arange(31.95, 33.6, 0.05): put(tick(rng.uniform(2200, 3600), 0.010, 1.0), t0, 0.14)
-put(chime(), 33.4, 0.40); put(GLI, 31.9, 0.25)
+    pk = int(peak_at(S_W2) * SR); rs = S_W2[max(0, pk - int(1.15 * SR)):pk].copy(); put(rs, FL - len(rs) / SR, 0.5); whoosh(S_WT, T0 + 0.05, 0.40)
+    put(SHUT, FL - 0.082, 1.0)
+# --- foule : tiroir-caisse
+put(S_CASH, 13.15, 0.55)
+# --- pubs sociales : pop à la naissance de chaque pub, petites notifications d'interface pendant que les compteurs montent
+whoosh(S_W1, 23.2, 0.55)
+for t0, S in ((23.2, S_NOT), (23.7, S_BUB), (24.2, S_NOT), (24.7, S_BUB)): put(S, t0 + 0.05, 0.40)
+for t0 in np.arange(25.4, 29.0, 0.52): put(S_GLS, t0, 0.20, pan=rng.uniform(-0.5, 0.5))
+# --- « vidéo virale » puis message final
+whoosh(S_WT, 29.55, 0.55); put(S_BOOM, 29.55, 0.40)
+whoosh(S_W1, 31.9, 0.60); put(S_BOOM, 31.9, 0.55); put(GLI, 31.9, 0.15)
+put(S_NOT, 33.3, 0.45)
 y *= 0.9
 tmp = sys.argv[1] + ".raw.wav"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", tmp], input=np.clip(y, -1, 1).tobytes(), check=True)
