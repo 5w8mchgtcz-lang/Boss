@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
-/* ─── Charte nosleepinboy (PROTOCOLE) : noir profond, vert citron, serif éditorial ─── */
+/* ─── Thème « néon de nuit » : nuit violette, cyan électrique, coucher de soleil rose-orangé ─── */
 @theme {
-  /* Valeurs relevées dans le PDF PROTOCOLE (couleurs exactes des tracés) */
-  --color-night: #0a0c0c;     /* fond des pages */
-  --color-night-2: #0a0c0c;
-  --color-ink: #141817;       /* cartes */
-  --color-ink-2: #151a19;
-  --color-line: #2d3432;      /* bordures, filets de tableau */
-  --color-muted: #9db0a8;     /* petits textes, pieds de page */
-  --color-soft: #c8d8d3;      /* texte d'introduction */
-  --color-text: #edf2f1;      /* texte courant */
-  --color-lime: #95bf47;      /* vert de la charte */
-  --color-lime-2: #a8cd62;
-  --color-lime-deep: #1f2a14; /* fond des pastilles */
-  --color-lime-line: #566e2c; /* bord des pastilles */
-  --color-on-lime: #04120d;   /* texte sur fond vert */
-  --color-danger: #ff7a6b;    /* titre des encadrés rouges */
-  --color-danger-bg: #20110f;
-  --color-danger-line: #82241c;
-  --font-display: "Instrument Serif", Georgia, serif;
+  --color-night: #07050d;     /* fond */
+  --color-night-2: #0b0814;
+  --color-ink: #120d1e;       /* cartes */
+  --color-ink-2: #181127;
+  --color-line: #2b2142;      /* bordures */
+  --color-muted: #9b90b8;
+  --color-soft: #d3cbe9;
+  --color-text: #f4f0ff;
+  /* Accent principal (nom historique « lime ») : cyan néon */
+  --color-lime: #33f0ff;
+  --color-lime-2: #8af7ff;
+  --color-lime-deep: #0b2630;
+  --color-lime-line: #1f6f7d;
+  --color-on-lime: #05030c;
+  --color-pink: #ff3fb4;
+  --color-sun: #ff9e3d;
+  --color-violet: #8a5cff;
+  --color-danger: #ff6b8a;
+  --color-danger-bg: #200a14;
+  --color-danger-line: #7d1f3d;
+  --font-display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
   --font-grotesk: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
 }
@@ -41,25 +44,29 @@ body {
   color: var(--color-on-lime);
 }
 
-/* Titres : serif éditorial, comme « Le principe en une phrase. » */
+/* Titres : Unbounded, large et serré ; les mots en <em> passent en dégradé coucher de soleil */
 .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
   color: #ffffff;
 }
 .font-display em,
-.font-display i {
-  font-style: italic;
-  color: var(--color-lime);
+.font-display i,
+.neon-text {
+  font-style: normal;
+  background: linear-gradient(95deg, var(--color-pink) 0%, var(--color-sun) 55%, #ffd36b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Gros titre bloc, comme « PROTOCOLE » */
+/* Gros titre bloc */
 .font-block {
-  font-family: var(--font-grotesk);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
   line-height: 0.9;
 }
@@ -78,11 +85,46 @@ body {
   color: var(--color-lime);
 }
 
-/* Fond avec halo vert (couverture du PROTOCOLE) */
+/* Fond avec lueurs rose, violette et cyan */
 .halo {
   background:
-    radial-gradient(60% 45% at 92% 6%, rgba(149, 191, 71, 0.2) 0%, rgba(149, 191, 71, 0.06) 38%, rgba(149, 191, 71, 0) 70%),
-    #05080a;
+    radial-gradient(55% 40% at 88% 0%, rgba(255, 63, 180, 0.28) 0%, rgba(255, 63, 180, 0) 70%),
+    radial-gradient(45% 35% at 5% 10%, rgba(138, 92, 255, 0.22) 0%, rgba(138, 92, 255, 0) 70%),
+    radial-gradient(60% 30% at 50% 100%, rgba(51, 240, 255, 0.1) 0%, rgba(51, 240, 255, 0) 70%),
+    var(--color-night);
+}
+
+/* Visuel plein cadre : image + voile sombre, avec un coucher de soleil si l'image manque */
+.visual {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Sol quadrillé façon horizon néon */
+.grid-floor {
+  background-image:
+    linear-gradient(rgba(51, 240, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(51, 240, 255, 0.16) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to top, black 0%, transparent 90%);
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: bottom;
+}
+
+/* Défilé des jeux */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
+
+.glow {
+  box-shadow: 0 0 0 1px rgba(51, 240, 255, 0.35), 0 0 32px rgba(51, 240, 255, 0.18);
 }
 
 /* Sous-titre vert (« La méthode en 7 étapes », « En 5 gestes ») */
@@ -106,7 +148,7 @@ body {
   transform: translateY(0.2rem);
 }
 
-/* Pied de page de document : « PROTOCOLE · NOSLEEPINBOY   2 » */
+/* Petit texte de pied de section */
 .doc-foot {
   font-family: var(--font-grotesk);
   font-size: 0.72rem;
@@ -157,7 +199,8 @@ body {
 /* Pastilles (« Repérer · Valider · … ») */
 .pill {
   border: 1px solid var(--color-lime-line);
-  background: #111611;
+  background: rgba(11, 38, 48, 0.55);
+  backdrop-filter: blur(6px);
   border-radius: 999px;
   font-family: var(--font-grotesk);
   color: #ffffff;
@@ -218,14 +261,16 @@ body {
   background: var(--color-lime);
   color: var(--color-on-lime);
   font-weight: 700;
-  transition: background 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 0 28px rgba(51, 240, 255, 0.35);
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .btn-lime:hover {
   background: var(--color-lime-2);
 }
 .btn-lime:disabled {
-  background: #3a4232;
-  color: #7c8577;
+  background: #2a2540;
+  color: #7d7599;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -244,7 +289,7 @@ body {
   border-color: var(--color-lime);
 }
 .field::placeholder {
-  color: rgba(201, 207, 203, 0.35);
+  color: rgba(211, 203, 233, 0.35);
 }
 select.field option {
   background: var(--color-ink);
@@ -260,7 +305,9 @@ select.field option {
 /* Pages légales */
 .prose-legal h2 {
   font-family: var(--font-display);
-  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: 1.45rem;
   margin: 2.2rem 0 0.6rem;
   color: white;
 }
@@ -283,7 +330,7 @@ select.field option {
   color: var(--color-lime);
 }
 .prose-legal .todo {
-  background: rgba(149, 191, 71, 0.15);
+  background: rgba(51, 240, 255, 0.12);
   color: var(--color-lime-2);
   padding: 0 0.35rem;
   border-radius: 6px;

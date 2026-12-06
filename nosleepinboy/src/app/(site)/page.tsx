@@ -1,54 +1,27 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 import { euros } from "@/lib/format";
-import { Logo } from "@/components/Logo";
+import { Visual } from "@/components/Visual";
 
 export const dynamic = "force-dynamic";
 
 const DAY_NAMES = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** Une « page » du document : même gabarit que le PDF PROTOCOLE (colonne, pied de page numéroté). */
-function DocPage({ id, n, children }: { id?: string; n: number; children: React.ReactNode }) {
-  return (
-    <section id={id} className="scroll-mt-16 border-t border-line/60">
-      <div className="mx-auto max-w-[650px] px-6 pb-10 pt-16 md:px-0 md:pt-20">
-        {children}
-        <div className="doc-foot mt-16 flex justify-between">
-          <span>Location · nosleepinboy</span>
-          <span>{n}</span>
-        </div>
-      </div>
-    </section>
-  );
-}
+/** Couleurs des tuiles de jeux : chaque jeu a son néon. */
+const TILE = [
+  "from-[#ff3fb4] via-[#ff9e3d] to-[#ffd36b]",
+  "from-[#8a5cff] to-[#ff3fb4]",
+  "from-[#33f0ff] to-[#8a5cff]",
+  "from-[#ff9e3d] to-[#ff3fb4]",
+  "from-[#33f0ff] via-[#5effa8] to-[#ffd36b]",
+  "from-[#ff3fb4] to-[#8a5cff]",
+];
 
-function StepHead({ n, title }: { n: number; title: React.ReactNode }) {
+function SectionTitle({ kicker, children }: { kicker: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-5">
-      <span className="step-num h-[5.2rem] w-[5.2rem] shrink-0 text-[2.33rem] leading-none">{n}</span>
-      <div>
-        <p className="eyebrow">[ Étape {n} ]</p>
-        <h2 className="font-display mt-1 text-[2.6rem] md:text-[2.85rem]">{title}</h2>
-      </div>
-    </div>
-  );
-}
-
-function Action({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="action-box mt-8 rounded-[14px] px-6 py-5">
-      <p className="font-grotesk text-[0.78rem] font-semibold uppercase tracking-[0.2em]">{label}</p>
-      <div className="mt-2 text-[1.08rem] leading-relaxed">{children}</div>
-    </div>
-  );
-}
-
-function Warn({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="warn-box mt-6 rounded-[14px] px-6 py-5">
-      <p className="eyebrow !text-danger">{label}</p>
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">{children}</p>
+    <div>
+      <p className="font-grotesk text-[0.95rem] font-semibold text-lime">{kicker}</p>
+      <h2 className="font-display mt-3 text-[2rem] [text-wrap:balance] sm:text-[2.6rem]">{children}</h2>
     </div>
   );
 }
@@ -56,9 +29,17 @@ function Warn({ label, children }: { label: string; children: React.ReactNode })
 export default async function Home() {
   const s = await getSettings();
   const minPrice = Math.min(s.weekdayPriceCents, s.weekendPriceCents);
-  const weekendLabel = cap(s.weekendDays.map((d) => DAY_NAMES[d]).join(" et "));
-  const weekLabel = cap([1, 2, 3, 4, 5, 6, 7].filter((d) => !s.weekendDays.includes(d)).map((d) => DAY_NAMES[d]).join(", "));
+  const weekendLabel = s.weekendDays.map((d) => DAY_NAMES[d]).join(" et ");
+  const weekDays = [1, 2, 3, 4, 5, 6, 7].filter((d) => !s.weekendDays.includes(d));
+  const weekLabel = weekDays.length === 5 && weekDays[0] === 1 ? "du lundi au vendredi" : `le ${weekDays.map((d) => DAY_NAMES[d]).join(", ")}`;
   const close = s.closeHour === 24 ? "minuit" : `${s.closeHour} h`;
+
+  const steps = [
+    ["Choisis", `Ton jour et ton heure de retrait, entre ${s.openHour} h et ${close}. Les créneaux libres s'affichent en direct.`],
+    ["Paie", `En ligne, par carte. La caution de ${euros(s.depositCents)} est une empreinte : bloquée, pas débitée.`],
+    ["Récupère", "Le pack complet au point de retrait, avec ta pièce d'identité."],
+    ["Joue, rends", "24 h de jeu chez toi, puis tu rends tout au même endroit, à la même heure."],
+  ];
 
   const faq: [string, string][] = [
     [
@@ -85,216 +66,194 @@ export default async function Home() {
 
   return (
     <>
-      {/* ─── COUVERTURE (page 1 du PROTOCOLE) ─── */}
-      <section className="halo">
-        <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-[650px] flex-col px-6 pb-14 pt-12 md:px-0 md:pt-16">
-          <div className="frame pb-14">
-            <span className="frame-b" aria-hidden />
-            <Logo size="lg" />
-            <h1 className="font-block mt-24 text-[3.4rem] leading-[0.95] text-lime sm:text-[4.67rem]">Location PS5</h1>
-            <p className="font-display mt-8 text-[2.7rem] leading-[1.05] sm:text-[3.67rem]">
-              Joue <em>toute la nuit</em>.
+      {/* ─── HÉROS ─── */}
+      <Visual
+        name="console"
+        label="Une console de jeu dans un appartement, devant une ville néon au coucher du soleil"
+        position="65% center"
+        shade="linear-gradient(90deg, rgba(7,5,13,.92) 0%, rgba(7,5,13,.7) 38%, rgba(7,5,13,.1) 75%), linear-gradient(180deg, rgba(7,5,13,0) 60%, rgba(7,5,13,1) 100%)"
+        className="relative overflow-hidden"
+      >
+        <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl flex-col justify-end px-5 pb-14 pt-28 md:justify-center md:pb-24">
+          <div className="max-w-[40rem]">
+            <span className="pill inline-block px-4 py-1.5 text-[0.85rem]">Location PS5 · 24 h · dès {euros(minPrice)}</span>
+            <h1 className="font-display mt-6 text-[2.6rem] leading-[1.02] [text-wrap:balance] sm:text-[4rem]">
+              La PS5 chez toi. <em>Toute la nuit.</em>
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-[1.08rem] leading-[1.6] text-soft sm:text-[1.2rem]">
+              {s.packItems.join(", ")} et {s.games.length} jeux installés. Tu réserves, tu paies en ligne, tu récupères le pack et tu joues.
             </p>
-            <p className="mt-6 max-w-[33rem] text-[1.08rem] leading-[1.55] text-soft sm:text-[1.3rem]">
-              {s.packItems.join(", ")} et {s.games.length} jeux installés : la PS5 chez toi pour 24 h, réservée et payée en ligne, à partir de {euros(minPrice)}.
-            </p>
-          </div>
-
-          <div className="mt-auto pt-16">
-            <div className="flex flex-wrap gap-2.5">
-              {["Choisir", "Payer", "Récupérer", "Jouer", "Rendre"].map((t) => (
-                <span key={t} className="pill px-5 py-2.5 text-[0.85rem]">{t}</span>
-              ))}
-            </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/reserver" className="btn-lime rounded-full px-8 py-4 text-center text-[1.05rem]">
                 Réserver ma PS5
               </Link>
-              <p className="doc-foot sm:ml-4">La location · 24 h · Dès {euros(minPrice)}</p>
+              <Link href="#tarifs" className="rounded-full border border-white/20 bg-white/5 px-8 py-4 text-center text-[1.05rem] font-semibold text-white backdrop-blur hover:bg-white/10">
+                Voir les prix
+              </Link>
             </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-grotesk text-[0.95rem] text-soft">
+              <span><b className="text-white">{euros(s.weekdayPriceCents)}</b> en semaine</span>
+              <span><b className="text-white">{euros(s.weekendPriceCents)}</b> le week-end</span>
+              <span>Retrait <b className="text-white">{s.openHour} h – {close}</b></span>
+            </div>
+          </div>
+        </div>
+      </Visual>
+
+      {/* ─── DÉFILÉ DES JEUX ─── */}
+      <div className="overflow-hidden border-y border-line bg-night-2 py-4" aria-label={`Jeux inclus : ${s.games.join(", ")}`}>
+        <div className="marquee flex w-max gap-10 whitespace-nowrap" aria-hidden>
+          {[...s.games, ...s.games, ...s.games, ...s.games].map((g, i) => (
+            <span key={i} className="font-block flex items-center gap-10 text-[1.4rem] text-white/90">
+              {g}
+              <span className="h-2 w-2 rounded-full bg-pink" />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ─── LE PACK ─── */}
+      <section id="pack" className="halo scroll-mt-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:py-28">
+          <Visual
+            name="manette"
+            label="Une manette blanche éclairée en néon"
+            shade="linear-gradient(180deg, rgba(7,5,13,0) 60%, rgba(7,5,13,.6) 100%)"
+            className="glow aspect-square w-full rounded-[28px]"
+          />
+          <div>
+            <SectionTitle kicker="Le pack">Tout est dans le sac. <em>Tu branches, tu joues.</em></SectionTitle>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+              {s.packItems.map((p) => (
+                <li key={p} className="card rounded-2xl px-4 py-4 font-grotesk text-[1rem] font-semibold text-white">{p}</li>
+              ))}
+            </ul>
+            <p className="mt-8 font-grotesk text-[0.95rem] font-semibold text-soft">{s.games.length} jeux déjà installés</p>
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {s.games.map((g, i) => (
+                <li key={g} className={`relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl bg-gradient-to-br p-3 ${TILE[i % TILE.length]}`}>
+                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,5,13,0)_30%,rgba(7,5,13,.75)_100%)]" />
+                  <span className="font-block relative text-[1.15rem] leading-none text-white">{g}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ─── AVANT DE COMMENCER (page 2) ─── */}
-      <DocPage n={2}>
-        <p className="eyebrow">[ Avant de commencer ]</p>
-        <h2 className="font-display mt-3 text-[2.6rem] md:text-[2.85rem]">Le principe en une phrase.</h2>
-        <p className="mt-5 text-[1.1rem] leading-[1.6]">
-          Tu choisis ton créneau, tu paies en ligne, tu récupères <b>le pack complet</b> au point de retrait et tu le rends <b>24 h plus tard</b>, au même endroit.
-        </p>
-
-        <div className="card mt-8 rounded-[14px] px-6 py-6">
-          <p className="eyebrow">Ce qui est inclus</p>
-          <ul className="mt-5 space-y-4 text-[1.08rem]">
-            {[
-              ...s.packItems.map((p) => `${p}.`),
-              `${s.games.length} jeux déjà installés : ${s.games.join(", ")}.`,
-              "Un compte client créé automatiquement : facture, suivi et annulation en ligne.",
-            ].map((t) => (
-              <li key={t} className="dot flex items-start">{t}</li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="subhead mt-10">La location en 4 étapes</p>
-        <ol className="mt-4 grid gap-x-10 gap-y-3 text-[1.08rem] sm:grid-cols-2">
-          {["Choisir le créneau", "Payer en ligne", "Récupérer le pack", "Jouer 24 h, puis rendre"].map((t, i) => (
-            <li key={t}><b>{i + 1}.</b> {t}</li>
-          ))}
-        </ol>
-
-        <Warn label="À savoir, honnêtement">
-          Une caution de {euros(s.depositCents)} est bloquée par empreinte bancaire avant le retrait : elle n'est pas débitée, sauf casse, perte ou gros retard.
-          Une pièce d'identité est demandée à la réservation et supprimée {s.idRetentionDays} jours après la location.
-        </Warn>
-      </DocPage>
-
-      {/* ─── ÉTAPE 1 : CRÉNEAU ─── */}
-      <DocPage id="comment" n={3}>
-        <StepHead n={1} title="Choisir ton créneau." />
-        <p className="mt-6 text-[1.1rem] leading-[1.6]">
-          La console se récupère <b>tous les jours de {s.openHour} h à {close}</b>, et se rend au même endroit <b>24 h plus tard</b>, à la même heure.
-        </p>
-        <p className="subhead mt-8">En 4 gestes</p>
-        <ul className="mt-4 space-y-3.5 text-[1.08rem]">
-          {[
-            "Choisis la durée : 24 h, ou plusieurs jours d'affilée.",
-            "Choisis le jour dans le calendrier : les dates libres sont affichées en temps réel.",
-            "Choisis l'heure de retrait.",
-            "Choisis ton point de retrait.",
-          ].map((t) => (
-            <li key={t} className="check flex items-start">{t}</li>
-          ))}
-        </ul>
-        <div className="card mt-8 rounded-[14px] px-6 py-6">
-          <p className="eyebrow">Bon à savoir</p>
-          <p className="mt-3 text-[1.08rem] leading-[1.6]">
-            Il y a une seule console : un créneau réservé disparaît du calendrier pour tout le monde. Les week-ends partent <b>vite</b>.
-          </p>
-        </div>
-      </DocPage>
-
-      {/* ─── ÉTAPE 2 : LE PACK ─── */}
-      <DocPage id="pack" n={4}>
-        <StepHead n={2} title="Ce que tu reçois." />
-        <p className="mt-6 text-[1.1rem] leading-[1.6]">Tu branches, tu joues. Les jeux sont <b>déjà installés</b>.</p>
-        <div className="mt-8 overflow-hidden rounded-[2px]">
-          <table className="table-lime">
-            <thead>
-              <tr><th className="w-16">#</th><th>Dans le sac</th></tr>
-            </thead>
-            <tbody>
-              {[...s.packItems, ...s.games.map((g) => `Jeu : ${g}`)].map((item, i) => (
-                <tr key={item}>
-                  <td>{i + 1}</td>
-                  <td className="!font-normal">{item}</td>
-                </tr>
+      {/* ─── COMMENT ÇA MARCHE ─── */}
+      <section id="comment" className="scroll-mt-16 border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <div className="grid items-end gap-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <SectionTitle kicker="Comment ça marche">Réservé en deux minutes. <em>Récupéré le soir même.</em></SectionTitle>
+            <p className="text-[1.05rem] leading-[1.6] text-soft">
+              Une seule console : un créneau réservé disparaît du calendrier pour tout le monde. Les week-ends partent vite.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <ol className="grid gap-3 sm:grid-cols-2">
+              {steps.map(([t, d], i) => (
+                <li key={t} className="card rounded-2xl p-5">
+                  <span className="font-display text-[2.2rem] leading-none text-lime">{i + 1}</span>
+                  <p className="mt-4 font-grotesk text-[1.15rem] font-bold text-white">{t}</p>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-soft">{d}</p>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </DocPage>
-
-      {/* ─── ÉTAPE 3 : TARIFS ─── */}
-      <DocPage id="tarifs" n={5}>
-        <StepHead n={3} title="Payer en ligne." />
-        <p className="mt-6 text-[1.1rem] leading-[1.6]">
-          Le prix se compte <b>par tranche de 24 h</b>, selon le jour du retrait. Tout se paie à la réservation.
-        </p>
-        <div className="mt-8 overflow-hidden rounded-[2px]">
-          <table className="table-lime">
-            <thead>
-              <tr><th>Ligne</th><th>Retrait le</th><th className="!text-right">Prix</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Semaine, 24 h</td><td className="!font-normal">{weekLabel}</td><td className="text-right">{euros(s.weekdayPriceCents)}</td></tr>
-              <tr><td>Week-end, 24 h</td><td className="!font-normal">{weekendLabel}</td><td className="text-right">{euros(s.weekendPriceCents)}</td></tr>
-              <tr><td>Caution (empreinte)</td><td className="!font-normal">Bloquée, non débitée</td><td className="text-right">{euros(s.depositCents)}</td></tr>
-              <tr className="bg-[#1b2413]"><td>= À payer pour 24 h</td><td /><td className="text-right">dès {euros(minPrice)}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="card mt-8 rounded-[14px] px-6 py-6">
-          <p className="eyebrow">Ce que ça veut dire</p>
-          <p className="mt-3 text-[1.08rem] leading-[1.6]">
-            Tu paies la location, <b>et rien d'autre</b> si la console revient en bon état. Tu peux louer jusqu'à {s.maxDays} × 24 h d'affilée.
-          </p>
-        </div>
-        <p className="subhead mt-10">Annulation</p>
-        <ul className="mt-4 space-y-3.5 text-[1.08rem]">
-          <li className="dot flex items-start">100 % remboursé jusqu'à {s.fullRefundHours} h avant le retrait.</li>
-          <li className="dot flex items-start">{s.partialRefundPercent} % remboursé moins de {s.fullRefundHours} h avant.</li>
-          <li className="dot flex items-start">Plus de remboursement après l'heure de retrait.</li>
-        </ul>
-      </DocPage>
-
-      {/* ─── ÉTAPE 4 : RETRAIT ─── */}
-      <DocPage n={6}>
-        <StepHead n={4} title="Récupérer, jouer, rendre." />
-        <p className="mt-6 text-[1.1rem] leading-[1.6]">Le jour J, tout se passe au <b>point de retrait</b> choisi.</p>
-        <p className="subhead mt-8">Checklist du jour J</p>
-        <ul className="mt-4 space-y-3.5 text-[1.08rem]">
-          {[
-            "Ta pièce d'identité (celle envoyée à la réservation).",
-            "Un parent ou responsable légal si tu as moins de 18 ans.",
-            "On vérifie ensemble le contenu du pack.",
-            "Tu rends tout au même endroit, 24 h plus tard.",
-          ].map((t) => (
-            <li key={t} className="check flex items-start">{t}</li>
-          ))}
-        </ul>
-        <Warn label="Reste dans les règles">
-          La console ne se prête pas et ne se sous-loue pas. Ne l'ouvre pas, ne modifie pas son système et déconnecte tes comptes avant de la rendre.
-          Casse, perte ou retard peuvent être prélevés sur la caution.
-        </Warn>
-        <Action label="Action · 2 min">
-          Choisis ton créneau, ajoute ta pièce d'identité et paie : la PS5 est à toi pour 24 h.
-          <div className="mt-4">
-            <Link href="/reserver" className="inline-block rounded-full bg-on-lime px-6 py-3 font-semibold text-white hover:bg-black">Réserver maintenant →</Link>
+            </ol>
+            <Visual
+              name="remise"
+              label="La remise du sac contenant la console, la nuit sous les néons"
+              shade="linear-gradient(180deg, rgba(7,5,13,0) 55%, rgba(7,5,13,.85) 100%)"
+              className="relative min-h-[320px] overflow-hidden rounded-[28px]"
+            >
+              <p className="absolute bottom-5 left-5 right-5 font-grotesk text-[1rem] text-white">
+                Retrait au point choisi, <b>tous les jours de {s.openHour} h à {close}</b>.
+              </p>
+            </Visual>
           </div>
-        </Action>
-      </DocPage>
-
-      {/* ─── FAQ ─── */}
-      <DocPage id="faq" n={7}>
-        <p className="eyebrow">[ Questions ]</p>
-        <h2 className="font-display mt-3 text-[2.6rem] md:text-[2.85rem]">Ce qu'on me demande.</h2>
-        <div className="mt-8 space-y-3">
-          {faq.map(([q, a]) => (
-            <details key={q} className="card group rounded-[14px] px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[1.1rem] font-semibold text-white">
-                {q}
-                <span className="font-grotesk text-xl text-lime transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-soft">{a}</p>
-            </details>
-          ))}
         </div>
-      </DocPage>
+      </section>
 
-      {/* ─── FIN (dernière page du PROTOCOLE) ─── */}
-      <section className="halo">
-        <div className="mx-auto flex min-h-[80dvh] max-w-[650px] flex-col px-6 pb-14 pt-24 md:px-0">
-          <Logo size="lg" />
-          <h2 className="font-display mt-14 text-[3.2rem] leading-[1.02] sm:text-[4.5rem]">
-            Prêt ? <em>Ce soir</em>
-            <br />
-            tu joues.
-          </h2>
-          <p className="mt-6 max-w-[33rem] text-[1.08rem] leading-[1.55] text-soft sm:text-[1.3rem]">
-            Le plus dur, c'est de choisir le créneau. Le reste prend deux minutes.
-          </p>
-          <div className="mt-8">
-            <Link href="/reserver" className="btn-lime inline-block rounded-full px-8 py-4 text-[1.05rem]">Réserver ma PS5</Link>
+      {/* ─── TARIFS ─── */}
+      <section id="tarifs" className="halo scroll-mt-16 border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <SectionTitle kicker="Les prix">Un prix par 24 h. <em>Rien de caché.</em></SectionTitle>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <div className="card rounded-[24px] p-7">
+              <p className="font-grotesk text-[1rem] font-semibold text-soft">En semaine</p>
+              <p className="font-display mt-3 text-[3.2rem] leading-none">{euros(s.weekdayPriceCents)}</p>
+              <p className="mt-3 text-[0.95rem] text-muted">les 24 h, retrait {weekLabel}</p>
+            </div>
+            <div className="glow rounded-[24px] bg-ink p-7">
+              <p className="font-grotesk text-[1rem] font-semibold text-lime">Le week-end</p>
+              <p className="font-display mt-3 text-[3.2rem] leading-none">{euros(s.weekendPriceCents)}</p>
+              <p className="mt-3 text-[0.95rem] text-muted">les 24 h, retrait le {weekendLabel}</p>
+            </div>
+            <div className="card rounded-[24px] p-7">
+              <p className="font-grotesk text-[1rem] font-semibold text-soft">Caution</p>
+              <p className="font-display mt-3 text-[3.2rem] leading-none">{euros(s.depositCents)}</p>
+              <p className="mt-3 text-[0.95rem] text-muted">empreinte bancaire, bloquée mais pas débitée</p>
+            </div>
           </div>
-          {s.instagram && (
-            <div className="card mt-auto rounded-[14px] px-6 py-6">
-              <p className="eyebrow">[ Reste dans la boucle ]</p>
-              <p className="mt-2 text-[1.1rem]">
-                Suis <a href={s.instagram} target="_blank" rel="noreferrer" className="font-semibold text-white hover:text-lime">@nosleepinboy</a> sur Instagram : dispos, nouveautés, jeux ajoutés.
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="card rounded-[24px] p-7">
+              <p className="font-grotesk text-[1.05rem] font-bold text-white">Annulation</p>
+              <ul className="mt-4 space-y-2.5 text-[1rem] text-soft">
+                <li className="dot flex items-start">100 % remboursé jusqu'à {s.fullRefundHours} h avant le retrait.</li>
+                <li className="dot flex items-start">{s.partialRefundPercent} % remboursé moins de {s.fullRefundHours} h avant.</li>
+                <li className="dot flex items-start">Plus de remboursement après l'heure de retrait.</li>
+              </ul>
+            </div>
+            <div className="warn-box rounded-[24px] p-7">
+              <p className="font-grotesk text-[1.05rem] font-bold text-danger">À savoir</p>
+              <p className="mt-4 text-[1rem] leading-relaxed text-soft">
+                Une pièce d'identité est demandée à la réservation, puis supprimée {s.idRetentionDays} jours après la location.
+                La console ne se prête pas et ne se sous-loue pas. Casse, perte ou gros retard peuvent être prélevés sur la caution.
               </p>
             </div>
+          </div>
+          <p className="mt-6 text-[0.95rem] text-muted">Tu peux louer jusqu'à {s.maxDays} × 24 h d'affilée.</p>
+        </div>
+      </section>
+
+      {/* ─── LA NUIT ─── */}
+      <Visual
+        name="salon"
+        label="Deux amis jouent sur un canapé, la télé éclaire la pièce"
+        shade="linear-gradient(180deg, rgba(7,5,13,1) 0%, rgba(7,5,13,.25) 30%, rgba(7,5,13,.35) 65%, rgba(7,5,13,1) 100%)"
+        className="relative"
+      >
+        <div className="mx-auto flex min-h-[78dvh] max-w-6xl flex-col items-center justify-center px-5 py-24 text-center">
+          <h2 className="font-display text-[2.4rem] leading-[1.04] [text-wrap:balance] sm:text-[3.8rem]">
+            Ce soir, <em>c'est toi</em> qui tiens la manette.
+          </h2>
+          <Link href="/reserver" className="btn-lime mt-10 rounded-full px-9 py-4 text-[1.05rem]">Réserver ma PS5</Link>
+        </div>
+      </Visual>
+
+      {/* ─── FAQ ─── */}
+      <section id="faq" className="scroll-mt-16">
+        <div className="mx-auto max-w-3xl px-5 py-20 md:py-28">
+          <SectionTitle kicker="Questions">Ce qu'on me demande.</SectionTitle>
+          <div className="mt-10 space-y-3">
+            {faq.map(([q, a]) => (
+              <details key={q} className="card group rounded-2xl px-6 py-4">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[1.05rem] font-semibold text-white">
+                  {q}
+                  <span className="font-grotesk text-xl text-lime transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 leading-relaxed text-soft">{a}</p>
+              </details>
+            ))}
+          </div>
+          {s.instagram && (
+            <p className="mt-10 text-center text-[1.05rem] text-soft">
+              Dispos, nouveautés, jeux ajoutés : suis{" "}
+              <a href={s.instagram} target="_blank" rel="noreferrer" className="font-semibold text-white underline decoration-pink underline-offset-4 hover:text-lime">
+                @nosleepinboy
+              </a>{" "}
+              sur Instagram.
+            </p>
           )}
         </div>
       </section>

@@ -15,8 +15,8 @@ export async function invoicePdf(b: Booking, s: Settings, kind: "invoice" | "cre
   const page = pdf.addPage([595.28, 841.89]); // A4
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const lime = rgb(0.608, 0.765, 0.294);
-  const limeDark = rgb(0.36, 0.5, 0.12);
+  const lime = rgb(1, 0.62, 0.24); // orange coucher de soleil
+  const limeDark = rgb(0.85, 0.15, 0.55); // rose néon
   const ink = rgb(0.04, 0.05, 0.045);
   const grey = rgb(0.45, 0.48, 0.46);
 
