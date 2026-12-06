@@ -238,6 +238,35 @@ def clean(fr, src_t, kill=()):
     return fr
 
 
+def view_matrix(mode, z, face):
+    """matrice affine rush (576x1024) -> image de travail PW x PH."""
+    if mode == "full": x0, y0, w = 0.0, 0.0, float(SW)
+    else: x0, y0, w = map(float, CROP)
+    h = w * 16 / 9; fx, fy = x0 + face[0] * w, y0 + face[1] * h
+    w2, h2 = w / z, h / z; cx = clamp(fx, x0 + w2 / 2, x0 + w - w2 / 2); cy = clamp(fy, y0 + h2 / 2, y0 + h - h2 / 2)
+    return np.float32([[PW / w2, 0, -(cx - w2 / 2) * PW / w2], [0, PH / h2, -(cy - h2 / 2) * PH / h2]])
+
+
+# ------------------------------------------------------------------ super-résolution (Real-ESRGAN general x4v3, ONNX, CPU)
+_SRM = {}
+
+
+def sr_session(path):
+    if "s" not in _SRM:
+        import onnxruntime as ort
+        o = ort.SessionOptions(); o.intra_op_num_threads = int(os.environ.get("SR_THREADS", "2"))
+        _SRM["s"] = ort.InferenceSession(path, o, providers=["CPUExecutionProvider"])
+    return _SRM["s"]
+
+
+def super_res(fr, path):
+    """rush 576x1024 -> 2304x4096 (float32 RGB 0..255). Mélangé à 35 % d'agrandissement classique : net sans effet « plastique »."""
+    s = sr_session(path); x = fr.astype(np.float32).transpose(2, 0, 1)[None] / 255.0
+    y = np.clip(s.run(None, {s.get_inputs()[0].name: x})[0][0].transpose(1, 2, 0), 0, 1) * 255.0
+    lz = cv2.resize(fr, (y.shape[1], y.shape[0]), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+    return y * 0.65 + lz * 0.35
+
+
 def frame_view(fr, mode, z, face):
     """recadrage 9:16 dans le rush -> image de travail PW x PH (float32 RGB 0..255)."""
     if mode == "full": x0, y0, w = 0.0, 0.0, float(SW)
@@ -340,9 +369,13 @@ def studio_light(im, face_px, key=1.0):
         fx, fy = face_px
         k = radial(fx + PW * 0.05, fy - PH * 0.01, PW * 0.30, PH * 0.17)          # key : légèrement de face-côté, au niveau du visage
         body = radial(fx + PW * 0.10, fy + PH * 0.20, PW * 0.55, PH * 0.30)       # fill sur le buste
-        gain = (0.70 + 0.30 * np.maximum(body * 0.85, k)) * (1.0 + 0.32 * key * k)
+        gain = (0.76 + 0.24 * np.maximum(body * 0.85, k)) * (1.0 + 0.42 * key * k)
         x = x * gain[..., None]
-        x = x + (k * 0.035 * key)[..., None] * np.array([1.0, 0.78, 0.45], np.float32)   # chaleur de la key (or)
+        x = x + (k * 0.045 * key)[..., None] * np.array([1.0, 0.78, 0.45], np.float32)   # chaleur de la key (or)
+        rim = radial(fx - PW * 0.16, fy - PH * 0.06, PW * 0.10, PH * 0.16) * key       # contre-jour doré sur les tresses, côté lampes
+        x = x + (rim * 0.05)[..., None] * np.array([1.0, 0.72, 0.38], np.float32) * np.clip(x.mean(2, keepdims=True) * 3, 0, 1)
+        lc = cv2.GaussianBlur(x, (0, 0), PW * 0.012)                                # contraste local (clarté) sur le visage
+        x = x + (x - lc) * (0.35 * k * key)[..., None]
     x = x * VIG[..., None]
     lum = x @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     hi = np.clip((lum - 0.62) / 0.38, 0, 1) ** 1.5
@@ -418,6 +451,7 @@ def render(args):
     grain = [np.random.default_rng(i).normal(0, 1, (H // 2, W // 2)).astype(np.float32) for i in range(6)]
     grain = [cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 4.0 for g in grain]
     FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}
+    DET = {}
 
     def frame_at(seg, j, raw, bg_cache):
         t = seg["t0"] + j / FPS; src_t = seg["a"] + j / FPS
@@ -436,8 +470,22 @@ def render(args):
             return studio_light(c, (PW * .5, PH * .45), key=0.3)
         fr = clean(raw[j], src_t, seg.get("kill", ()))
         z = seg.get("z", 1.0) * (1.0 + 0.025 * (j / max(1, seg["n"])))          # léger push-in continu
-        face = seg.get("face", FACE[mode]); im = frame_view(fr, mode, z, face)
-        return studio_light(im, (face[0] * PW, face[1] * PH))
+        face = seg.get("face", FACE[mode]); fp = (face[0] * PW, face[1] * PH)
+        if not args.sr:
+            return studio_light(frame_view(fr, mode, z, face), fp)
+        M = view_matrix(mode, z, face); sr = super_res(fr, args.sr)            # rush agrandi x4 par IA
+        sr2 = cv2.resize(sr, (sr.shape[1] // 2, sr.shape[0] // 2), interpolation=cv2.INTER_AREA)
+        M2 = M.copy(); M2[:, :2] /= 2
+        base = cv2.warpAffine(sr2, M2, (PW, PH), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+        out = studio_light(base, fp)
+        if W != PW:                                                              # détails fins 4K pris dans l'image IA, à la lumière du plan
+            M4 = M.copy(); M4[:, :2] /= 4; M4 *= W / PW
+            hi = cv2.warpAffine(sr, M4, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            det = hi - cv2.GaussianBlur(hi, (0, 0), 2.0)
+            lum = lambda a: a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+            ratio = cv2.resize(np.clip((lum(out) + 6) / (lum(base) + 6), 0, 3), (W, H), interpolation=cv2.INTER_LINEAR)
+            DET[round(t, 4)] = det * ratio[..., None]
+        return out
 
     def transition(im, t):
         """punch : zoom-blur 3 images ; whip : filé horizontal + flash doré 4 images de part et d'autre de la coupe."""
@@ -483,7 +531,10 @@ def render(args):
 
     def finish(im, t, fi):
         img = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4) if (W, H) != (PW, PH) else im.copy()
-        if W != PW:
+        det = DET.pop(round(t, 4), None)
+        in_tr = any(-4 / FPS <= t - c < 4 / FPS for c in cuts)
+        if det is not None and not in_tr: img = img + det * 0.9                              # détails IA
+        elif W != PW:
             bl = cv2.GaussianBlur(img, (0, 0), 1.6); img = img + (img - bl) * 0.55              # netteté après agrandissement
         seg = next(g for g in tl if g["t0"] - 1e-6 <= t < g["t1"] + 1e-6)
         img = overlays(img, t, seg)
@@ -494,8 +545,9 @@ def render(args):
         tiles = []
         for tt in args.test:
             seg = next(g for g in tl if g["t0"] <= tt < g["t1"]); j = int((tt - seg["t0"]) * FPS)
-            raw = read_segment(args.src, seg["a"], seg["n"]); im = transition(frame_at(seg, j, raw, {}), tt)
+            raw = read_segment(args.src, seg["a"], seg["n"]); tt = seg["t0"] + j / FPS; im = transition(frame_at(seg, j, raw, {}), tt)
             img = finish(im, tt, j); sm = cv2.resize(img, (540, 960), interpolation=cv2.INTER_AREA)
+            if os.environ.get("TEST_FULL"): cv2.imwrite(f"{args.out}_{tt:.2f}.png", cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
             cv2.putText(sm, f"{tt:.2f}", (8, 28), 0, 0.8, (255, 255, 0), 2); tiles.append(sm)
         rows = [np.hstack(tiles[i:i + 6] + [np.zeros_like(tiles[0])] * (6 - len(tiles[i:i + 6]))) for i in range(0, len(tiles), 6)]
         cv2.imwrite(args.out, cv2.cvtColor(np.vstack(rows), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88]); print("planche", args.out); return
@@ -519,7 +571,7 @@ def render(args):
     jobs = max(1, args.jobs); procs = []
     for i in range(len(tl)):
         cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--seg", str(i)] + \
-              (["--clips", args.clips] if args.clips else []) + (["--half"] if args.half else [])
+              (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--half"] if args.half else [])
         procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
         while sum(p.poll() is None for p in procs) >= jobs: __import__("time").sleep(1)
     for p in procs: p.wait()
@@ -614,6 +666,6 @@ def build_audio(args, tl, total, disp, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     for k in ("src", "words", "snd", "fonts", "out"): ap.add_argument(k)
-    ap.add_argument("--clips"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
+    ap.add_argument("--clips"); ap.add_argument("--sr", help="modèle ONNX Real-ESRGAN (realesr-general-x4v3) : agrandissement IA du rush"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
     ap.add_argument("--seg", type=int); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())
