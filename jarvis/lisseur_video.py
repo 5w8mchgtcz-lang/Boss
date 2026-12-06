@@ -522,6 +522,34 @@ HERO = [("COMMENTE", 150, 14), ("VISTA", 330, 16), ("et je t'envoie le guide en 
 
 
 HOOK = [("LE PROMPT CLAUDE", 116, 11), ("QUI FAIT DES VIDÉOS À", 62, 5), ("50 000 J'AIME", 150, 14)]
+T_HOOK = (2.70, 4.15)                                                           # le téléphone est stable à partir de 2,7 s : la vidéo finale commence ICI
+
+
+def heart(size, col=(255, 48, 88, 255)):
+    k = 4; im = Image.new("RGBA", (size * k, size * k), (0, 0, 0, 0)); tt = np.linspace(0, 2 * math.pi, 240)
+    pts = [(size * k * (0.5 + 0.030 * 16 * math.sin(a) ** 3), size * k * (0.46 - 0.030 * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)))) for a in tt]
+    ImageDraw.Draw(im).polygon(pts, fill=col); return im.resize((size, size), Image.LANCZOS)
+
+
+_HK = {}
+
+
+def hook_tex(val):
+    w, h = 940, 330; im = wcard(w, h, 44); d = ImageDraw.Draw(im)
+    d.text((48, 62), "Le prompt Claude qui fait", font=IN(42, "SemiBold"), fill=GRY, anchor="lm")
+    im.alpha_composite(_HK.setdefault("h", heart(130)), (40, 120)); txt = f"{val:,}".replace(",", " ")
+    d.text((190, 214), txt, font=IN(150, "Bold"), fill=BLK, anchor="lm"); x = 190 + d.textlength(txt, font=IN(150, "Bold")) + 18
+    d.text((x, 236), "j'aime", font=IN(52, "SemiBold"), fill=GRY, anchor="lm"); return pm(im)
+
+
+def hook_card(front, t):
+    a0, a1 = T_HOOK
+    if not (a0 <= t <= a1): return
+    al = clip01((t - a0) / 0.10) * clip01((a1 - t) / 0.18); val = int(50000 * ease_out(clip01((t - a0 - 0.12) / 0.80))); tex = hook_tex(val)
+    sc = 0.82 + 0.18 * back_out((t - a0) / 0.35); q = quad3(540.0, 260.0, 940 * sc, 330 * sc, 0.0, 0.0)
+    put_tex(front, tex, q, al, glow=0.25)
+
+
 VIRAL = [("il te suffit d'une", 58, 5), ("VIDÉO VIRALE", 132, 12), ("pour des milliers de personnes", 54, 4), ("sur ton site", 54, 4)]
 
 
@@ -579,7 +607,7 @@ def ease_in(x): x = clip01(x); return x * x
 
 def dim_level(t):
     """assombrit le mur pendant les projections pour que la lumière blanche ressorte."""
-    d = 0.5 * clip01((3.95 - t) / 0.4) if t < 4.0 else 0.0                                # accroche : mur assombri dès la première image
+    d = 0.0
     for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), (T_RING1 - 0.2, FLASH1 + 0.2, 0.75), (T_RING2 - 0.2, FLASH2 + 0.2, 0.75), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_VIRAL - 0.1, 99.0, 0.70)):
         d = max(d, k * clip01((t - a0) / 0.5) * clip01((a1 - t) / 0.5))
     return d
@@ -649,7 +677,7 @@ class Renderer:
         tp, v = tip(t)
         for (a0, a1) in (T_LISS, (T_CLAUDE[0], 10.5), T_CROWD, (T_PROMPT[0], 20.9), (T_SOCIAL[0], T_SOCIAL[0] + 3.5)):
             if a0 <= t <= a1: add_glow_blob(out, tp[0], tp[1], 20, 0.30 * v * life(t, a0, a1), (255, 250, 245))
-        if t < 4.2: hero_text(out, None, t + 0.45, t, HOOK, 70, clip01((4.05 - t) / 0.25), 0.014)                   # 0 : accroche (hook)
+        hook_card(out, t)                                                                              # 0 : accroche (hook) dès que le téléphone est stable
         hero_text(out, None, t - T_VIRAL, t, VIRAL, 90, clip01((T_FINAL - 0.08 - t) / 0.25), 0.016)   # 7 : « une vidéo virale = des milliers de visiteurs »
         hero_text(out, None, t - T_FINAL, t)                                           # 8 : message final
         draw_caption(out, t)
