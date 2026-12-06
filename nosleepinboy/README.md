@@ -44,8 +44,11 @@ Sans clés Stripe, le site est en **mode démo** : le paiement est simulé. Sans
 2. **Paramètres → Moyens de paiement** : active **Carte** (Apple Pay et Google Pay en bonus). Laisse le reste désactivé : la caution nécessite une carte.
 3. **Développeurs → Clés API** : copie la clé secrète (`sk_live_…`, ou `sk_test_…` pour tester).
 4. **Développeurs → Webhooks → Ajouter un endpoint** : `https://TON-SITE/api/stripe/webhook`, avec les événements :
-   `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `payment_intent.canceled`.
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `payment_intent.canceled`,
+   et pour l'abonnement au club : `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`.
    Copie le « Secret de signature » (`whsec_…`).
+5. **Paramètres → Billing → Portail client** : active le portail et enregistre-le (c'est là que les membres du club changent de carte, téléchargent leurs factures et résilient).
+   Dans **Paramètres → Billing → Abonnements et e-mails**, active les e-mails de paiement échoué et de carte expirée.
 
 ### 2. Turso (base de données, gratuit)
 1. Crée un compte sur turso.tech, puis une base (région Paris si possible).
@@ -69,6 +72,7 @@ Variables d'environnement (voir `.env.example`) :
 | `CRON_SECRET` | chaîne aléatoire (Vercel l'utilise pour le cron quotidien) |
 | `DATABASE_URL` / `DATABASE_AUTH_TOKEN` | Turso |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe |
+| `STRIPE_CLUB_PRICE_ID` (facultatif) | ID d'un prix mensuel créé dans Stripe ; sinon le prix du club réglé dans l'admin est utilisé |
 | `RESEND_API_KEY` / `EMAIL_FROM` | Resend, ex. `Nosleepinboy <reservations@ton-domaine.fr>` |
 
 Le cron quotidien est déclaré dans `vercel.json`. Ailleurs, programme un appel quotidien à `https://TON-SITE/api/cron?key=CRON_SECRET` (cron-job.org par exemple).

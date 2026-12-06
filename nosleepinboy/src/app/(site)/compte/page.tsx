@@ -9,6 +9,7 @@ import type { Booking } from "@/lib/bookings";
 import { LoginForm } from "./LoginForm";
 import { cancelMyBooking, logout } from "./actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { getMember, hasAccess } from "@/lib/club";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mon espace" };
@@ -23,7 +24,7 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
         <div className="card rounded-[2rem] p-8">
           <h1 className="font-display text-4xl">Mon espace</h1>
           <p className="mt-2 text-sm text-soft">
-            Ton compte est créé automatiquement lors de ta première réservation. Pas de mot de passe : on t'envoie un lien de connexion par email.
+            Ton compte est créé à ta première réservation ou à ton inscription au club. Pas de mot de passe : on t'envoie un lien de connexion par email.
           </p>
           {sp.erreur === "lien" && (
             <p className="mt-4 rounded-xl border border-danger/50 bg-danger/10 px-3 py-2 text-sm text-danger">
@@ -37,6 +38,7 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
   }
 
   const s = await getSettings();
+  const member = await getMember(me.id);
   const bookings = await all<Booking>(
     "SELECT * FROM bookings WHERE customer_id = ? AND status NOT IN ('pending','expired') ORDER BY start_at DESC",
     [me.id],
@@ -55,6 +57,16 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
           <form action={logout}><button className="card rounded-full px-5 py-2.5 text-sm">Déconnexion</button></form>
         </div>
       </div>
+
+      {member && (
+        <Link href={hasAccess(member) ? "/club" : "/club/rejoindre"} className="card mt-6 flex items-center justify-between gap-4 rounded-[1.75rem] p-5 hover:border-lime-line">
+          <span>
+            <span className="font-display block text-xl">Le club</span>
+            <span className="text-sm text-soft">{hasAccess(member) ? "Formations, fil, récompenses" : member.status === "pending" ? "Finalise ton inscription au club" : "Ton abonnement est terminé : rejoins à nouveau le club"}</span>
+          </span>
+          <span className="text-2xl text-lime">→</span>
+        </Link>
+      )}
 
       {sp.annulee && (
         <p className="mt-6 rounded-2xl border border-lime/30 bg-lime/10 px-5 py-3 text-sm text-lime">

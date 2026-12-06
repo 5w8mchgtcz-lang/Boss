@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 ["/admin", "Tableau de bord"],
                 ["/admin/reservations", "Réservations"],
                 ["/admin/calendrier", "Calendrier"],
+                ["/admin/club", "Club"],
                 ["/admin/reglages", "Réglages"],
                 ["/admin/emails", "Emails"],
               ].map(([href, label]) => (

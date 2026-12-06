@@ -167,7 +167,7 @@ export async function magicLinkEmail(email: string, link: string) {
     subject: "Ton lien de connexion Nosleepinboy",
     html: layout({
       title: "Connexion à ton espace",
-      body: "Clique sur le bouton pour accéder à tes réservations. Le lien est valable 1 heure et ne fonctionne qu'une fois.",
+      body: "Clique sur le bouton pour accéder à ton espace (réservations et club). Le lien est valable 1 heure et ne fonctionne qu'une fois.",
       cta: { label: "Me connecter", url: link },
       footer: "Tu n'as pas demandé ce lien ? Ignore simplement cet email.",
     }),

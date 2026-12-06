@@ -6,6 +6,7 @@ import { checkAvailability, refundPolicy } from "./rental";
 import { getStripe, isDemo } from "./stripe";
 import { randomToken } from "./auth";
 import * as notify from "./notifications";
+import { runClubTasks } from "./club-billing";
 
 export type Booking = {
   id: number;
@@ -576,6 +577,9 @@ export async function runScheduledTasks() {
     [nowIso(), purgeBefore, new Date(now - 86400_000).toISOString(), new Date(now - 86400_000).toISOString()],
   );
   if (purged.rowsAffected) report.push(`${purged.rowsAffected} pièce(s) d'identité supprimée(s)`);
+
+  // 6. Club : abonnements simulés du mode démo
+  report.push(...(await runClubTasks()));
 
   return report;
 }

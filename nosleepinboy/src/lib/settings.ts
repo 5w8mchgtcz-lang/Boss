@@ -41,6 +41,9 @@ export type Settings = {
   packItems: string[];
   games: string[];
   idRetentionDays: number;
+  // Club
+  /** Prix mensuel de l'abonnement au club, en centimes */
+  clubPriceCents: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -75,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   packItems: ["Console PS5", "2 manettes", "Câble HDMI"],
   games: ["GTA", "FIFA 26", "NBA 2K26", "UFC", "Fortnite"],
   idRetentionDays: 30,
+  clubPriceCents: 5000,
 };
 
 export async function getSettings(): Promise<Settings> {

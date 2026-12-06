@@ -7,6 +7,7 @@ import { one } from "@/lib/db";
 import { createMagicLink, consumeMagicLink, currentCustomer, loginCustomer, logoutCustomer } from "@/lib/auth";
 import { magicLinkEmail } from "@/lib/notifications";
 import { cancelBooking, getBookingByRef } from "@/lib/bookings";
+import { getMember, hasAccess } from "@/lib/club";
 
 export async function requestLink(_prev: unknown, formData: FormData) {
   const email = z.string().trim().toLowerCase().email().safeParse(formData.get("email"));
@@ -24,7 +25,7 @@ export async function verifyLink(formData: FormData) {
   const c = await one<{ id: number }>("SELECT id FROM customers WHERE email = ?", [email]);
   if (!c) redirect("/compte?erreur=lien");
   await loginCustomer(c.id);
-  redirect("/compte");
+  redirect(hasAccess(await getMember(c.id)) ? "/club" : "/compte");
 }
 
 export async function logout() {

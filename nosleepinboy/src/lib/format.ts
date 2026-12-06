@@ -65,3 +65,17 @@ export function dayRange(days: number[]): string {
 }
 
 export const weekdayList = (weekendDays: number[]) => [1, 2, 3, 4, 5, 6, 7].filter((d) => !weekendDays.includes(d));
+
+/** « à l'instant », « il y a 5 min », « il y a 3 h », « hier », « 3 déc. » */
+export function ago(iso: string): string {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return "à l'instant";
+  if (diff < 3600) return `il y a ${Math.floor(diff / 60)} min`;
+  if (diff < 86400) return `il y a ${Math.floor(diff / 3600)} h`;
+  if (diff < 172800) return "hier";
+  const d = paris(iso);
+  return d.year === DateTime.now().setZone(ZONE).year ? d.toFormat("d LLL") : d.toFormat("d LLL yyyy");
+}
+
+/** « 6 janvier 2027 » */
+export const longDate = (iso: string) => paris(iso).toFormat("d LLLL yyyy");

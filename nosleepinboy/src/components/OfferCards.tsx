@@ -9,19 +9,15 @@ const Arrow = () => (
   </span>
 );
 
-/** Prix de l'abonnement « Lance ton business en 24 h », en centimes. */
-export const BUSINESS_PRICE_CENTS = 5000;
-
 /**
  * Les 2 cases : en haut le business en 24 h (abonnement mensuel),
  * juste en dessous la location de la PS5.
  */
 export function OfferCards({ s }: { s: Settings }) {
-  const handle = s.instagram.replace(/\/+$/, "").split("/").pop() || "nosleepinboy";
   return (
     <div className="flex flex-col gap-5">
       {/* Case 1 : le business */}
-      <a href={`https://ig.me/m/${handle}`} className="group block overflow-hidden rounded-[26px] border border-line bg-ink transition hover:border-lime-line">
+      <Link href="/club" className="group block overflow-hidden rounded-[26px] border border-line bg-ink transition hover:border-lime-line">
         <Visual
           name="business"
           label="Nosleepinboy, une liasse de billets dans une main et le téléphone dans l'autre"
@@ -30,7 +26,7 @@ export function OfferCards({ s }: { s: Settings }) {
           className="relative aspect-[4/3.4] sm:aspect-[16/10]"
         >
           <span className="absolute right-3 top-3 rounded-full bg-black/60 px-3.5 py-1.5 font-grotesk text-[15px] font-bold text-white backdrop-blur">
-            {euros(BUSINESS_PRICE_CENTS)} <span className="font-medium text-soft">/ mois</span>
+            {euros(s.clubPriceCents)} <span className="font-medium text-soft">/ mois</span>
           </span>
           <p className="font-display absolute bottom-4 left-5 right-5 text-[1.6rem] leading-[1.08] sm:text-[2.1rem]">
             Lance ton business <em>en&nbsp;24&nbsp;h.</em>
@@ -38,11 +34,11 @@ export function OfferCards({ s }: { s: Settings }) {
         </Visual>
         <div className="flex items-center justify-between gap-3 px-5 py-4">
           <p className="text-[0.98rem] leading-snug text-soft">
-            Abonnement mensuel à <b className="text-white">{euros(BUSINESS_PRICE_CENTS)}</b>.
+            Le club : formations, entraide, résultats et récompenses. <b className="text-white">{euros(s.clubPriceCents)} / mois</b>, sans engagement.
           </p>
           <Arrow />
         </div>
-      </a>
+      </Link>
 
       {/* Case 2 : la location */}
       <Link href="/reserver" className="group block overflow-hidden rounded-[26px] border border-line bg-ink transition hover:border-lime-line">

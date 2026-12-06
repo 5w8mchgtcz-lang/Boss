@@ -72,11 +72,123 @@ const SCHEMA = [
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     booking_id INTEGER, type TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL
   )`,
+  // ─── Club (abonnement « Lance ton business en 24 h ») ───
+  `CREATE TABLE IF NOT EXISTS members (
+    customer_id INTEGER PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    bio TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    stripe_subscription_id TEXT,
+    current_period_end TEXT,
+    cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+    join_token TEXT,
+    terms_accepted_at TEXT,
+    banned INTEGER NOT NULL DEFAULT 0,
+    demo INTEGER NOT NULL DEFAULT 0,
+    joined_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS members_name ON members(display_name COLLATE NOCASE)`,
+  `CREATE INDEX IF NOT EXISTS members_sub ON members(stripe_subscription_id)`,
+  `CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER,
+    channel TEXT NOT NULL,
+    body TEXT NOT NULL,
+    headline TEXT,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    deleted_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS posts_channel ON posts(channel, created_at)`,
+  `CREATE TABLE IF NOT EXISTS post_images (post_id INTEGER PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER NOT NULL,
+    customer_id INTEGER,
+    body TEXT NOT NULL,
+    deleted_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id)`,
+  `CREATE TABLE IF NOT EXISTS likes (
+    post_id INTEGER NOT NULL, customer_id INTEGER NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY (post_id, customer_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS courses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '',
+    sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS lessons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    course_id INTEGER NOT NULL,
+    title TEXT NOT NULL, video_url TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
+    sort INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS lesson_progress (
+    customer_id INTEGER NOT NULL, lesson_id INTEGER NOT NULL, completed_at TEXT NOT NULL,
+    PRIMARY KEY (customer_id, lesson_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS point_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    delta INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    ref_key TEXT UNIQUE,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS points_customer ON point_events(customer_id)`,
+  `CREATE TABLE IF NOT EXISTS rewards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+    cost_points INTEGER NOT NULL,
+    stock INTEGER,
+    active INTEGER NOT NULL DEFAULT 1,
+    sort INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS reward_claims (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reward_id INTEGER NOT NULL,
+    customer_id INTEGER NOT NULL,
+    reward_title TEXT NOT NULL,
+    cost_points INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    handled_at TEXT
+  )`,
 ];
 
 const DEFAULT_PICKUP_POINTS = [
   { name: "Point retrait n°1", address: "Adresse à définir dans l'admin", details: "" },
 ];
+
+
+// Récompenses de départ : à adapter dans l'admin (Club → Récompenses).
+const DEFAULT_REWARDS = [
+  { title: "-50 % sur une location PS5", description: "Une location de 24 h à moitié prix. Code envoyé par message.", cost: 600 },
+  { title: "Location PS5 de 24 h offerte", description: "Une journée de location offerte, à réserver quand tu veux.", cost: 1200 },
+  { title: "Appel 1-to-1 de 30 min", description: "30 minutes en visio avec moi pour débloquer ton projet.", cost: 2000 },
+  { title: "Un mois d'abonnement offert", description: "Ton prochain mois du club est offert.", cost: 2500 },
+];
+
+const DEFAULT_COURSE = {
+  title: "Démarrer ici",
+  summary: "Comment fonctionne le club, et ta première action.",
+  lessons: [
+    {
+      title: "Bienvenue dans le club",
+      body: "Bienvenue ! Ici tu trouves les formations, le fil de discussion et l'espace Résultats.\n\nChaque action te rapporte des points : valider une leçon, poster, aider les autres en commentant, partager tes résultats. Tes points montent ton niveau et s'échangent contre des récompenses dans l'onglet Récompenses.\n\nValide cette leçon pour gagner tes premiers points.",
+    },
+    {
+      title: "Présente-toi",
+      body: "Va dans le fil, catégorie Général, et présente-toi : qui tu es, ce que tu veux lancer, où tu en es aujourd'hui.\n\nPas besoin d'avoir déjà un projet : dis simplement ce qui t'intéresse. Les membres et moi on te répond.",
+    },
+  ],
+};
 
 let client: Client | null = null;
 let ready: Promise<void> | null = null;
@@ -99,6 +211,30 @@ async function migrate(c: Client) {
       await c.execute({
         sql: "INSERT INTO pickup_points (name, address, details, sort) VALUES (?, ?, ?, ?)",
         args: [p.name, p.address, p.details, i],
+      });
+    }
+  }
+  const rw = await c.execute("SELECT COUNT(*) AS n FROM rewards");
+  if (Number(rw.rows[0].n) === 0) {
+    for (const [i, r] of DEFAULT_REWARDS.entries()) {
+      await c.execute({
+        sql: "INSERT INTO rewards (title, description, cost_points, sort) VALUES (?, ?, ?, ?)",
+        args: [r.title, r.description, r.cost, i],
+      });
+    }
+  }
+  const cs = await c.execute("SELECT COUNT(*) AS n FROM courses");
+  if (Number(cs.rows[0].n) === 0) {
+    const now = new Date().toISOString();
+    const r = await c.execute({
+      sql: "INSERT INTO courses (title, summary, sort, created_at) VALUES (?, ?, 0, ?) RETURNING id",
+      args: [DEFAULT_COURSE.title, DEFAULT_COURSE.summary, now],
+    });
+    const courseId = Number(r.rows[0].id);
+    for (const [i, l] of DEFAULT_COURSE.lessons.entries()) {
+      await c.execute({
+        sql: "INSERT INTO lessons (course_id, title, body, sort, created_at) VALUES (?, ?, ?, ?, ?)",
+        args: [courseId, l.title, l.body, i, now],
       });
     }
   }

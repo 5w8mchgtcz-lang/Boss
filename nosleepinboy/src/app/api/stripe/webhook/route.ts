@@ -5,6 +5,7 @@ import { run, logEvent } from "@/lib/db";
 import { confirmBooking, markDepositHeldFromCheckout, getBooking } from "@/lib/bookings";
 import { getSettings } from "@/lib/settings";
 import { adminInfo } from "@/lib/notifications";
+import { syncSubscription, onInvoicePaid } from "@/lib/club-billing";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,11 @@ export async function POST(req: Request) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (session.metadata?.kind === "club") {
+          const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+          if (subId) await syncSubscription(await getStripe().subscriptions.retrieve(subId));
+          break;
+        }
         const bookingId = Number(session.metadata?.booking_id);
         if (!bookingId || (session.payment_status !== "paid" && session.metadata?.kind === "rental")) break;
         const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
@@ -45,6 +51,17 @@ export async function POST(req: Request) {
         if (session.metadata?.kind === "rental") {
           await run("UPDATE bookings SET status = 'expired' WHERE id = ? AND status = 'pending'", [Number(session.metadata.booking_id)]);
         }
+        break;
+      }
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        if (sub.metadata?.kind === "club") await syncSubscription(sub);
+        break;
+      }
+      case "invoice.paid": {
+        await onInvoicePaid(event.data.object as Stripe.Invoice);
         break;
       }
       case "payment_intent.canceled": {

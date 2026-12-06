@@ -33,6 +33,7 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
             <F label="Prix semaine (€ / 24 h)" name="weekdayPrice" type="number" step="0.01" value={s.weekdayPriceCents / 100} />
             <F label="Prix week-end (€ / 24 h)" name="weekendPrice" type="number" step="0.01" value={s.weekendPriceCents / 100} />
             <F label="Caution (€)" name="deposit" type="number" step="1" value={s.depositCents / 100} />
+            <F label="Abonnement du club (€ / mois)" name="clubPrice" type="number" step="0.01" value={s.clubPriceCents / 100} />
           </div>
           <p className="label mt-5">Jours au tarif week-end (jour du retrait)</p>
           <div className="flex flex-wrap gap-2">

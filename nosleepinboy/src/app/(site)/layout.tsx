@@ -16,6 +16,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-soft md:flex">
+            <Link href="/club" className="hover:text-white">Le club</Link>
             <Link href="/location#pack" className="hover:text-white">Le pack</Link>
             <Link href="/location#tarifs" className="hover:text-white">Tarifs</Link>
             <Link href="/location#comment" className="hover:text-white">Comment ça marche</Link>
@@ -40,6 +41,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <div className="text-sm">
             <p className="mb-3 font-semibold text-white">Infos</p>
             <ul className="space-y-2 text-muted">
+              <li><Link href="/club" className="hover:text-white">Le club : lance ton business</Link></li>
               <li><Link href="/reserver" className="hover:text-white">Réserver une PS5</Link></li>
               <li><Link href="/compte" className="hover:text-white">Mon espace / mes factures</Link></li>
               <li><Link href="/location#faq" className="hover:text-white">Questions fréquentes</Link></li>
@@ -50,6 +52,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <p className="mb-3 font-semibold text-white">Légal</p>
             <ul className="space-y-2 text-muted">
               <li><Link href="/cgl" className="hover:text-white">Conditions générales de location</Link></li>
+              <li><Link href="/cgv-club" className="hover:text-white">Conditions de l'abonnement au club</Link></li>
               <li><Link href="/mentions-legales" className="hover:text-white">Mentions légales</Link></li>
               <li><Link href="/confidentialite" className="hover:text-white">Confidentialité &amp; données</Link></li>
             </ul>

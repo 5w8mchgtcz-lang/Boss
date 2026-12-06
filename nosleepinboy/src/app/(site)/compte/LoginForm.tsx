@@ -8,7 +8,7 @@ export function LoginForm() {
   return (
     <form action={action} className="mt-6 space-y-4">
       <div>
-        <label className="label" htmlFor="email">Email utilisé pour réserver</label>
+        <label className="label" htmlFor="email">Ton email (réservation ou club)</label>
         <input id="email" name="email" type="email" required className="field" autoComplete="email" />
       </div>
       <button disabled={pending} className="btn-lime w-full rounded-full py-3.5 font-bold">
