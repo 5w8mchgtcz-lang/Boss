@@ -81,6 +81,12 @@ Variables d'environnement (voir `.env.example`) :
    - enregistrement **A** pour `@` → `76.76.21.21`
    - enregistrement **CNAME** pour `www` → `cname.vercel-dns.com`
    (Vercel affiche les valeurs exactes à utiliser si elles diffèrent ; supprime les anciens A/CNAME de `@` et `www` qui pointent vers une page de parking.)
+   **Sur Namecheap** : Domain List → **Manage** à côté de nosleepinboy.com → onglet **Advanced DNS**. Supprime les lignes de parking
+   (`CNAME www → parkingpage.namecheap.com` et `URL Redirect @`), puis **Add new record** : `A Record`, Host `@`, Value `76.76.21.21` ;
+   `CNAME Record`, Host `www`, Value `cname.vercel-dns.com`. TTL : Automatic. Pour les lignes Resend, n'écris dans « Host » que la partie
+   avant le domaine (ex. `resend._domainkey`, `send`) : Namecheap ajoute `.nosleepinboy.com` tout seul.
+   Pour recevoir les emails sur `contact@nosleepinboy.com` gratuitement : Advanced DNS → **Mail Settings** → « Email Forwarding »,
+   puis onglet Domain → **Redirect Email** → alias `contact` vers ta boîte Gmail.
 3. Le certificat HTTPS se crée tout seul. Mets `SITE_URL=https://nosleepinboy.com` dans les variables, puis redéploie.
 4. Dans le lien de ta bio Instagram, mets `https://nosleepinboy.com/insta`.
 
