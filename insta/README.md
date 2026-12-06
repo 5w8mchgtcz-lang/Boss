@@ -25,3 +25,20 @@ Exemple (vidéo Shopify, `insta/demo/shopify_signature.mp4`) :
 python insta/signature.py shopify_1080.mp4 insta/demo/shopify_signature.mp4 \
   --pov "POV : l'IA crée ton site Shopify|pendant que tu bois un cocktail" --pov-y 0.115 --crf 18
 ```
+
+## Reel 4K (`reel4k.py`)
+
+Monte la vidéo Shopify en Reel Instagram 2160x3840, dans la DA noir / rouge / or (vert pour l'argent) :
+- sous-titres « un mot à la fois » identiques à `jarvis/soustitres2.py` (Instrument Serif, ombre douce, pop) ;
+- anciens sous-titres incrustés effacés, hologramme sorti du cadre ;
+- lumière studio (key chaude sur le visage, décor qui tombe dans le noir, bloom et reflets sur les lampes) ;
+- hook d'ouverture (« Une boutique Shopify avant la fin de mon cocktail ») et CTA « commente PROTOCOLE » ;
+- transitions punch-in / whip + flash doré, bruitages et musique Artlist, ducking, -14 LUFS ;
+- B-rolls Artlist : voir `BROLL_ARTLIST.md` (noms des fichiers à déposer dans `clips/`).
+
+```bash
+pip install opencv-python-headless pillow numpy scipy faster-whisper soundfile   # + ffmpeg
+python3 insta/reel4k.py rush.mp4 words.json sons/ fonts/ reel_4k.mp4 [--clips clips/] [--half] [--test 1 5 12]
+```
+`words.json` : transcription faster-whisper mot à mot du rush (`[[mot, début, fin], ...]`). `sons/` : bruitages Artlist (`whoosh1/2/3, boom, hit, ice, cash, riser, typing, pop, ping, shutter, roulette`) et `music.aac`.
+`fonts/` : paquets npm `@fontsource/instrument-serif`, `big-shoulders-display`, `jetbrains-mono` décompressés.
