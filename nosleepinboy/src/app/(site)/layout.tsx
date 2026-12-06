@@ -16,14 +16,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-soft md:flex">
-            <Link href="/#pack" className="hover:text-white">Le pack</Link>
-            <Link href="/#tarifs" className="hover:text-white">Tarifs</Link>
-            <Link href="/#comment" className="hover:text-white">Comment ça marche</Link>
-            <Link href="/#faq" className="hover:text-white">FAQ</Link>
+            <Link href="/location#pack" className="hover:text-white">Le pack</Link>
+            <Link href="/location#tarifs" className="hover:text-white">Tarifs</Link>
+            <Link href="/location#comment" className="hover:text-white">Comment ça marche</Link>
+            <Link href="/location#faq" className="hover:text-white">FAQ</Link>
             <Link href="/compte" className="hover:text-white">Mon espace</Link>
           </nav>
           <div className="flex items-center gap-3">
-            <Link href="/compte" className="text-sm font-medium text-soft hover:text-white md:hidden">Mon espace</Link>
+            <Link href="/compte" className="hidden whitespace-nowrap text-sm font-medium text-soft hover:text-white sm:inline md:hidden">Mon espace</Link>
             <Link href="/reserver" className="btn-lime rounded-full px-5 py-2.5 text-sm font-bold">Réserver</Link>
           </div>
         </div>
@@ -42,7 +42,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <ul className="space-y-2 text-muted">
               <li><Link href="/reserver" className="hover:text-white">Réserver une PS5</Link></li>
               <li><Link href="/compte" className="hover:text-white">Mon espace / mes factures</Link></li>
-              <li><Link href="/#faq" className="hover:text-white">Questions fréquentes</Link></li>
+              <li><Link href="/location#faq" className="hover:text-white">Questions fréquentes</Link></li>
               {s.contactEmail && <li><a href={`mailto:${s.contactEmail}`} className="hover:text-white">{s.contactEmail}</a></li>}
             </ul>
           </div>

@@ -72,7 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fullRefundHours: 3,
   partialRefundPercent: 50,
   packItems: ["Console PS5", "2 manettes", "Câble HDMI"],
-  games: ["GTA 5", "UFC", "NBA", "FIFA", "Fortnite"],
+  games: ["GTA", "FIFA 26", "NBA 2K26", "UFC", "Fortnite"],
   idRetentionDays: 30,
 };
 
