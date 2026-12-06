@@ -1,0 +1,120 @@
+# Méthode de montage des Reels @nosleepinboy
+
+**Règle :** chaque vidéo que @nosleepinboy envoie est montée comme le Reel Shopify v3, qu'il a validé (« C'est magnifique »). Il n'y a pas besoin de lui redemander le style. On applique cette méthode, puis on lui envoie un aperçu.
+
+Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fait 34, découpé en 13 plans.
+
+## 1. Le style validé (à ne pas changer sans qu'il le demande)
+
+| Élément | Règle |
+|---|---|
+| DA | Noir nuit `#0B0A09`, rouge `#C8102E`, or `#C9A24A` et or clair. Le vert `#2FBF71` sert uniquement pour l'argent (marges, chiffre d'affaires). |
+| Montage | Montage resserré, coupé dans les silences de la voix, avec un plan toutes les 1,5 à 3,5 s. On supprime les hésitations, les répétitions et les temps morts. Le Reel dure 25 à 40 s. |
+| Sous-titres | Un mot à la fois, en Instrument Serif blanc, avec une ombre douce et un pop. C'est le rendu de `lucas_img` dans `reel4k.py` (copie exacte de `jarvis/soustitres2.py`). On ne le modifie pas. |
+| Hook (0 → 3,4 s) | Un tag mono or sur fond noir (`HEURE · LIEU`, ou un chiffre). Ensuite 2 ou 3 lignes en Big Shoulders majuscules ivoire, avec le mot-clé sur un bandeau rouge. Il est accompagné d'un boom et d'un déclencheur photo. |
+| CTA | « commente » / **MOT** en or géant / « je t'envoie le guide ». Il s'accompagne d'un riser, d'un boom et d'un déclencheur. Les sous-titres sont masqués pendant le CTA. |
+| Signature | `@nosleepinboy` en mono or, en bas de l'image, sur toute la vidéo. |
+| Zooms d'emphase | Ce qu'il aime le plus, il en veut beaucoup. Sur chaque mot fort, le cadre se resserre sec de 12 % en 2 images, avec un flou de mouvement, puis se relâche lentement. Le rythme est d'environ un zoom toutes les 2 s. Chaque zoom a son whoosh (whoosh3 et whoosh1 en alternance) et un petit hit. Il n'y en a jamais près d'une coupe ni pendant le CTA, et il faut au moins 0,7 s entre deux zooms. |
+| Transitions | Entre deux plans face caméra : un punch-in avec zoom-blur de +10 % et whoosh2. Entre un plan face caméra et un B-roll : un whip (filé horizontal) avec un flash doré et un whoosh1 ou whoosh3. |
+| Lumière | `studio_light` applique une key chaude sur le visage, un contre-jour doré et de la clarté locale. Le décor tombe dans le noir, avec du bloom et des reflets anamorphiques sur les lampes. Les B-rolls passent par `night_grade` (étalonnage nuit chaud). |
+| Qualité | Sortie en 4K 2160x3840, x264 crf 16. Si le rush fait moins de 800 px de large, on ajoute `--sr` (agrandissement IA Real-ESRGAN et détails réinjectés en 4K). |
+| Son | La voix est nettoyée et compressée. La musique Artlist (trap luxe sombre, instrumentale) est baissée sous la voix. Les bruitages sont calés sur l'image. Le mix est normalisé à -14 LUFS et -1,5 dBTP. |
+| B-rolls | Il en faut 2 ou 3 par Reel, chacun de 1,4 à 2 s, sur ce qui se montre mieux que ça ne se dit : un produit, un chiffre, une page. Il veut la **banque d'images Artlist** (stock), avec des aperçus filigranés acceptés tant qu'on est en test. Il ne veut pas de génération IA. Si on n'a pas de stock, on prend les éléments déjà présents dans son compte Artlist. On ne dépense jamais de crédits sans annoncer le coût. |
+
+## 2. Étapes pour une nouvelle vidéo
+
+`W` désigne un dossier de travail, dans le scratchpad. `NOM` est un nom court pour la vidéo.
+
+1. **Récupérer la vidéo.** Elle peut arriver en pièce jointe, par un lien ou par Google Drive. Copie-la en `$W/rush.mp4`. Si il donne un Reel déjà publié qui porte des sous-titres incrustés, demande-lui l'original : on peut nettoyer les sous-titres (voir `old_subs`), mais l'original est toujours meilleur.
+2. **Préparer la machine :** `bash insta/kit.sh $W` installe les paquets, les polices et le modèle IA. Récupère ensuite les sons (§ 4) dans `$W/snd`.
+3. **Transcrire :** `python3 insta/transcribe.py $W/rush.mp4 $W/tr` produit `words.json`, et `words.txt` avec les indices et les silences.
+4. **Regarder le rush.** Fais une planche d'une image par seconde : `ffmpeg -i rush.mp4 -vf fps=1,scale=180:-1,tile=8x8 planche.jpg`, puis repère où se trouve le visage (`face`) et ce qui se passe à l'écran.
+5. **Écrire `insta/plans/NOM.json`** en suivant § 3 :
+   - choisis les plans, en coupant sur les silences de `words.txt` ;
+   - écris le hook (§ 5) et le mot du CTA ;
+   - liste 15 à 25 mots forts dans `emph` (préfixes en minuscules) ;
+   - corrige la transcription dans `fix` ;
+   - ajoute les bruitages de sens (`sfx`, `word_sfx`) ;
+   - place les fenêtres B-roll.
+6. **Faire un contrôle rapide** des images clés, sans rendu complet. La sortie doit être en `.jpg` :
+   `python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/planche.jpg --plan insta/plans/NOM.json --clips $W/clips --half --test 0.5 2 5 ...`
+   Regarde la planche et vérifie : le cadrage du visage, le hook lisible, aucun texte coupé, les B-rolls en place, le CTA. Corrige le plan et recommence.
+7. **Lancer le rendu 4K** en arrière-plan. Avec `--sr`, il faut environ 1 h pour 34 s ; sans, environ 15 min.
+   `SR_THREADS=2 python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/reel_4k.mp4 --plan insta/plans/NOM.json --clips $W/clips --sr $W/sr/realesr-general-x4v3.onnx --jobs 2`
+8. **Vérifier et livrer :**
+   - contrôle le fichier avec ffprobe (2160x3840, 30 i/s, durée attendue) ;
+   - fais l'aperçu : `ffmpeg -i reel_4k.mp4 -vf scale=1080:1920:flags=lanczos -c:v libx264 -crf 18 -preset slow -c:a aac -b:a 192k -movflags +faststart reel_apercu_1080.mp4` ;
+   - regarde quelques images aux moments de zoom ;
+   - envoie l'aperçu ;
+   - commit le plan, sans les médias, et pousse.
+
+## 3. Le plan JSON
+
+```jsonc
+{
+  "crop": [x0, y0, largeur],          // fenêtre 9:16 du mode "crop", en pixels du rush (pour sortir un élément du cadre)
+  "segs": [                           // plans, dans l'ordre du Reel
+    {"a": 0.00, "b": 3.50,            // début / fin dans le rush (s), sur des silences
+     "mode": "full",                  // "full" : plan entier ; "crop" : fenêtre crop ; "broll" : B-roll plein écran
+     "z": 1.00,                       // zoom de base (1.06-1.10 pour resserrer)
+     "w": [0, 11],                    // indices des mots dits dans ce plan (words.txt)
+     "face": [0.20, 0.42],            // position du visage dans le cadre (fraction), pour la lumière et les zooms
+     "clip": "produit", "still": true,// B-roll : <clips>/produit.mp4 (vidéo) ou .png (page qui flotte)
+     "money": "62 %", "money_sub": "de marge",   // grand chiffre vert
+     "check": true,                   // coche verte animée (« c'est envoyé »)
+     "cta": 62.28,                    // instant (temps du rush) où le CTA apparaît
+     "kill": [[x0, y0, x1, y1]],      // zones à effacer (logo, texte parasite), en pixels du rush
+     "sfx": [{"s": "typing", "dt": 0.15, "g": 0.16, "max": 2.6},   // dt : après le début du plan
+             {"s": "roulette", "t": 5.05, "g": 0.4}]}             // t : temps du rush ; align "peak" pour un whoosh
+  ],
+  "fix": {"22": "roulette.", "35": ""},          // corrections de la transcription ("" = fusionné avec le mot précédent)
+  "hook": {"tag": "02:14 · MARSEILLE", "lines": [["UNE BOUTIQUE SHOPIFY", false], ["AVANT LA FIN DE", false], ["MON COCKTAIL", true]], "dur": 3.4},
+  "cta": {"top": "commente", "word": "PROTOCOLE", "bottom": "je t'envoie le guide"},
+  "emph": ["marseille", "cocktail", "business"], // mots forts : préfixes en minuscules
+  "word_sfx": {"cocktail": {"s": "ice", "dt": 0.05, "g": 0.45}},
+  "music": {"file": "music.aac", "start": 18.95, "gain": 0.26},   // start : on démarre sur le drop
+  "old_subs": [{"t": [0, 10.36], "y": [0.475, 0.60], "scales": [0.46, 0.62]}]   // seulement si le rush a des sous-titres incrustés
+}
+```
+
+Les clés qui commencent par `_` sont des commentaires et sont ignorées. Certains éléments sont automatiques, sans rien à écrire : boom et déclencheur à 0 s, whoosh à chaque coupe, cash et boom sur `money`, ping et cash sur `check`, riser et boom sur `cta`, whoosh et hit sur chaque zoom d'emphase.
+
+## 4. Sons (Artlist, à récupérer dans chaque nouvelle session)
+
+Le dépôt est public : on ne commit donc pas les sons Artlist.
+
+Pour chacun, lance une recherche de bruitages Artlist avec la requête indiquée. Prends le résultat dont l'URL d'aperçu contient l'identifiant, puis télécharge-le avec `curl` dans `$W/snd/<nom>.aac`. Si l'hôte de l'aperçu est bloqué, ajoute-le aux hôtes autorisés de l'environnement.
+
+| Fichier | Requête | Identifiant dans l'URL (titre) |
+|---|---|---|
+| whoosh1 | whoosh transition fast | `75548_575297` (Ninja Whoosh – Quick Stick Sway 02) |
+| whoosh2 | whoosh transition fast | `52606_437535` (WOOSH Elastic) |
+| whoosh3 | whoosh transition fast | `93801_686027` |
+| boom | cinematic impact boom hit | `52892_438740` (Cinematic Transitions and Hits – boom 4) |
+| hit | cinematic impact boom hit | `61402_495566` (Cinematic Impacts – Hit Trailer Drop 41) |
+| ice | ice cubes glass clink cocktail | `48031_406743` (Pub Foley – Ice Glass Clink 1) |
+| cash | cash register cha-ching sale | `85175_635992` (Ka Ching Cash Register 21) |
+| riser | riser tension build up short | `900860_900805` (Short Riser Synthesized) |
+| typing | laptop keyboard typing fast | `973200_973179` (Typing on laptop 10) |
+| pop | phone notification ding soft | `962744_962665` (Pop Up 12) |
+| ping | phone notification ding soft | `99172_719681` (Graphix – Bells 02) |
+| shutter | camera shutter flash photo | `916547_916544` (Camera Shutter Chunky) |
+| roulette | roulette wheel ball spinning | (propre au Reel Shopify) |
+| music | recherche musique : « dark luxury trap night city confident », instrumentale, 80-150 BPM | « 808 », Elior Kojo Antwi, aperçu enregistré en `music.aac`. Règle `music.start` sur le drop. |
+
+Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même façon. Il est ensuite appelé par son nom dans `sfx` ou `word_sfx`.
+
+## 5. Hook et CTA (formules des Reels à plus de 50 000 j'aime)
+
+- **Hook** : un défi chronométré ou un contraste, en moins de 8 mots. Le mot-clé va sur le bandeau rouge. Exemples : « UNE BOUTIQUE SHOPIFY / AVANT LA FIN DE / MON COCKTAIL », « 0 € → 1 000 € / EN 7 JOURS », « J'AI LAISSÉ L'IA / GÉRER MON BUSINESS ». Le tag mono situe la scène, avec une heure et un lieu, ou une date et un chiffre.
+- **CTA** : « commente [MOT] » et « je t'envoie le guide », avec un mot en majuscules lié à la vidéo (PROTOCOLE, GUIDE, SHOPIFY, IA…). On garde la phrase dite dans la vidéo si elle existe ; sinon on place le CTA sur ses derniers mots.
+- **Les 3 premières secondes** doivent montrer l'action ou le lieu tout de suite, sans intro.
+
+## 6. Pièges connus
+
+- On n'efface jamais une grande zone autour de la bouche. `old_subs` retrouve chaque ancien mot par sa forme exacte et n'efface que les lettres. Les rectangles `kill` sont réservés aux zones sans visage.
+- La sortie de `--test` doit être un fichier `.jpg`.
+- Un plan en mode `broll` sans fichier dans `clips/` affiche un fond bokeh de secours. Il vaut mieux mettre un vrai plan.
+- Une vidéo de téléphone à 60 i/s, ou à cadence variable, est ramenée à 30 i/s automatiquement. La rotation des vidéos de téléphone est gérée automatiquement.
+- Le rush doit être vertical. Si ce n'est pas le cas, utilise `mode: "crop"` avec une fenêtre `crop` en 9:16.
+- Avant publication, les sons, la musique et les B-rolls Artlist (aperçus filigranés) doivent être téléchargés sous licence.

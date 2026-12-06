@@ -1,0 +1,38 @@
+{
+  "_note": "Reel « Une boutique Shopify avant la fin de mon cocktail ». Temps a/b = secondes du rush ; w = indices des mots (words.json) ; kill = rectangles à effacer (pixels du rush).",
+  "crop": [0, 236, 324],
+  "segs": [
+    {"a": 0.00, "b": 3.50, "mode": "full", "z": 1.00, "w": [0, 11], "_txt": "Les gars, je suis à Marseille, j'ai commandé un petit cocktail"},
+    {"a": 3.50, "b": 7.24, "mode": "full", "z": 1.10, "w": [12, 22], "_txt": "on va tenter de rentabiliser ça avec une partie de roulette",
+     "sfx": [{"s": "whoosh2", "t": 4.95, "g": 0.40, "align": "peak"}, {"s": "hit", "t": 4.85, "g": 0.25, "max": 3.0},
+             {"s": "roulette", "t": 5.05, "g": 0.40, "max": 1.6}]},
+    {"a": 7.30, "b": 10.34, "mode": "full", "z": 1.00, "w": [23, 36], "_txt": "Non, les gars, je rigole. On va faire un business avec Claude"},
+    {"a": 10.38, "b": 14.10, "mode": "full", "z": 1.00, "w": [37, 51], "face": [0.17, 0.50], "_txt": "J'aimerais que tu trouves un produit viral...",
+     "sfx": [{"s": "typing", "dt": 0.15, "g": 0.16, "max": 2.6}]},
+    {"a": 14.62, "b": 16.70, "mode": "broll", "clip": "semelles", "w": [52, 59], "_txt": "Les semelles Cocon, ce produit explose",
+     "sfx": [{"s": "hit", "dt": 0.0, "g": 0.22, "max": 1.2}]},
+    {"a": 17.32, "b": 18.72, "mode": "broll", "clip": "marge", "w": [64, 68], "money": "62 %", "money_sub": "de marge", "_txt": "62 % de marge"},
+    {"a": 21.88, "b": 25.20, "mode": "full", "z": 1.00, "w": [79, 91], "face": [0.15, 0.53], "_txt": "fais-moi un site internet qui va donner aux gens envie de payer",
+     "sfx": [{"s": "typing", "dt": 0.15, "g": 0.16, "max": 2.6}]},
+    {"a": 26.38, "b": 28.24, "mode": "broll", "clip": "site", "w": [92, 95], "still": true, "_txt": "Voilà ton site. Regarde.",
+     "sfx": [{"s": "ping", "dt": 0.05, "g": 0.40}, {"s": "shutter", "dt": 0.02, "g": 0.20}]},
+    {"a": 29.54, "b": 31.02, "mode": "full", "z": 1.00, "w": [98, 104], "face": [0.15, 0.55], "_txt": "le site il est banger les gars"},
+    {"a": 46.50, "b": 49.04, "mode": "full", "z": 1.00, "w": [145, 150], "face": [0.15, 0.52], "_txt": "Maintenant, poste sur tous les réseaux",
+     "sfx": [{"s": "pop", "dt": 0.90, "g": 0.30}, {"s": "pop", "dt": 1.22, "g": 0.30}, {"s": "pop", "dt": 1.54, "g": 0.30}]},
+    {"a": 56.50, "b": 57.94, "mode": "full", "z": 1.00, "w": [172, 174], "face": [0.15, 0.52], "check": true, "_txt": "C'est envoyé."},
+    {"a": 58.28, "b": 60.46, "mode": "crop", "z": 1.06, "w": [175, 187], "kill": [[236, 352, 324, 446]], "_txt": "C'est magnifique les gars, j'aime trop, c'est trop facile"},
+    {"a": 60.98, "b": 64.50, "mode": "crop", "z": 1.00, "w": [188, 203], "cta": 62.28, "kill": [[0, 180, 324, 290]], "_txt": "Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide"}
+  ],
+  "fix": {"22": "roulette.", "23": "Non,", "34": "Claude.", "35": "", "36": "", "52": "Les", "53": "semelles", "54": "", "55": "Cocon,", "56": "",
+          "68": "marge.", "66": "de", "67": "", "196": "", "197": "PROTOCOLE", "203": "guide."},
+  "hook": {"tag": "02:14 · MARSEILLE", "lines": [["UNE BOUTIQUE SHOPIFY", false], ["AVANT LA FIN DE", false], ["MON COCKTAIL", true]], "dur": 3.4},
+  "cta": {"top": "commente", "word": "PROTOCOLE", "bottom": "je t'envoie le guide"},
+  "emph": ["marseille", "cocktail", "roulette", "rigole", "business", "claude", "viral", "acheter", "semelles", "explose", "unis",
+           "site", "payer", "regarde", "banger", "réseaux", "envoy", "magnifique", "facile", "chose"],
+  "word_sfx": {"cocktail": {"s": "ice", "dt": 0.05, "g": 0.45}},
+  "music": {"file": "music.aac", "start": 18.95, "gain": 0.26},
+  "old_subs": [
+    {"t": [0, 10.36], "y": [0.475, 0.60], "scales": [0.46, 0.62], "fallback_until": 9.3},
+    {"t": [9.3, 1e9], "y": [0.60, 0.78], "scales": [0.24, 0.33]}
+  ]
+}

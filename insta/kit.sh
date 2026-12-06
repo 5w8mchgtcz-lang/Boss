@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Prépare une machine (session cloud neuve) pour monter un Reel @nosleepinboy avec reel4k.py.
+# usage : bash insta/kit.sh DOSSIER_DE_TRAVAIL
+#   -> installe les paquets Python, pose les polices et le modèle d'agrandissement IA dans DOSSIER.
+#   Les sons Artlist (DOSSIER/snd) se récupèrent avec l'outil Artlist : voir insta/METHODE.md, « Sons ».
+set -euo pipefail
+D="${1:?dossier de travail}"; mkdir -p "$D"/{snd,clips,out,sr}
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+python3 -c "import cv2, PIL, numpy, scipy, soundfile, onnxruntime, faster_whisper" 2>/dev/null || \
+  pip install -q opencv-python-headless pillow numpy scipy soundfile onnxruntime faster-whisper
+command -v ffmpeg >/dev/null || { echo "ffmpeg manquant : apt-get install -y ffmpeg"; exit 1; }
+
+rm -rf "$D/fonts"; cp -r "$HERE/fonts/reel" "$D/fonts"                     # Instrument Serif, Big Shoulders, JetBrains Mono (OFL)
+
+M="$D/sr/realesr-general-x4v3.onnx"                                          # Real-ESRGAN general x4v3 (BSD-3), 5 Mo
+[ -s "$M" ] || curl -sSL -m 120 -o "$M" "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx"
+
+echo "prêt : $D"
+missing=""
+for s in whoosh1 whoosh2 whoosh3 boom hit ice cash riser typing pop ping shutter music; do [ -s "$D/snd/$s.aac" ] || missing="$missing $s"; done
+[ -z "$missing" ] && echo "sons : complets" || echo "sons à récupérer (METHODE.md, « Sons ») :$missing"

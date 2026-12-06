@@ -11,8 +11,9 @@ A partir de la vidéo Shopify (rush 576x1024 avec sous-titres incrustés et holo
   - transitions (punch-in, whip, flash doré) et bruitages Artlist calés sur l'image ;
   - musique Artlist avec ducking sous la voix, -14 LUFS.
 
-usage : python3 reel4k.py SRC.mp4 WORDS.json SONS_DIR FONTS_DIR OUT.mp4 [--clips DIR] [--test t1 t2 ...] [--half]
-  WORDS.json : [[mot, début, fin], ...] (faster-whisper, temps de SRC)
+usage : python3 reel4k.py SRC.mp4 WORDS.json SONS_DIR FONTS_DIR OUT.mp4 --plan PLAN.json [--clips DIR] [--sr MODELE.onnx] [--test t1 t2 ...] [--half]
+  WORDS.json : [[mot, début, fin], ...] (faster-whisper, temps de SRC : insta/transcribe.py)
+  PLAN.json  : le montage de CETTE vidéo (plans, hook, CTA, mots forts, bruitages) : voir insta/plans/ et insta/METHODE.md
   SONS_DIR   : whoosh1/2/3, boom, hit, ice, cash, riser, typing, pop, ping, shutter (.aac) + music.aac
   --test     : planche contact (jpg) aux temps donnés (temps du Reel) au lieu de la vidéo
   --half     : rendu 1080x1920 (aperçu rapide)
@@ -26,31 +27,38 @@ SW, SH = 576, 1024                      # rush source
 PW, PH = 1080, 1920                     # résolution de travail (image)
 NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162, 74), (226, 196, 122), (47, 191, 113), (242, 235, 221)
 
-# ------------------------------------------------------------------ montage
-# (début, fin) dans le rush, mode d'image, nom du plan B-roll (ou None), zoom, indices des mots
-# mode : "full" = plan entier (avant l'hologramme) ; "crop" = recadré à gauche (l'hologramme sort du cadre) ; "broll" = fenêtre B-roll
-CROP = (0, 236, 324)                     # x0, y0, largeur (hauteur = largeur * 16/9) dans le rush
-SEGS = [
-    dict(a=0.00, b=3.50, mode="full", z=1.00, w=(0, 11)),                       # Les gars, je suis à Marseille, j'ai commandé un petit cocktail
-    dict(a=3.50, b=7.24, mode="full", z=1.10, w=(12, 22), roul=5.05),           # on va tenter de rentabiliser ça avec une partie de roulette (icône à 5,05 s)
-    dict(a=7.30, b=10.34, mode="full", z=1.00, w=(23, 36)),                     # Non, les gars, je rigole. On va faire un business avec Claude (l'hologramme apparaît)
-    dict(a=10.38, b=14.10, mode="full", z=1.00, w=(37, 51), face=(0.17, 0.50)), # J'aimerais que tu trouves un produit viral...
-    dict(a=14.62, b=16.70, mode="broll", clip="semelles", w=(52, 59)),         # Les semelles Cocon, ce produit explose
-    dict(a=17.32, b=18.72, mode="broll", clip="marge", w=(64, 68), money="62 %"),   # 62 % de marge
-    dict(a=21.88, b=25.20, mode="full", z=1.00, w=(79, 91), face=(0.15, 0.53)), # fais-moi un site internet qui va donner aux gens envie de payer
-    dict(a=26.38, b=28.24, mode="broll", clip="site", w=(92, 95), still=True), # Voilà ton site. Regarde.
-    dict(a=29.54, b=31.02, mode="full", z=1.00, w=(98, 104), face=(0.15, 0.55)),  # le site il est banger les gars (la page flotte à côté)
-    dict(a=46.50, b=49.04, mode="full", z=1.00, w=(145, 150), face=(0.15, 0.52)), # Maintenant, poste sur tous les réseaux (les pubs flottent)
-    dict(a=56.50, b=57.94, mode="full", z=1.00, w=(172, 174), face=(0.15, 0.52), check=True),   # C'est envoyé. (icônes des réseaux)
-    dict(a=58.28, b=60.46, mode="crop", z=1.06, w=(175, 187), kill=[(236, 352, 324, 446)]),  # C'est magnifique les gars, j'aime trop, c'est trop facile
-    dict(a=60.98, b=64.50, mode="crop", z=1.00, w=(188, 203), cta=62.28, kill=[(0, 180, 324, 290)]),       # Si tu veux faire la même chose, commente PROTOCOLE et je t'envoie le guide
-]
-# corrections du texte (transcription automatique -> texte réel) : indice -> mot affiché ("" = fusionné avec le précédent)
-FIX = {22: "roulette.", 23: "Non,", 34: "Claude.", 35: "", 36: "", 52: "Les", 53: "semelles", 54: "", 55: "Cocon,", 56: "",
-       68: "marge.", 66: "de", 67: "", 196: "", 197: "PROTOCOLE", 203: "guide."}
-HOOK = [("UNE BOUTIQUE SHOPIFY", False), ("AVANT LA FIN DE", False), ("MON COCKTAIL", True)]   # (ligne, mot-clé rouge)
-HOOK_TAG = "02:14 · MARSEILLE"
-CTA_T = 0.0                               # rempli au calcul de la timeline
+# ------------------------------------------------------------------ montage (lu dans le plan JSON de la vidéo)
+# segs : (a, b) dans le rush, mode d'image, zoom, indices des mots ; options : face, clip, still, money, check, cta, kill, sfx
+# mode : "full" = plan entier ; "crop" = recadré (fenêtre CROP du rush) ; "broll" = fenêtre B-roll (<clips>/<clip>.mp4|.png)
+CROP = (0, 0, 0)
+SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
+CTA_T = 0.0
+
+
+def load_plan(path):
+    """charge le plan de montage de la vidéo dans les réglages du module."""
+    global CROP, SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS
+    P = json.load(open(path))
+    SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
+    for g in SEGS:
+        if "kill" in g: g["kill"] = [tuple(r) for r in g["kill"]]
+    W0 = P.get("crop")
+    CROP = tuple(W0) if W0 else (0, 0, SW)
+    FIX = {int(k): v for k, v in P.get("fix", {}).items()}
+    hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
+    CTA = dict(top="commente", word="PROTOCOLE", bottom="je t'envoie le guide"); CTA.update(P.get("cta", {}))
+    EMPH = tuple(P.get("emph", ())); WORD_SFX = P.get("word_sfx", {})
+    MUSIC = dict(file="music.aac", start=0.0, gain=0.26); MUSIC.update(P.get("music", {}))
+    OLD_SUBS = P.get("old_subs", [])
+
+
+def probe_size(src):
+    """résolution du rush (largeur, hauteur)."""
+    global SW, SH
+    o = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation",
+                                   "-of", "json", src], capture_output=True, text=True).stdout)["streams"][0]
+    SW, SH = int(o["width"]), int(o["height"])
+    if any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in o.get("side_data_list", [])): SW, SH = SH, SW   # vidéo de téléphone tournée
 
 
 def ease_out_back(u):
@@ -64,10 +72,6 @@ def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 
 
 # ------------------------------------------------------------------ timeline du Reel
-EMPH = ("marseille", "cocktail", "roulette", "rigole", "business", "claude", "viral", "acheter", "semelles", "explose", "unis",
-        "site", "payer", "regarde", "banger", "réseaux", "envoy", "magnifique", "facile", "chose")
-
-
 def emph_times(tl, disp):
     """mots forts -> zoom sec + bruitage ; jamais collé à une coupe, au moins 0,7 s entre deux."""
     cuts = [g["t0"] for g in tl[1:]]; out = []
@@ -76,6 +80,7 @@ def emph_times(tl, disp):
         if not any(k.startswith(e) for e in EMPH): continue
         g = next((g for g in tl if g["t0"] <= a < g["t1"]), None)
         if g is None or g.get("cta") is not None and a >= g["cta"] + g["shift"] - 0.5: continue
+        if a < HOOK_DUR * 0.25: continue
         if any(-0.25 < a - c < 0.30 for c in cuts) or (out and a - out[-1] < 0.7): continue
         out.append(a)
     return out
@@ -172,7 +177,8 @@ def text_layer(lines, W):
 
 # ------------------------------------------------------------------ image : nettoyage du rush
 def read_segment(src, a, n):
-    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", src, "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", src, "-vf", f"fps={FPS}", "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                       capture_output=True).stdout                      # 30 i/s quelle que soit la cadence du téléphone (60, 24, variable)
     k = len(p) // (SW * SH * 3); fr = np.frombuffer(p[: k * SW * SH * 3], np.uint8).reshape(k, SH, SW, 3)
     if k < n: fr = np.concatenate([fr, np.repeat(fr[-1:], n - k, 0)])
     return fr
@@ -248,16 +254,15 @@ def text_mask(band):
 
 
 def clean(fr, src_t, kill=()):
-    """efface les anciens sous-titres incrustés (uniquement les lettres : la bouche n'est jamais touchée) + zones à supprimer."""
+    """efface les anciens sous-titres incrustés (uniquement les lettres : la bouche n'est jamais touchée) + zones à supprimer.
+    Bandes lues dans le plan (old_subs) : t = [début, fin] dans le rush, y = bande (fraction de la hauteur), scales = taille du mot."""
     mask = np.zeros((SH, SW), np.uint8)
-    if src_t < 10.36:                                                 # gros mot centré, sous le visage
-        y0, y1 = int(.475 * SH), int(.60 * SH)
-        m, sc = old_sub_mask(fr, src_t, y0, y1, np.arange(0.46, 0.62, 0.02)) if OLD else (None, 0)
+    for z in OLD_SUBS:
+        if not z["t"][0] <= src_t <= z["t"][1]: continue
+        y0, y1 = int(z["y"][0] * SH), int(z["y"][1] * SH)
+        m, sc = old_sub_mask(fr, src_t, y0, y1, np.arange(z["scales"][0], z["scales"][1], 0.02) * SW / 576) if OLD else (None, 0)
         if sc >= 0.55: mask[y0:y1] |= m
-        elif src_t < 9.3: mask[y0:y1] |= text_mask(fr[y0:y1])
-    if src_t > 9.3:                                                   # petit mot en bas, à côté de l'hologramme
-        y0, y1 = int(.60 * SH), int(.78 * SH)
-        if OLD: mask[y0:y1] |= old_sub_mask(fr, src_t, y0, y1, np.arange(0.24, 0.33, 0.02))[0]
+        elif src_t < z.get("fallback_until", -1): mask[y0:y1] |= text_mask(fr[y0:y1])
     for (xa, ya, xb, yb) in kill: mask[ya:yb, xa:xb] = 255
     if mask.any(): fr = cv2.inpaint(np.ascontiguousarray(fr), mask, 5, cv2.INPAINT_TELEA)
     return fr
@@ -425,22 +430,24 @@ class Overlays:
         self.F, self.W, self.H, s = F, W, H, W / 1080.0
         self.s = s
         L = []; y = int(330 * s)
-        L.append((HOOK_TAG, F.mono, int(40 * s), OR_CLAIR, NOIR, None, y)); y += int(140 * s)
+        if HOOK_TAG: L.append((HOOK_TAG, F.mono, int(40 * s), OR_CLAIR, NOIR, None, y))
+        y += int(140 * s)
         for txt, key in HOOK:
             L.append((txt, F.big, int(112 * s), IVOIRE, ROUGE if key else None, None, y)); y += int(116 * s)
         self.hook = text_layer(L, W)
-        self.cta = text_layer([("commente", F.serif_i, int(84 * s), IVOIRE, None, None, int(1010 * s)),
-                               ("PROTOCOLE", F.big, int(200 * s), OR_CLAIR, None, None, int(1200 * s)),
-                               ("je t'envoie le guide", F.serif_i, int(66 * s), IVOIRE, None, None, int(1310 * s))], W)
+        cw = CTA["word"]; csz = int(min(200, 200 * 9 / max(9, len(cw))) * s)                 # mot du CTA : réduit s'il est long
+        self.cta = text_layer([(CTA["top"], F.serif_i, int(84 * s), IVOIRE, None, None, int(1010 * s)),
+                               (cw, F.big, csz, OR_CLAIR, None, None, int(1200 * s)),
+                               (CTA["bottom"], F.serif_i, int(66 * s), IVOIRE, None, None, int(1310 * s))], W)
         self.money = {}
         self.handle = text_layer([("@nosleepinboy", F.mono, int(28 * s), OR, None, None, int(60 * s))], W)
 
-    def money_img(self, txt):
-        if txt not in self.money:
-            s = self.s
-            self.money[txt] = text_layer([(txt, self.F.big, int(330 * s), VERT, None, None, int(380 * s)),
-                                          ("de marge", self.F.serif_i, int(84 * s), IVOIRE, None, None, int(500 * s))], self.W)
-        return self.money[txt]
+    def money_img(self, txt, sub="de marge"):
+        if (txt, sub) not in self.money:
+            s = self.s; L = [(txt, self.F.big, int(330 * s), VERT, None, None, int(380 * s))]
+            if sub: L.append((sub, self.F.serif_i, int(84 * s), IVOIRE, None, None, int(500 * s)))
+            self.money[(txt, sub)] = text_layer(L, self.W)
+        return self.money[(txt, sub)]
 
 
 def draw_check(fr, cx, cy, r, u, s):
@@ -462,6 +469,9 @@ def draw_check(fr, cx, cy, r, u, s):
 
 # ------------------------------------------------------------------ rendu
 def render(args):
+    probe_size(args.src); load_plan(args.plan)
+    if args.sr and SW >= 800:
+        print(f"rush {SW}x{SH} : déjà net, agrandissement IA inutile (désactivé)"); args.sr = None
     words = json.load(open(args.words)); F = Fonts(args.fonts)
     OLD.update(F=F, words=words)
     tl, total, disp = build_timeline(words)
@@ -539,11 +549,11 @@ def render(args):
             if a <= t < b:
                 u = (t - a) / 0.09; sc = 0.80 + 0.20 * ease_out_back(u); al = clamp((t - a) / 0.05) * clamp((b - t) / 0.05)
                 paste(img, lucas_img(F, w, int(120 * s)), 560 * s, cy, sc, al); break
-        if t < 3.4:                                                        # hook
-            u = ease_out(t / 0.35); al = clamp(t / 0.12) * clamp((3.4 - t) / 0.2)
+        if t < HOOK_DUR and HOOK:                                          # hook
+            u = ease_out(t / 0.35); al = clamp(t / 0.12) * clamp((HOOK_DUR - t) / 0.2)
             paste(img, OV.hook, W / 2, OV.hook.shape[0] / 2 - (1 - u) * 40 * s, 1.0, al)
         if seg.get("money") and t >= seg["t0"] + 0.03:                     # 62 % en vert
-            u = (t - seg["t0"] - 0.03) / 0.25; m = OV.money_img(seg["money"])
+            u = (t - seg["t0"] - 0.03) / 0.25; m = OV.money_img(seg["money"], seg.get("money_sub", "de marge"))
             paste(img, m, W / 2, m.shape[0] / 2, 0.7 + 0.3 * ease_out_back(u), clamp(u * 3))
         if seg.get("check"):
             draw_check(img, W / 2, 560 * s, 120 * s, (t - seg["t0"]) / 0.5, s)
@@ -607,7 +617,7 @@ def render(args):
     aud = f"{args.out}.wav"; build_audio(args, tl, total, disp, aud)
     jobs = max(1, args.jobs); procs = []
     for i in range(len(tl)):
-        cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--seg", str(i)] + \
+        cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--plan", args.plan, "--seg", str(i)] + \
               (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--half"] if args.half else [])
         procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
         while sum(p.poll() is None for p in procs) >= jobs: __import__("time").sleep(1)
@@ -645,17 +655,21 @@ def build_audio(args, tl, total, disp, out):
     voice = voice + 0.15 * signal.sosfilt(signal.butter(2, [2500, 6000], "bp", fs=SR, output="sos"), voice)
     voice = np.tanh(voice * 1.2) * 0.85
     snd = lambda n: dec(f"{args.snd}/{n}.aac")
-    S = {k: snd(k) for k in ["whoosh1", "whoosh2", "whoosh3", "boom", "hit", "ice", "cash", "riser", "typing", "pop", "ping", "shutter"]}
-    for k in S: S[k] = S[k] / (np.abs(S[k]).max() + 1e-9)
-    mus = dec(f"{args.snd}/music.aac", 18.95, total + 1)[:N]; music = np.zeros(N, np.float32); music[:len(mus)] = mus; music /= np.abs(music).max() + 1e-9
+    S = {}
+    mus = dec(f"{args.snd}/{MUSIC['file']}", MUSIC["start"], total + 1)[:N]; music = np.zeros(N, np.float32); music[:len(mus)] = mus; music /= np.abs(music).max() + 1e-9
     venv = np.sqrt(np.convolve(voice ** 2, np.ones(int(.08 * SR)) / int(.08 * SR), "same"))
     duck = signal.sosfilt(signal.butter(1, 5, "lp", fs=SR, output="sos"), 1 - 0.62 * np.clip(venv / 0.06, 0, 1))
     tt = np.arange(N) / SR; fade = np.clip(tt / 0.05, 0, 1) * np.clip((total - tt) / 1.2, 0, 1)
-    mix = voice + music * duck * fade * 0.26
+    mix = voice + music * duck * fade * MUSIC["gain"]
     sfx = np.zeros(N, np.float32)
 
     def put(name, t, g, align="start", maxd=None):
+        if name not in S:
+            S[name] = snd(name)
+            if not len(S[name]): print(f"  son manquant : {name}.aac"); return
+            S[name] = S[name] / (np.abs(S[name]).max() + 1e-9)
         x = S[name]
+        if not len(x): return
         if maxd: x = x[: int(maxd * SR)].copy(); k = int(.08 * SR); x[-k:] *= np.linspace(1, 0, k)
         off = 0
         if align == "peak": sm = np.convolve(np.abs(x), np.ones(480) / 480, "same"); off = int(np.argmax(sm))
@@ -668,29 +682,25 @@ def build_audio(args, tl, total, disp, out):
             if a >= after and w.lower().startswith(prefix.lower()): return a
         return None
 
-    put("boom", 0.0, 0.55, "peak", 2.5); put("shutter", 0.02, 0.35)
-    tc = word_t("cocktail"); put("ice", tc + 0.05, 0.45) if tc else None
-    rb = tl[1]; t_r = rb["roul"] + rb["shift"]
-    put("whoosh2", t_r - 0.10, 0.40, "peak"); put("hit", t_r - 0.20, 0.25, "start", 3.0)  # roulette : la bille, puis l'impact du « je rigole »
-    for i, g in enumerate(tl[1:], 1):
+    put("boom", 0.0, 0.55, "peak", 2.5); put("shutter", 0.02, 0.35)                 # ouverture : impact + déclencheur sur le hook
+    for k, e in WORD_SFX.items():                                                   # bruitage calé sur un mot (« cocktail » -> glaçons)
+        tw = word_t(k)
+        if tw is not None: put(e["s"], tw + e.get("dt", 0.0), e.get("g", 0.4), e.get("align", "start"), e.get("max"))
+    for i, g in enumerate(tl[1:], 1):                                               # chaque coupe
         p = tl[i - 1]; whip = (p["mode"] == "broll") != (g["mode"] == "broll")
         if whip: put(["whoosh1", "whoosh3"][i % 2], g["t0"], 0.42, "peak")
         else: put("whoosh2", g["t0"], 0.22, "peak")
     for g in tl:
-        if g["a"] in (10.38, 21.88): put("typing", g["t0"] + 0.15, 0.16, "start", min(2.6, g["n"] / FPS - 0.3))
+        for e in g.get("sfx", ()):                                                  # bruitages du plan : t = temps du rush, dt = après le début du plan
+            te = e["t"] + g["shift"] if "t" in e else g["t0"] + e.get("dt", 0.0)
+            put(e["s"], te, e.get("g", 0.3), e.get("align", "start"), e.get("max"))
         if g.get("money"): put("cash", g["t0"] + 0.02, 0.55); put("boom", g["t0"], 0.30, "peak", 1.5)
-        if g.get("clip") == "site": put("ping", g["t0"] + 0.05, 0.40); put("shutter", g["t0"] + 0.02, 0.20)
-        if g.get("clip") == "semelles": put("hit", g["t0"], 0.22, "start", 1.2)
         if g.get("check"): put("ping", g["t0"] + 0.05, 0.40); put("cash", g["t0"] + 0.35, 0.35)
-        if g["a"] == 46.50:
-            for q in range(3): put("pop", g["t0"] + 0.9 + 0.32 * q, 0.30)
         if g.get("cta") is not None:
             tc = g["cta"] + g["shift"]; put("riser", tc - 1.4, 0.18, "start", 1.4); put("boom", tc, 0.50, "peak", 2.5); put("shutter", tc, 0.25)
     for q, e in enumerate(emph_times(tl, disp)):                              # bruitage de chaque zoom d'emphase
         put(["whoosh3", "whoosh1"][q % 2], e, 0.24, "peak", 0.8)
         put("hit", e, 0.10 if q % 3 else 0.16, "start", 0.6)
-    t_roul = word_t("roulette")
-    if t_roul: S["roul"] = dec(f"{args.snd}/roulette.aac"); S["roul"] /= np.abs(S["roul"]).max() + 1e-9; put("roul", t_r, 0.40, "start", 1.6)
     mix = mix + sfx * 0.9
     st = np.stack([mix, mix], 1) * 0.7
     tmp = out + ".pre.wav"
@@ -707,5 +717,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     for k in ("src", "words", "snd", "fonts", "out"): ap.add_argument(k)
     ap.add_argument("--clips"); ap.add_argument("--sr", help="modèle ONNX Real-ESRGAN (realesr-general-x4v3) : agrandissement IA du rush"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
+    ap.add_argument("--plan", required=True, help="plan de montage JSON de la vidéo (insta/plans/)")
     ap.add_argument("--seg", type=int); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())
