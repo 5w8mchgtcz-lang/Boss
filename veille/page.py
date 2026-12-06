@@ -84,7 +84,10 @@ def main():
     for r in reels:  # anciens fichiers sans catégorie
         if "categorie" not in r:
             r["categorie"] = categorie({"caption": r["legende"], "hashtags": r["hashtags"]})
-    reels = [r for r in reels if r["categorie"] and r["code"] not in F.get("_ecartes", [])]
+    cfg = json.load(open(os.path.join(ICI, "config.json")))
+    R["seuil_likes"] = cfg["min_likes"]
+    seuil = lambda r: (r["likes"] or 0) >= cfg["min_likes"] if r["likes"] is not None else (r["vues"] or 0) >= cfg["min_vues_si_likes_caches"]
+    reels = [r for r in reels if r["categorie"] and seuil(r) and r["code"] not in F.get("_ecartes", [])]
 
     F = {k: v for k, v in F.items() if not k.startswith("_")}
     fiches = "".join(fiche(r, F[r["code"]], vignette(os.path.join(out, "videos", r["code"] + ".mp4")))
