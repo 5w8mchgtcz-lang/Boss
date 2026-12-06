@@ -75,6 +75,8 @@ def pad():
 
 
 y += pad() * 0.8
+# --- accroche (hook) : impact + montée dès la première image
+put(S_BOOM, 0.05, 0.55); whoosh(S_WT, 0.35, 0.5); put(S_GLS, 0.30, 0.4); put(S_NOT, 1.15, 0.30)
 # --- chaque carte qui apparaît : un whoosh (crête sur l'apparition) + un pop d'interface ; chacun avec son propre son
 for t0, S, g in ((4.20, S_WL, 0.50), (8.00, S_W2, 0.50), (13.00, S_WT, 0.55), (17.00, S_W1, 0.45)):
     whoosh(S, t0, g); put(S_BUB, t0 + 0.04, 0.34)

@@ -37,11 +37,10 @@ def life(t, t0, t1, fin=0.35, fout=0.30): return clip01((t - t0) / fin) * clip01
 
 # ------------------------------------------------------------------------------------------------ calendrier (secondes)
 T_LISS = (4.20, 7.45)
-T_CLAUDE = (8.00, 10.45)
-T_SITE1 = (10.30, 12.20); T_SITE2 = (20.85, 22.40)
+T_CLAUDE = (8.00, 12.20)       # le prompt reste à l'écran jusqu'au flash : c'est LUI qu'on capture
 T_RING1 = 11.00; FLASH1 = T_RING1 + 1.10        # effet CAPTURE : 1,1 s, flash à la fin
 T_CROWD = (13.00, 16.70)
-T_PROMPT = (17.00, 20.90)
+T_PROMPT = (17.00, 22.40)
 T_RING2 = 21.20; FLASH2 = T_RING2 + 1.10
 T_SOCIAL = (23.20, 29.30)
 T_VIRAL = 29.55
@@ -236,7 +235,7 @@ _BASE2 = {}
 
 
 def tex_prompt(n, t):
-    w, h = 980, 690
+    w, h = 980, 600
     if "b" not in _BASE2:
         im = wcard(w, h); d = ImageDraw.Draw(im); im.alpha_composite(CLAUDE_ICON.resize((50, 50), Image.LANCZOS), (34, 26))
         d.text((98, 51), "Prompt à copier-coller", font=IN(34, "SemiBold"), fill=BLK, anchor="lm"); d.line([(34, 98), (w - 34, 98)], fill=(232, 232, 232, 255), width=2)
@@ -494,9 +493,9 @@ def capture_fx(canvas, tau, t, seed):
 
 
 # ------------------------------------------------------------------------------------------------ légendes : une étape = une phrase très simple
-CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.40, "2", "COLLE CE PROMPT DANS CLAUDE"), (10.40, 12.10, "3", "LE SITE EST PRÊT : CAPTURE !"),
-        (13.10, 16.60, "4", "ET TES CLIENTS ACHÈTENT"), (17.10, 18.95, "5", "COPIE CE PROMPT"), (18.95, 20.85, "5", "COLLE-LE DANS CLAUDE"),
-        (20.85, 22.30, "6", "LE SITE EST PRÊT : CAPTURE !"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
+CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.90, "2", "COLLE CE PROMPT DANS CLAUDE"), (10.90, 12.10, "3", "CAPTURE D'ÉCRAN DU PROMPT"),
+        (13.10, 16.60, "4", "ET TES CLIENTS ACHÈTENT"), (17.10, 18.95, "5", "COPIE CE PROMPT"), (18.95, 20.95, "5", "COLLE-LE DANS CLAUDE"),
+        (20.95, 22.30, "6", "CAPTURE D'ÉCRAN DU PROMPT"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
 _CT = {}
 
 
@@ -522,6 +521,7 @@ def draw_caption(front, t):
 HERO = [("COMMENTE", 150, 14), ("VISTA", 330, 16), ("et je t'envoie le guide en MP", 70, 5)]
 
 
+HOOK = [("LE PROMPT CLAUDE", 116, 11), ("QUI FAIT DES VIDÉOS À", 62, 5), ("50 000 J'AIME", 150, 14)]
 VIRAL = [("il te suffit d'une", 58, 5), ("VIDÉO VIRALE", 132, 12), ("pour des milliers de personnes", 54, 4), ("sur ton site", 54, 4)]
 
 
@@ -579,8 +579,8 @@ def ease_in(x): x = clip01(x); return x * x
 
 def dim_level(t):
     """assombrit le mur pendant les projections pour que la lumière blanche ressorte."""
-    d = 0.0
-    for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), T_SITE1 + (0.30,), T_SITE2 + (0.30,), (T_RING1 - 0.2, FLASH1 + 0.2, 0.75), (T_RING2 - 0.2, FLASH2 + 0.2, 0.75), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_VIRAL - 0.1, 99.0, 0.70)):
+    d = 0.5 * clip01((3.95 - t) / 0.4) if t < 4.0 else 0.0                                # accroche : mur assombri dès la première image
+    for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), (T_RING1 - 0.2, FLASH1 + 0.2, 0.75), (T_RING2 - 0.2, FLASH2 + 0.2, 0.75), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_VIRAL - 0.1, 99.0, 0.70)):
         d = max(d, k * clip01((t - a0) / 0.5) * clip01((a1 - t) / 0.5))
     return d
 
@@ -621,7 +621,7 @@ class Renderer:
         self.mp = mp
         self.seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=mpp.BaseOptions(model_asset_path=N2 + "/seg.tflite"), running_mode=vision.RunningMode.VIDEO, output_confidence_masks=True, output_category_mask=False))
         self.snap = {}; self.mprev = None; self.tex_cache = {}
-        self.T_PRODUCT = tex_product(); self.T_CROWD = tex_crowd(); self.T_SITEA = tex_site("siteA"); self.T_SITEB = tex_site("siteB")
+        self.T_PRODUCT = tex_product(); self.T_CROWD = tex_crowd(); pass
 
     def person(self, frame720, ts):
         mp = self.mp; r = self.seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame720, cv2.COLOR_BGR2RGB)), ts)
@@ -637,19 +637,19 @@ class Renderer:
         for T0, FL in caps:                                                             # projection lumineuse plein écran
             if 0 <= t - T0 <= FL - T0 + 0.01: capture_light(back, t - T0, t)
         draw_card(back, self.T_PRODUCT, 330, 395, 560, 700, t, *T_LISS, ph=0.3)                                          # 1 : produit
-        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.35) / 1.60)); draw_card(back, tex_claude(n1, t), 540, 380, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
+        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.35) / 1.60)); draw_card(back, tex_claude(n1, t), 540, 330, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
         draw_card(back, self.T_CROWD, 540, 400, 640, 722, t, *T_CROWD, ph=2.0)                                            # 4 : foule
         if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 400, life(t, *T_CROWD))
-        n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.55)); draw_card(back, tex_prompt(n2, t), 540, 392, 980, 690, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
-        draw_card(back, self.T_SITEA, 540, 345, 290, 578, t, *T_SITE1, ph=0.7, use_tip=False); draw_card(back, self.T_SITEB, 540, 345, 290, 578, t, *T_SITE2, ph=1.9, use_tip=False)   # site généré par Claude
+        n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.55)); draw_card(back, tex_prompt(n2, t), 540, 340, 980, 600, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
         for T0, FL in caps:                                                             # mot CAPTURE en 3D, devant le site, derrière sa tête
             if 0 <= t - T0 <= FL - T0 + 0.01: capture_fx(back, t - T0, t, int(T0 * 10))
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(back, t, -1, back_for_beam=back)
         out = back * (1 - m) + base * m                                                  # lui par-dessus tout ce qui est derrière
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(out, t, +1)
         tp, v = tip(t)
-        for (a0, a1) in (T_LISS, T_CLAUDE, T_CROWD, T_PROMPT, (T_SOCIAL[0], T_SOCIAL[0] + 3.5)):
+        for (a0, a1) in (T_LISS, (T_CLAUDE[0], 10.5), T_CROWD, (T_PROMPT[0], 20.9), (T_SOCIAL[0], T_SOCIAL[0] + 3.5)):
             if a0 <= t <= a1: add_glow_blob(out, tp[0], tp[1], 20, 0.30 * v * life(t, a0, a1), (255, 250, 245))
+        if t < 4.2: hero_text(out, None, t + 0.45, t, HOOK, 70, clip01((4.05 - t) / 0.25), 0.014)                   # 0 : accroche (hook)
         hero_text(out, None, t - T_VIRAL, t, VIRAL, 90, clip01((T_FINAL - 0.08 - t) / 0.25), 0.016)   # 7 : « une vidéo virale = des milliers de visiteurs »
         hero_text(out, None, t - T_FINAL, t)                                           # 8 : message final
         draw_caption(out, t)
