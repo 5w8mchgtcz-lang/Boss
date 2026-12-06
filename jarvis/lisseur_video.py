@@ -15,7 +15,7 @@ usage : python lisseur_video.py --test 4.8,8.8,...   (images de contrôle)      
 """
 import argparse, json, math, os, subprocess, sys
 import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.ndimage import gaussian_filter1d
 
 SP = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad"
@@ -37,12 +37,13 @@ def life(t, t0, t1, fin=0.35, fout=0.30): return clip01((t - t0) / fin) * clip01
 
 # ------------------------------------------------------------------------------------------------ calendrier (secondes)
 T_LISS = (4.20, 7.45)
-T_CLAUDE = (8.00, 10.15)
-T_RING1 = 10.00; FLASH1 = T_RING1 + 2.10
+T_CLAUDE = (8.00, 10.85)
+T_RING1 = 11.00; FLASH1 = T_RING1 + 1.10        # effet CAPTURE : 1,1 s, flash à la fin
 T_CROWD = (13.00, 16.70)
-T_PROMPT = (17.00, 20.15)
-T_RING2 = 20.20; FLASH2 = T_RING2 + 2.10
-T_SOCIAL = (23.20, 31.35)
+T_PROMPT = (17.00, 20.90)
+T_RING2 = 21.20; FLASH2 = T_RING2 + 1.10
+T_SOCIAL = (23.20, 29.30)
+T_VIRAL = 29.55
 T_FINAL = 31.90
 
 # ------------------------------------------------------------------------------------------------ mains
@@ -193,12 +194,14 @@ def tex_product():
 
 
 # ---------------------------------------------------------- prompt Claude (court)
-P1 = "Crée un site web qui raconte l'histoire du lisseur boucleur et qui donne envie de l'acheter."
+P1 = ("Tu es expert en copywriting et en design web.\n"
+      "Crée un site web qui raconte l'histoire de mon lisseur boucleur : une cliente qui galère chaque matin, puis qui découvre des boucles parfaites en 10 minutes.\n"
+      "Ton chaleureux, phrases courtes, images fortes qui donnent envie d'acheter, et un bouton « Acheter » bien visible.")
 _BASE1 = {}
 
 
 def tex_claude(n, t):
-    w, h = 920, 400
+    w, h = 920, 520
     if "b" not in _BASE1:
         im = glass(w, h); d = ImageDraw.Draw(im); ic = CLAUDE_ICON.resize((54, 54), Image.LANCZOS); im.alpha_composite(ic, (34, 30))
         d.text((104, 57), "Claude", font=RJ(44), fill=(255, 255, 255, 255), anchor="lm"); d.text((250, 60), "Opus  ·  nouveau chat", font=IN(21), fill=(150, 185, 220, 255), anchor="lm")
@@ -208,7 +211,7 @@ def tex_claude(n, t):
         _BASE1["b"] = im
     im = _BASE1["b"].copy(); d = ImageDraw.Draw(im)
     if n <= 0: d.text((64, h - 67), "Écris ton prompt…", font=IN(25), fill=(120, 150, 185, 255), anchor="lm")
-    f = IN(35, "Medium"); lines = wrap(P1, f, w - 100); draw_typed(d, lines, n, 52, 122, f, 50, t=t)
+    f = IN(28, "Medium"); lines = wrap(P1, f, w - 100); draw_typed(d, lines, n, 52, 124, f, 39, t=t)
     return pm(im)
 
 
@@ -218,7 +221,7 @@ P2 = ("Tu es expert en copywriting et en design web. Crée un site e-commerce d'
       "2. ÉMOTIONS : fais ressentir l'envie, la confiance et la fierté avec des mots simples, concrets et des images fortes.\n"
       "3. LOGIQUE : justifie l'achat avec 3 preuves (bénéfices, avis clients, garantie) pour rassurer le cerveau.\n"
       "4. APPEL À L'ACTION : un bouton d'achat clair, répété 3 fois.\n"
-      "Fais-le avec [un site du même thème que tu aimes bien]. Utilise le style du site dior.com.")
+      "Fais-le dans le style du site dior.com.")
 _BASE2 = {}
 
 
@@ -227,18 +230,21 @@ def tex_prompt(n, t):
     if "b" not in _BASE2:
         im = glass(w, h); d = ImageDraw.Draw(im); im.alpha_composite(CLAUDE_ICON.resize((50, 50), Image.LANCZOS), (34, 26))
         d.text((98, 51), "Prompt à copier-coller", font=RJ(40), fill=(255, 255, 255, 255), anchor="lm")
-        d.rounded_rectangle([w - 224, 24, w - 34, 78], 27, fill=(255, 255, 255, 240)); d.text((w - 129, 51), "COPIER", font=RJ(30), fill=(10, 20, 44, 255), anchor="mm")
         d.line([(34, 98), (w - 34, 98)], fill=(130, 205, 255, 90), width=2)
         _BASE2["lines"] = wrap(P2, IN(27, "Medium"), w - 84); _BASE2["b"] = im
     im = _BASE2["b"].copy(); d = ImageDraw.Draw(im); draw_typed(d, _BASE2["lines"], n, 42, 116, IN(27, "Medium"), 38, t=t)
+    tc = t - T_PROMPT[0]; done = tc > 1.95; bx = [w - 250, 20, w - 30, 82]                      # bouton COPIER -> COPIÉ !
+    if 1.95 < tc < 2.6:
+        r_ = (tc - 1.95) / 0.65; d.rounded_rectangle([bx[0] - 30 * r_, bx[1] - 20 * r_, bx[2] + 30 * r_, bx[3] + 20 * r_], 41 + 20 * r_, outline=(120, 225, 255, int(255 * (1 - r_))), width=4)
+    d.rounded_rectangle(bx, 31, fill=(120, 225, 255, 255) if done else (255, 255, 255, 245)); d.text(((bx[0] + bx[2]) / 2, 51), "COPIÉ !" if done else "COPIER", font=RJ(38, "SemiBold"), fill=(10, 20, 44, 255), anchor="mm")
     return pm(im)
 
 
 # ---------------------------------------------------------- foule
 def tex_crowd():
-    w, h = 940, 590; im = glass(w, h); ph = tile(Image.open(IMG + "crowd.png"), (w - 32, 480), 22); im.alpha_composite(ph, (16, 16))
-    d = ImageDraw.Draw(im); d.text((34, 480 + 16 + 48), "DES CLIENTS PRÊTS À ACHETER", font=RJ(48), fill=(255, 255, 255, 255), anchor="lm")
-    d.rounded_rectangle([w - 214, 480 + 16 + 20, w - 28, 480 + 16 + 76], 28, fill=(255, 255, 255, 240)); d.text((w - 121, 480 + 16 + 48), "+ DE VENTES", font=RJ(32), fill=(10, 20, 44, 255), anchor="mm")
+    w, h = 700, 790; im = glass(w, h); ph = tile(Image.open(IMG + "crowd_sq.png"), (w - 32, w - 32), 22); im.alpha_composite(ph, (16, 16))
+    d = ImageDraw.Draw(im); y0 = 16 + w - 32 + 50; d.text((34, y0), "ILS ACHÈTENT", font=RJ(54), fill=(255, 255, 255, 255), anchor="lm")
+    d.rounded_rectangle([w - 224, y0 - 28, w - 28, y0 + 28], 28, fill=(255, 255, 255, 240)); d.text((w - 126, y0), "+ DE VENTES", font=RJ(32), fill=(10, 20, 44, 255), anchor="mm")
     return pm(im)
 
 
@@ -256,12 +262,16 @@ def euro_particles(canvas, t, t0, cx, cy, a):
 # ---------------------------------------------------------- pubs réseaux sociaux
 CW, CH = 300, 533
 SOC = [
-    dict(kind="tt", img="ad1.png", user="@cocoon.cie", cap="Le lisseur boucleur qui change tout", views=3.1e6, likes=312.4e3, com=4.8e3, sav=41.2e3, sha=28.6e3, tb=23.20),
-    dict(kind="ig", img="ad2.png", user="cocoon.cie", cap="Des boucles parfaites en 10 minutes", views=1.9e6, likes=186.0e3, com=2.9e3, sav=27.6e3, sha=19.8e3, tb=23.70),
-    dict(kind="tt", img="ad3.png", user="@cocoon.cie", cap="Tuto boucles sans chaleur excessive", views=1.1e6, likes=108.0e3, com=1.7e3, sav=15.2e3, sha=10.1e3, tb=24.20),
-    dict(kind="ig", img="ad1.png", user="cocoon.cie", cap="Le best-seller du moment", views=2.5e6, likes=251.0e3, com=3.8e3, sav=36.4e3, sha=24.7e3, tb=24.70),
+    dict(kind="tt", img="ugc1.png", user="@cocoon.cie", cap="Le lisseur boucleur qui change tout", views=3.1e6, likes=312.4e3, com=4.8e3, sav=41.2e3, sha=28.6e3, tb=23.20),
+    dict(kind="ig", img="ugc5.png", user="cocoon.cie", cap="Des boucles parfaites en 10 minutes", views=1.9e6, likes=186.0e3, com=2.9e3, sav=27.6e3, sha=19.8e3, tb=23.70),
+    dict(kind="tt", img="ugc4.png", user="@cocoon.cie", cap="Tuto boucles sans chaleur excessive", views=1.1e6, likes=108.0e3, com=1.7e3, sav=15.2e3, sha=10.1e3, tb=24.20),
+    dict(kind="ig", img="ugc6.png", user="cocoon.cie", cap="Le best-seller du moment", views=2.5e6, likes=251.0e3, com=3.8e3, sav=36.4e3, sha=24.7e3, tb=24.70),
 ]
 LOGO = {"tt": Image.open(LG + "tt_app.png").convert("RGBA").resize((40, 40), Image.LANCZOS), "ig": Image.open(LG + "ig.png").convert("RGBA").resize((40, 40), Image.LANCZOS)}
+
+
+def blur_box(im, box, r=6):
+    x0, y0, x1, y1 = box; im.paste(im.crop(box).filter(ImageFilter.GaussianBlur(r)), (x0, y0))
 
 
 def fmt(n):
@@ -316,6 +326,7 @@ def tex_social(i, t):
         d.ellipse([18, h - 106, 58, h - 66], fill=(250, 250, 250, 255)); d.text((38, h - 86), "C", font=RJ(26), fill=(10, 20, 40, 255), anchor="mm")
         d.text((68, h - 94), c["user"], font=IN(17, "Bold"), fill=wh, anchor="lm"); d.rounded_rectangle([172, h - 106, 232, h - 82], 7, outline=wh, width=2); d.text((202, h - 94), "Suivre", font=IN(13, "SemiBold"), fill=wh, anchor="mm")
         d.text((18, h - 56), c["cap"], font=IN(15), fill=wh); d.text((18, h - 34), f"{fmt(c['views'] * grow)} lectures", font=IN(13), fill=(255, 255, 255, 200))
+    blur_box(im, (12, h - 92, 215, h - 66) if kind == "tt" else (64, h - 108, 168, h - 80), 6)
     im.alpha_composite(LOGO[kind].resize((34, 34), Image.LANCZOS), (w - 50, 10)) if kind == "tt" else im.alpha_composite(LOGO[kind].resize((34, 34), Image.LANCZOS), (w - 50, 10))
     d.rounded_rectangle([0, 0, w - 1, h - 1], 26, outline=(255, 255, 255, 235), width=3)
     return pm(im)
@@ -404,21 +415,110 @@ def flash_and_snap(front, t, tf, snap_store):
         f = clip01((tau + 0.03) / 0.03) * math.exp(-max(0.0, tau) / 0.16); front[:] = front * (1 - f) + 255.0 * f
 
 
+# ------------------------------------------------------------------------------------------------ effet CAPTURE (très rapide)
+_WT = {}
+
+
+def word_tex(text, size=285, depth=26):
+    """mot en 3D : face blanche + épaisseur bleutée -> texture prémultipliée (float32, h, w, 4) + masque de la face."""
+    key = (text, size, depth)
+    if key in _WT: return _WT[key]
+    f = RJ(size, "SemiBold"); adv = sum(f.getlength(c) + 6 for c in text); pad = depth + 24; tw, th = int(adv + 2 * pad), int(size * 1.35 + 2 * pad)
+    im = Image.new("RGBA", (tw, th), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for k in range(depth, 0, -1):
+        u = k / depth; col = (int(60 + 120 * (1 - u)), int(110 + 110 * (1 - u)), int(200 + 50 * (1 - u)), 255)
+        x = pad
+        for c in text: d.text((x + k * 0.8, th / 2 + k * 1.2), c, font=f, fill=col, anchor="lm"); x += f.getlength(c) + 6
+    x = pad
+    for c in text: d.text((x, th / 2), c, font=f, fill=(255, 255, 255, 255), anchor="lm", stroke_width=5, stroke_fill=(18, 44, 110, 255)); x += f.getlength(c) + 6
+    _WT[key] = pm(im); return _WT[key]
+
+
+def flare(canvas, x, y, r, a):
+    """étincelle à 4 branches."""
+    if a <= 0.01: return
+    R = int(r * 3.2); x0, y0, x1, y1 = int(max(0, x - R)), int(max(0, y - R)), int(min(W, x + R)), int(min(H, y + R))
+    if x1 <= x0 or y1 <= y0: return
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32); dx, dy = xx - x, yy - y
+    g = np.exp(-(dx ** 2 + dy ** 2) / (2 * (r * 0.28) ** 2)) * 1.1 + np.exp(-(dx ** 2) / (2 * (r * 0.06) ** 2) - (dy ** 2) / (2 * (r * 1.4) ** 2)) * 0.9 + np.exp(-(dy ** 2) / (2 * (r * 0.06) ** 2) - (dx ** 2) / (2 * (r * 1.4) ** 2)) * 0.9
+    canvas[y0:y1, x0:x1] += (g * a)[..., None] * np.float32([255, 250, 242]) * 0.9
+
+
+def fan_rays(canvas, cx, cy, a, t):
+    """projection lumineuse sur TOUT L'ÉCRAN, derrière sa tête : un seul champ de lumière continu, plus intense autour de la tête, aucun rayon séparé."""
+    if a <= 0.01: return
+    k = 4; hh, ww = H // k, W // k; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); X, Y = xx * k - cx, yy * k - (cy - 150)
+    sh = 0.50 + 0.50 * np.exp(-((X / 850.0) ** 2 + (Y / 1150.0) ** 2)); sh *= (1.0 + 0.03 * math.sin(t * 8.0))
+    canvas += (cv2.resize(sh, (W, H), interpolation=cv2.INTER_LINEAR) * 255.0 * a * 0.92)[..., None] * np.float32([1.0, 0.93, 0.80])
+
+
+CAP_Y = 700.0
+
+
+def capture_fx(canvas, tau, t, seed):
+    """mot CAPTURE en 3D scintillant, projeté DERRIÈRE sa tête (dessiné sur la couche arrière) juste avant le flash."""
+    if tau < 0: return
+    a_ray = ease_out(tau / 0.22); fan_rays(canvas, 540.0, 1010.0, a_ray, t)
+    ta = clip01((tau - 0.04) / 0.14)
+    if ta <= 0.01: return
+    tex = word_tex("CAPTURE").copy(); th_, tw_ = tex.shape[:2]
+    # reflet qui balaie les lettres
+    sw = (tau - 0.40) / 0.45
+    if 0 <= sw <= 1:
+        xx = np.arange(tw_, dtype=np.float32)[None, :] - np.arange(th_, dtype=np.float32)[:, None] * 0.6; band = np.exp(-((xx - (-th_ * 0.6 + sw * (tw_ + th_ * 0.6))) / 55.0) ** 2)
+        tex[..., :3] += (band * tex[..., 3] * 150.0)[..., None]
+    sc = 1.55 - 0.55 * back_out((tau - 0.04) / 0.40); yaw = 62.0 * (1 - ease_out((tau - 0.04) / 0.34)); roll = -3.0 * (1 - ease_out((tau - 0.04) / 0.4))
+    q = quad3(540.0, CAP_Y + 6 * math.sin(tau * 9), tw_ * sc * 0.82, th_ * sc * 0.82, yaw, roll)
+    put_tex(canvas, tex, q, ta, glow=0.7, gcol=(255, 245, 232))
+    rr = np.random.default_rng(seed)                                                  # étincelles scintillantes
+    for k in range(26):
+        px = 540 + rr.uniform(-440, 440) * sc; py = CAP_Y + rr.uniform(-110, 110) * sc; ph = rr.uniform(0, 6.28); f_ = rr.uniform(9, 16)
+        tw = max(0.0, math.sin(t * f_ + ph)) ** 3; flare(canvas, px, py, rr.uniform(22, 55) * sc, tw * ta * (0.6 + 0.4 * clip01((tau - 0.15) / 0.2)))
+
+
+# ------------------------------------------------------------------------------------------------ légendes : une étape = une phrase très simple
+CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.80, "2", "COLLE CE PROMPT DANS CLAUDE"), (11.00, 12.10, "3", "CAPTURE D'ÉCRAN DU SITE"),
+        (13.10, 16.60, "4", "ET TES CLIENTS ACHÈTENT"), (17.10, 18.95, "5", "COPIE CE PROMPT"), (18.95, 20.85, "5", "COLLE-LE DANS CLAUDE"),
+        (21.20, 22.30, "6", "CAPTURE D'ÉCRAN DU SITE"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
+_CT = {}
+
+
+def cap_tex(num, text):
+    if (num, text) in _CT: return _CT[(num, text)]
+    f = RJ(62, "SemiBold"); tw = int(sum(f.getlength(c) for c in text) + 3 * len(text)); h = 124; w = 150 + tw + 44; m = 14
+    im = Image.new("RGBA", (w + 2 * m, h + 2 * m), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([m, m, m + w, m + h], 62, fill=(8, 18, 42, 242), outline=(255, 255, 255, 255), width=4)
+    d.ellipse([m + 16, m + 16, m + 16 + 92, m + 16 + 92], fill=(255, 255, 255, 255)); d.text((m + 62, m + 63), num, font=RJ(68, "SemiBold"), fill=(8, 18, 42, 255), anchor="mm")
+    x = m + 130
+    for c in text: d.text((x, m + h / 2 + 2), c, font=f, fill=(255, 255, 255, 255), anchor="lm"); x += f.getlength(c) + 3
+    _CT[(num, text)] = pm(im); return _CT[(num, text)]
+
+
+def draw_caption(front, t):
+    for a0, a1, num, text in CAPS:
+        if a0 <= t <= a1:
+            al = clip01((t - a0) / 0.16) * clip01((a1 - t) / 0.12); tex = cap_tex(num, text); th_, tw_ = tex.shape[:2]
+            over_axis(front, tex, int((W - tw_) / 2), int(1625 + 36 * (1 - ease_out((t - a0) / 0.25))), al)
+
+
 # ------------------------------------------------------------------------------------------------ message final
 HERO = [("COMMENTE", 150, 14), ("VISTA", 330, 16), ("et je t'envoie le guide en MP", 70, 5)]
 
 
-def hero_text(front, back, tau, t):
-    if tau < 0: return
-    y = 70; letters = []
-    for li, (txt, size, dep) in enumerate(HERO):
+VIRAL = [("il te suffit d'une", 58, 5), ("VIDÉO VIRALE", 132, 12), ("pour des milliers de personnes", 54, 4), ("sur ton site", 54, 4)]
+
+
+def hero_text(front, back, tau, t, lines=None, y0=70, gain=1.0, stag=0.05):
+    if tau < 0 or gain <= 0.01: return
+    lines = lines or HERO; y = y0; letters = []
+    for li, (txt, size, dep) in enumerate(lines):
         gl = [glyph(c, size, dep) for c in txt]; adv = [g[1] + (6 if size > 100 else 2) for g in gl]; tot = sum(adv); x = (W - tot) / 2
         for ch, g, a_ in zip(txt, gl, adv): letters.append((ch, g, x + a_ / 2, y + size * 0.72, li)); x += a_
         y += int(size * 1.0) + (10 if li < 2 else 0)
     ya, yb = 20, 780; la = np.zeros((yb - ya, W), np.float32); lc = np.zeros((yb - ya, W, 3), np.float32); k = 0
     for ch, g, cx, cy, li in letters:
         if ch == " ": k += 1; continue
-        ai = ease_out((tau - 0.05 * k - 0.0) / 0.28); k += 1
+        ai = ease_out((tau - stag * k - 0.0) / 0.28); k += 1
         if ai <= 0.01: continue
         tex, ad, pad = g; th_, tw_ = tex.shape[:2]; s = 1.0 + 0.35 * (1 - ai)
         if s != 1.0: tex = cv2.resize(tex, (int(tw_ * s), int(th_ * s)), interpolation=cv2.INTER_LINEAR); th_, tw_ = tex.shape[:2]
@@ -428,7 +528,7 @@ def hero_text(front, back, tau, t):
         lc[yaa:ybb, xa:xb] = lc[yaa:ybb, xa:xb] * (1 - aa) + sl[..., :3] * ai; la[yaa:ybb, xa:xb] = la[yaa:ybb, xa:xb] * (1 - aa[..., 0]) + aa[..., 0]
     pulse = 1.0 + 0.10 * math.sin(tau * 3.0)
     g = (cv2.GaussianBlur(la, (0, 0), 26) * 0.55 * pulse + cv2.GaussianBlur(la, (0, 0), 7) * 0.22)[..., None]
-    roi = front[ya:yb, :]; roi[:] = roi * (1 - la[..., None]) + lc + g * np.float32([255, 244, 232])
+    la *= gain; lc *= gain; g = g * gain; roi = front[ya:yb, :]; roi[:] = roi * (1 - la[..., None]) + lc + g * np.float32([255, 244, 232])
 
 
 # ------------------------------------------------------------------------------------------------ pubs en orbite
@@ -463,7 +563,7 @@ def ease_in(x): x = clip01(x); return x * x
 def dim_level(t):
     """assombrit le mur pendant les projections pour que la lumière blanche ressorte."""
     d = 0.0
-    for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), (T_RING1, FLASH1 + 0.3, 0.34), (T_RING2, FLASH2 + 0.3, 0.34), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_FINAL, 99.0, 0.40)):
+    for (a0, a1, k) in (T_LISS + (0.30,), T_CLAUDE + (0.30,), T_CROWD + (0.30,), T_PROMPT + (0.30,), (T_RING1 - 0.2, FLASH1 + 0.2, 0.75), (T_RING2 - 0.2, FLASH2 + 0.2, 0.75), (T_SOCIAL[0], T_SOCIAL[1] + 0.5, 0.26), (T_VIRAL - 0.1, 99.0, 0.70)):
         d = max(d, k * clip01((t - a0) / 0.5) * clip01((a1 - t) / 0.5))
     return d
 
@@ -516,26 +616,23 @@ class Renderer:
         t = i / FPS; base = grade(cv2.resize(f720, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)); m = self.person(f720, int(i * 1000 / FPS))
         d_ = dim_level(t); tint = np.float32([1 - d_ * 0.62, 1 - d_ * 0.78, 1 - d_ * 0.90]); wall = base * tint; base = base * (1 - (1 - tint) * 0.35)      # le mur s'assombrit : la lumière blanche ressort ; lui un peu moins
         back = wall.copy()
-        rings = [(T_RING1, FLASH1, "UNE HISTOIRE QUI VEND"), (T_RING2, FLASH2, "ÉMOTION + LOGIQUE")]
-        for T0, FL, txt in rings:                                                       # projections divines qui tombent du haut (derrière lui)
-            tau = t - T0
-            if 0 <= tau < 2.10 + 0.20: shafts(back, 540, RING_CY - 50, ease_io(tau / 0.5) * clip01((2.30 - tau) / 0.2), t)
+        caps = [(T_RING1, FLASH1), (T_RING2, FLASH2)]
+        for T0, FL in caps:                                                             # CAPTURE derrière sa tête, juste avant le flash
+            if 0 <= t - T0 <= FL - T0 + 0.01: capture_fx(back, t - T0, t, int(T0 * 10))
         draw_card(back, self.T_PRODUCT, 330, 395, 560, 700, t, *T_LISS, ph=0.3)                                          # 1 : produit
-        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.45) / 1.30)); draw_card(back, tex_claude(n1, t), 540, 340, 920, 400, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
-        draw_card(back, self.T_CROWD, 540, 360, 940, 590, t, *T_CROWD, ph=2.0)                                            # 4 : foule
-        if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 380, life(t, *T_CROWD))
+        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.40) / 1.95)); draw_card(back, tex_claude(n1, t), 540, 380, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
+        draw_card(back, self.T_CROWD, 540, 430, 700, 790, t, *T_CROWD, ph=2.0)                                            # 4 : foule
+        if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 430, life(t, *T_CROWD))
         n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.55)); draw_card(back, tex_prompt(n2, t), 540, 392, 980, 690, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
-        for T0, FL, txt in rings:
-            if 0.05 <= t - T0 <= FL - T0 + 0.01: ring_text(back, -1, txt, t - T0, t)                                            # lettres derrière sa tête
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(back, t, -1, back_for_beam=back)
         out = back * (1 - m) + base * m                                                  # lui par-dessus tout ce qui est derrière
-        for T0, FL, txt in rings:
-            if 0.05 <= t - T0 <= FL - T0 + 0.01: ring_text(out, +1, txt, t - T0, t)             # lettres devant
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(out, t, +1)
         tp, v = tip(t)
         for (a0, a1) in (T_LISS, T_CLAUDE, T_CROWD, T_PROMPT, (T_SOCIAL[0], T_SOCIAL[0] + 3.5)):
             if a0 <= t <= a1: add_glow_blob(out, tp[0], tp[1], 20, 0.30 * v * life(t, a0, a1), (255, 250, 245))
+        hero_text(out, None, t - T_VIRAL, t, VIRAL, 90, clip01((T_FINAL - 0.08 - t) / 0.25), 0.016)   # 7 : « une vidéo virale = des milliers de visiteurs »
         hero_text(out, None, t - T_FINAL, t)                                           # 8 : message final
+        draw_caption(out, t)
         for FL in (FLASH1, FLASH2):                                                      # capture d'écran : flash + vignette
             if abs(t - FL) < 0.5 / FPS: self.snap[FL] = np.clip(out, 0, 255).astype(np.uint8).copy()
             flash_and_snap(out, t, FL, self.snap)

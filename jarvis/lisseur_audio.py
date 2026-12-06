@@ -23,6 +23,7 @@ def put(sig, t, g=1.0, pan=0.0):
 
 
 W1, W2, IMP, POP, GLI = (load(f"{SP}/sfx/{n}.aac") for n in ("whoosh1", "whoosh2", "impact1", "pop1", "glitch1"))
+SHUT = load(f"{SP}/ref6/shut/crispy.aac"); SHUT /= np.abs(SHUT).max()
 CASH = load(f"{SP}/sons/shopify_chaching_seul.wav")
 for a in (W1, W2, IMP, POP, GLI, CASH): a /= max(1e-6, np.abs(a).max())
 
@@ -60,16 +61,20 @@ put(W1, 23.2 - 0.9, 0.6); put(W1, 31.9 - 0.9, 0.6)
 for t0 in (23.7, 24.2, 24.7): put(W2, t0 - 0.35, 0.40, pan=-0.3 if t0 < 24.4 else 0.3)
 for t0 in (23.2, 23.7, 24.2, 24.7): put(POP, t0 + 0.1, 0.65)
 # --- frappe du prompt (clics doux)
-for a, b, dt in ((8.45, 9.75, 0.055), (17.4, 19.6, 0.033)):
+for a, b, dt in ((8.40, 10.35, 0.04), (17.3, 18.85, 0.033)):
     for t0 in np.arange(a, b, dt): put(tick(rng.uniform(1800, 3200), 0.010, 1.0), t0 + rng.uniform(-0.004, 0.004), 0.16 * rng.uniform(0.6, 1.0))
 # --- captures d'écran : montée -> impact + obturateur
-for T0, FL in ((10.0, 12.1), (20.2, 22.3)):
-    put(W1, T0 + 0.1, 0.75); put(W1[::-1].copy(), FL - 1.7, 0.30)
-    put(IMP, FL - 0.05, 0.85); put(shutter(), FL, 0.9); put(chime((1318.5, 1760.0), 1.2), FL + 0.15, 0.10)
+for T0, FL in ((11.0, 12.1), (21.2, 22.3)):
+    put(W1, T0 - 0.05, 0.45); put(W1[::-1].copy(), FL - 0.75, 0.30)
+    put(SHUT, FL - 0.082, 1.0)                      # déclic d'obturateur type capture d'écran iPhone, 1er transitoire pile sur le flash
 # --- foule : « cash »
 put(CASH, 13.15, 0.55)
 # --- pubs sociales : petits tics de compteur
-for t0 in np.arange(24.9, 31.2, 0.42): put(tick(1700 + 600 * rng.random(), 0.022, 1.0), t0, 0.10, pan=rng.uniform(-0.5, 0.5))
+for t0 in np.arange(24.9, 29.2, 0.42): put(tick(1700 + 600 * rng.random(), 0.022, 1.0), t0, 0.10, pan=rng.uniform(-0.5, 0.5))
+# --- légendes pédagogiques : petit « pop » à chaque nouvelle étape, clic sur COPIER, projection « vidéo virale »
+for t0 in (4.35, 8.10, 13.10, 17.10, 18.95, 23.30): put(POP, t0, 0.30)
+put(tick(2400, 0.03, 1.0), 18.95, 0.45); put(tick(1500, 0.05, 1.0), 18.98, 0.30)
+put(W2, 29.55 - 0.35, 0.5); put(POP, 29.6, 0.5)
 # --- message final
 put(IMP, 31.9 - 0.05, 0.8)
 for t0 in np.arange(31.95, 33.6, 0.05): put(tick(rng.uniform(2200, 3600), 0.010, 1.0), t0, 0.14)
