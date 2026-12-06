@@ -149,3 +149,8 @@ Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même faço
 - **Son** : voix seule, plancher très bas entre les phrases (-40 dB et moins), peu ou pas de musique, pas de série de bruitages.
 - À retenir : ce qui fait la différence n'est pas le nombre d'effets, mais une **voix propre**, une **image nette** et **un visuel qui explique chaque idée forte** (tableau, chiffre, capture). Idées à proposer : incrustation « tableau qui se construit » et cartes « Notes » pour les listes, sous-titres 1-3 mots en option.
 
+## 8. Look « pro » seulement avant un B-roll, et B-rolls = banque de stock Artlist
+
+- Décision de l'utilisateur : le fond sombre flouté ne reste pas sur toute la vidéo. Le Reel garde le décor naturel, et `"pro_pre": 1.5` (plan) ne l'applique que dans les 1,5 s qui précèdent chaque B-roll (rampe de 0,35 s). `"look": "pro"` le remet partout (à éviter).
+- B-rolls : **banque d'images/vidéos de stock Artlist**, dynamiques et liées au script. Pas de génération IA (il l'a refusée, 540 crédits le clip). La banque n'est pas interrogeable depuis la session (recherche chargée côté navigateur, derrière la connexion, aucun outil dans le connecteur) : l'utilisateur télécharge les clips (9:16 ou 16:9) et les dépose dans le Drive `broll-artlist` ; on les met dans `clips/<nom>.mp4`.
+- Menage : `plans/menage_v3.json` attend `menage_cuisine.mp4` (« ménage » : mains qui nettoient un plan de travail), `canape.mp4` (« le canapé » : canapé de salon, couple, soirée) et `date_resto.mp4` (« activité / date » : dîner de couple au restaurant). Chaque clip : 2 s suffisent, mouvement de caméra visible.

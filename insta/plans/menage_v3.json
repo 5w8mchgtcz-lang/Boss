@@ -1,0 +1,315 @@
+{
+ "_note": "Reel « Les gars, faites le ménage » (cuisine, selfie de haut, fond clair). Transcription whisper large-v3 avec vocabulaire (tr_l3) : le modèle medium se trompait sur l'argot. Rush 720x1280 : agrandissement IA (--sr). Visage grand et haut dans le cadre : z modéré, sous-titres sous le menton (sub_y 0.765), CTA sur le sweat noir en bas (cta.y 0.71), key 0.6. V2 : inspirée des Reels business à 23-90 k j'aime (voir METHODE §7) : sous-titres sans-serif 1-3 mots, tableau animé qui illustre ce qu'il dit, transitions sobres (1 coupe sur 2, 4 types), moins de zooms d'emphase. V3 : + 3 B-rolls Artlist (banque de stock) ; fond sombre flouté 1,5 s avant chacun (pro_pre). Clips à déposer dans clips/ : menage_cuisine.mp4, canape.mp4, date_resto.mp4.",
+ "face": [
+  0.5,
+  0.37
+ ],
+ "layout": {
+  "sub_y": 0.765,
+  "handle_y": 0.975,
+  "key": 0.6
+ },
+ "segs": [
+  {
+   "a": 0.0,
+   "b": 1.88,
+   "mode": "full",
+   "z": 1.1,
+   "w": [
+    0,
+    7
+   ],
+   "_txt": "Les gars, faites le ménage pour vos meufs."
+  },
+  {
+   "a": 4.78,
+   "b": 7.28,
+   "mode": "full",
+   "z": 1.18,
+   "w": [
+    18,
+    30
+   ],
+   "_txt": "parce que n'oubliez pas que vous ne payez pas le loyer entièrement,"
+  },
+  {
+   "a": 7.5,
+   "b": 9.34,
+   "mode": "full",
+   "z": 1.24,
+   "w": [
+    31,
+    38
+   ],
+   "_txt": "vous ne payez pas à manger pour elles,"
+  },
+  {
+   "a": 9.42,
+   "b": 11.16,
+   "mode": "full",
+   "z": 1.08,
+   "w": [
+    39,
+    42
+   ],
+   "_txt": "et vous êtes éteints,"
+  },
+  {
+   "a": 11.24,
+   "b": 13.34,
+   "mode": "full",
+   "z": 1.16,
+   "w": [
+    43,
+    52
+   ],
+   "_txt": "les gars, donc au moins, un minimum, faites le ménage."
+  },
+  {
+   "a": 13.38,
+   "b": 15.58,
+   "mode": "full",
+   "z": 1.2,
+   "w": [
+    53,
+    64
+   ],
+   "_txt": "Moi, je fais le ménage, les gars. Déjà, rien que pour moi,",
+   "broll": [
+    "menage_cuisine",
+    13.9
+   ]
+  },
+  {
+   "a": 18.48,
+   "b": 21.8,
+   "mode": "full",
+   "z": 1.08,
+   "w": [
+    82,
+    90
+   ],
+   "_txt": "Mais toi, déjà, tu es broke, en plus, frère,"
+  },
+  {
+   "a": 21.92,
+   "b": 23.92,
+   "mode": "full",
+   "z": 1.22,
+   "w": [
+    91,
+    97
+   ],
+   "_txt": "hygiéniquement parlant, ce n'est pas ça,"
+  },
+  {
+   "a": 26.04,
+   "b": 28.5,
+   "mode": "full",
+   "z": 1.12,
+   "w": [
+    104,
+    109
+   ],
+   "_txt": "tu rentres sur le canapé, frère.",
+   "nosnap": true,
+   "broll": [
+    "canape",
+    27.45
+   ]
+  },
+  {
+   "a": 29.0,
+   "b": 31.58,
+   "mode": "full",
+   "z": 1.2,
+   "w": [
+    110,
+    119
+   ],
+   "_txt": "Mais non, mon frère, tu n'es pas un conquérant,"
+  },
+  {
+   "a": 32.88,
+   "b": 34.6,
+   "mode": "full",
+   "z": 1.1,
+   "w": [
+    120,
+    127
+   ],
+   "_txt": "t'es un petit frérot, fais le ménage, (le bégaiement « t'es pas le… » est coupé)",
+   "nosnap": true
+  },
+  {
+   "a": 34.66,
+   "b": 36.86,
+   "mode": "full",
+   "z": 1.18,
+   "w": [
+    128,
+    138
+   ],
+   "_txt": "commence déjà par faire le ménage, ça c'est la base."
+  },
+  {
+   "a": 39.3,
+   "b": 41.68,
+   "mode": "full",
+   "z": 1.08,
+   "w": [
+    144,
+    153
+   ],
+   "_txt": "frangin, aide ta meuf à faire le ménage, comme ça,"
+  },
+  {
+   "a": 41.74,
+   "b": 44.06,
+   "mode": "full",
+   "z": 1.2,
+   "w": [
+    154,
+    163
+   ],
+   "_txt": "ça fait comme une petite activité, comme un petit date.",
+   "broll": [
+    "date_resto",
+    42.7
+   ]
+  },
+  {
+   "a": 44.26,
+   "b": 45.78,
+   "mode": "full",
+   "z": 1.12,
+   "w": [
+    164,
+    174
+   ],
+   "_txt": "tu n'as même pas besoin de l'amener en date,"
+  },
+  {
+   "a": 45.96,
+   "b": 49.4,
+   "mode": "full",
+   "z": 1.16,
+   "w": [
+    175,
+    178
+   ],
+   "_txt": "tu économises des détails. + CTA (dernière image tenue)",
+   "cta": 46.8
+  }
+ ],
+ "fix": {
+  "87": "broke,",
+  "120": "t",
+  "121": "'es"
+ },
+ "hook": {
+  "tag": "CUISINE · MESSAGE AUX GARS",
+  "lines": [
+   [
+    "LES GARS,",
+    false
+   ],
+   [
+    "FAITES LE MÉNAGE",
+    true
+   ]
+  ],
+  "dur": 3.4
+ },
+ "cta": {
+  "top": "commente",
+  "word": "MÉNAGE",
+  "bottom": "je t'envoie le guide",
+  "y": 0.67
+ },
+ "emph": [
+  "ménage",
+  "loyer",
+  "éteints",
+  "minimum",
+  "broke",
+  "conquérant",
+  "base",
+  "date"
+ ],
+ "word_sfx": {
+  "loyer": {
+   "s": "cash",
+   "dt": 0.05,
+   "g": 0.28
+  },
+  "broke": {
+   "s": "hit",
+   "dt": 0.0,
+   "g": 0.3
+  }
+ },
+ "music": {
+  "file": "music.aac",
+  "start": 18.95,
+  "gain": 0.24
+ },
+ "retime": {
+  "120": [
+   32.9,
+   32.98
+  ],
+  "121": [
+   32.98,
+   33.06
+  ],
+  "122": [
+   33.06,
+   33.2
+  ],
+  "123": [
+   33.2,
+   33.36
+  ],
+  "124": [
+   33.42,
+   33.88
+  ]
+ },
+ "subs": "sans",
+ "tr_kinds": [
+  "punch",
+  "zoom",
+  "whip_l",
+  "whip_r"
+ ],
+ "tr_every": 2,
+ "panels": [
+  {
+   "title": "Ton bilan",
+   "y": 0.035,
+   "t_end": 13.9,
+   "rows": [
+    {
+     "t": 7.0,
+     "label": "Le loyer",
+     "val": "pas en entier",
+     "kind": "bad"
+    },
+    {
+     "t": 9.0,
+     "label": "À manger",
+     "val": "rien",
+     "kind": "bad"
+    },
+    {
+     "t": 12.95,
+     "label": "Le ménage",
+     "val": "à toi",
+     "kind": "good"
+    }
+   ]
+  }
+ ],
+ "pro_pre": 1.5
+}
