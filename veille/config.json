@@ -19,9 +19,9 @@
   "min_likes": 50000,
   "min_vues_si_likes_caches": 2000000,
   "fenetre_jours": 30,
-  "comptes_recents_jours": 7,
+  "comptes_recents_jours": 30,
   "comptes_suivis_max": 20,
-  "reels_par_compte": 4,
+  "reels_par_compte": 8,
   "videos_a_analyser": 10,
   "budget_max_usd_par_jour": 1.6,
   "comptes_exclus": [
