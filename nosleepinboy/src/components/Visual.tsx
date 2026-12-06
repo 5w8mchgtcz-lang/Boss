@@ -1,3 +1,5 @@
+import { visualLayers } from "@/lib/visuals";
+
 /**
  * Visuel plein cadre. Les images vont dans public/visuels/<nom>.jpg.
  * Tant qu'une image manque, on voit un dégradé coucher de soleil à sa place.
@@ -25,7 +27,7 @@ export function Visual({
       role={label ? "img" : undefined}
       aria-label={label}
       className={`visual ${className}`}
-      style={{ backgroundImage: `${shade}, url(/visuels/${name}.jpg), ${FALLBACK}`, backgroundPosition: position }}
+      style={{ backgroundImage: `${shade}, ${visualLayers(name)}, ${FALLBACK}`, backgroundPosition: position }}
     >
       {children}
     </div>

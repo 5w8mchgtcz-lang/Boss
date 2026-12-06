@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { visualLayers } from "@/lib/visuals";
 
 /** Logo nosleepinboy : un soleil couchant néon + le nom en Unbounded. */
 export function Mark({ className = "h-7 w-7" }: { className?: string }) {
@@ -50,7 +51,7 @@ export function Avatar({ className = "h-20 w-20" }: { className?: string }) {
           role="img"
           aria-label="Photo de profil de nosleepinboy"
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url(/visuels/profil.jpg)" }}
+          style={{ backgroundImage: visualLayers("profil") }}
         />
       </span>
     </span>
