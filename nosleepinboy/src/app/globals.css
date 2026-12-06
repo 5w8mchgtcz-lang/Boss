@@ -2,18 +2,23 @@
 
 /* ─── Charte nosleepinboy (PROTOCOLE) : noir profond, vert citron, serif éditorial ─── */
 @theme {
-  --color-night: #060807;
-  --color-night-2: #0b0e0d;
-  --color-ink: #121514;
-  --color-ink-2: #181c1a;
-  --color-line: #262b28;
-  --color-muted: #8a918c;
-  --color-soft: #c9cfcb;
-  --color-lime: #9bc34b;
-  --color-lime-2: #b4d76a;
-  --color-lime-deep: #1c2611;
-  --color-danger: #e0604e;
-  --color-danger-bg: #1d1210;
+  /* Valeurs relevées dans le PDF PROTOCOLE (couleurs exactes des tracés) */
+  --color-night: #0a0c0c;     /* fond des pages */
+  --color-night-2: #0a0c0c;
+  --color-ink: #141817;       /* cartes */
+  --color-ink-2: #151a19;
+  --color-line: #2d3432;      /* bordures, filets de tableau */
+  --color-muted: #9db0a8;     /* petits textes, pieds de page */
+  --color-soft: #c8d8d3;      /* texte d'introduction */
+  --color-text: #edf2f1;      /* texte courant */
+  --color-lime: #95bf47;      /* vert de la charte */
+  --color-lime-2: #a8cd62;
+  --color-lime-deep: #1f2a14; /* fond des pastilles */
+  --color-lime-line: #566e2c; /* bord des pastilles */
+  --color-on-lime: #04120d;   /* texte sur fond vert */
+  --color-danger: #ff7a6b;    /* titre des encadrés rouges */
+  --color-danger-bg: #20110f;
+  --color-danger-line: #82241c;
   --font-display: "Instrument Serif", Georgia, serif;
   --font-grotesk: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
@@ -21,7 +26,7 @@
 
 html {
   background: var(--color-night);
-  color: white;
+  color: var(--color-text);
   scroll-behavior: smooth;
 }
 
@@ -33,15 +38,16 @@ body {
 
 ::selection {
   background: var(--color-lime);
-  color: var(--color-night);
+  color: var(--color-on-lime);
 }
 
 /* Titres : serif éditorial, comme « Le principe en une phrase. » */
 .font-display {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.02;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  color: #ffffff;
 }
 .font-display em,
 .font-display i {
@@ -65,9 +71,9 @@ body {
 /* Étiquette « [ ÉTAPE 1 ] » */
 .eyebrow {
   font-family: var(--font-grotesk);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-lime);
 }
@@ -75,8 +81,38 @@ body {
 /* Fond avec halo vert (couverture du PROTOCOLE) */
 .halo {
   background:
-    radial-gradient(55% 60% at 88% 8%, rgba(155, 195, 75, 0.16) 0%, rgba(155, 195, 75, 0) 70%),
-    linear-gradient(180deg, #0b0e0d 0%, #060807 70%);
+    radial-gradient(60% 45% at 92% 6%, rgba(149, 191, 71, 0.2) 0%, rgba(149, 191, 71, 0.06) 38%, rgba(149, 191, 71, 0) 70%),
+    #05080a;
+}
+
+/* Sous-titre vert (« La méthode en 7 étapes », « En 5 gestes ») */
+.subhead {
+  font-family: var(--font-grotesk);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-lime);
+}
+
+/* Case à cocher dessinée (« En 5 gestes ») */
+.check::before {
+  content: "";
+  display: inline-block;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1.5px solid var(--color-lime);
+  border-radius: 4px;
+  margin-right: 0.8rem;
+  flex-shrink: 0;
+  transform: translateY(0.2rem);
+}
+
+/* Pied de page de document : « PROTOCOLE · NOSLEEPINBOY   2 » */
+.doc-foot {
+  font-family: var(--font-grotesk);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 /* Coins de cadrage verts */
@@ -109,20 +145,22 @@ body {
 /* Bloc vert « ACTION » */
 .action-box {
   background: var(--color-lime);
-  color: var(--color-night);
+  color: var(--color-on-lime);
 }
 
 /* Bloc rouge « À SAVOIR, HONNÊTEMENT » */
 .warn-box {
   background: var(--color-danger-bg);
-  border: 1px solid rgba(224, 96, 78, 0.55);
+  border: 1px solid var(--color-danger-line);
 }
 
 /* Pastilles (« Repérer · Valider · … ») */
 .pill {
-  border: 1px solid rgba(155, 195, 75, 0.45);
-  background: rgba(155, 195, 75, 0.05);
+  border: 1px solid var(--color-lime-line);
+  background: #111611;
   border-radius: 999px;
+  font-family: var(--font-grotesk);
+  color: #ffffff;
 }
 
 /* Puce ronde verte */
@@ -157,7 +195,7 @@ body {
 }
 .table-lime thead th {
   background: var(--color-lime);
-  color: var(--color-night);
+  color: var(--color-on-lime);
   font-family: var(--font-grotesk);
   font-size: 0.72rem;
   font-weight: 700;
@@ -169,7 +207,7 @@ body {
 .table-lime td {
   padding: 0.85rem 0.9rem;
   border-bottom: 1px solid var(--color-line);
-  color: var(--color-soft);
+  color: var(--color-text);
 }
 .table-lime td:first-child {
   color: white;
@@ -178,7 +216,7 @@ body {
 
 .btn-lime {
   background: var(--color-lime);
-  color: var(--color-night);
+  color: var(--color-on-lime);
   font-weight: 700;
   transition: background 0.15s ease, transform 0.15s ease;
 }
@@ -245,7 +283,7 @@ select.field option {
   color: var(--color-lime);
 }
 .prose-legal .todo {
-  background: rgba(155, 195, 75, 0.15);
+  background: rgba(149, 191, 71, 0.15);
   color: var(--color-lime-2);
   padding: 0 0.35rem;
   border-radius: 6px;
