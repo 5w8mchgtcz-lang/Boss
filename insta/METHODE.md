@@ -80,6 +80,11 @@ Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fa
   "music": {"file": "music.aac", "start": 18.95, "gain": 0.26},   // start : on démarre sur le drop
   "look": "pro",                      // "pro" : rendu « filmé pro 4K » (fond flouté sombre, bokeh chaud, halo doré, liseré doré sur le sujet) ; défaut "studio". Demande --matte sr/modnet.onnx
   "plain": true, "push": 0,           // version SANS montage : prise continue, voix débruitée seule (ni zoom, transition, bruitage, musique, hook, CTA, sous-titres). push : push-in continu (défaut 0.025 ; 0 si plan segmenté)
+  "subs": "sans",                     // sous-titres 1-3 mots en Montserrat gras (mot dit en or) ; défaut "serif" = Instrument Serif mot à mot
+  "panels": [{"title": "Ton bilan", "y": 0.035, "t_end": 15.4,   // tableau animé en haut du cadre, une ligne par idée ; t = temps du rush où la ligne apparaît (juste après le mot)
+              "rows": [{"t": 7.0, "label": "Le loyer", "val": "pas en entier", "kind": "bad"},
+                       {"t": 12.95, "label": "Le ménage", "val": "à toi", "kind": "good"}]}],   // "bad" = croix rouge, "good" = coche or
+  "tr_kinds": ["punch", "zoom", "whip_l"], "tr_every": 2,   // montage sobre : types autorisés, et une coupe sur 2 seulement avec transition (les autres : coupe franche)
   "retime": {"120": [32.90, 32.98]},   // corrige le temps d'un mot de la transcription (indice -> [début, fin])
   "old_subs": [{"t": [0, 10.36], "y": [0.475, 0.60], "scales": [0.46, 0.62]}]   // seulement si le rush a des sous-titres incrustés
 }

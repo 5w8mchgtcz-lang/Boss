@@ -32,6 +32,7 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 # mode : "full" = plan entier ; "crop" = recadré (fenêtre CROP du rush) ; "broll" = fenêtre B-roll (<clips>/<clip>.mp4|.png)
 CROP = (0, 0, 0)
 SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
+SUBS, PANELS, TR_KINDS, TR_EVERY = "serif", [], None, 1                      # plan : "subs" "sans" = 1-3 mots en sans-serif ; "panels" = tableaux animés ; "tr_kinds"/"tr_every" = transitions plus sobres
 LOOK, PLAIN, PUSH = "studio", False, 0.025                                      # plan["look"] : "pro" = fond flouté sombre + sujet détouré ; "plain" : version sans montage ; "push" : push-in continu
 RETIME = {}                                                                # plan["retime"] : {indice du mot: [début, fin]} quand whisper se trompe sur les temps (parole rapide, bégaiement)
 LAYOUT = dict(sub_y=1010 / 1920, handle_y=1 - 330 / 1920, key=1.0)   # key : force de la key light (baisser si le visage est déjà éclairé)              # hauteur des sous-titres et de la signature (fraction de l'image)
@@ -48,13 +49,14 @@ def plan_flag(k, default=False): return bool(PLAN_RAW.get(k, default))
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
-    global LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
+    global SUBS, PANELS, TR_KINDS, TR_EVERY, LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
     P = json.load(open(path)); PLAN_RAW.clear(); PLAN_RAW.update(P)
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
         if "kill" in g: g["kill"] = [tuple(r) for r in g["kill"]]
     W0 = P.get("crop")
     CROP = tuple(W0) if W0 else (0, 0, SW)
+    SUBS, PANELS, TR_KINDS, TR_EVERY = P.get("subs", "serif"), P.get("panels", []), P.get("tr_kinds"), int(P.get("tr_every", 1))
     LOOK, PLAIN, PUSH = P.get("look", "studio"), bool(P.get("plain")), float(P.get("push", 0.025))
     FIX = {int(k): v for k, v in P.get("fix", {}).items()}; RETIME = {int(k): v for k, v in P.get("retime", {}).items()}
     hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
@@ -103,10 +105,13 @@ def pick_transitions(tl):
     if PLAIN: return {round(g["t0"], 3): "none" for g in tl[1:]}
     for i, g in enumerate(tl[1:], 1):
         b = (tl[i - 1]["mode"] == "broll") != (g["mode"] == "broll"); k = g.get("tr")
+        if not k and TR_EVERY > 1 and i % TR_EVERY: k = "none"                       # montage sobre : coupe franche entre deux transitions
         if not k:
-            pool = [x for x in (TRANS_BROLL if b else TRANS_ALL) if x not in hist[-3:] and not (hist and x.split("_")[0] == hist[-1].split("_")[0])]
-            k = rng.choice(pool or TRANS_ALL)
-        out[round(g["t0"], 3)] = k; hist.append(k)
+            base = [x for x in (TRANS_BROLL if b else TRANS_ALL) if not TR_KINDS or x in TR_KINDS] or TRANS_ALL
+            pool = [x for x in base if x not in hist[-3:] and not (hist and x.split("_")[0] == hist[-1].split("_")[0])]
+            k = rng.choice(pool or base)
+        out[round(g["t0"], 3)] = k
+        if k != "none": hist.append(k)
     return out
 
 
@@ -208,6 +213,7 @@ class Fonts:
         self.serif = f"{d}/instrument-serif/package/files/instrument-serif-latin-400-normal.woff"
         self.serif_i = f"{d}/instrument-serif/package/files/instrument-serif-latin-400-italic.woff"
         self.big = f"{d}/big-shoulders-display/package/files/big-shoulders-display-latin-900-normal.woff"
+        self.sans = f"{d}/montserrat/package/files/montserrat-latin-800-normal.woff"
         self.mono = f"{d}/jetbrains-mono/package/files/jetbrains-mono-latin-700-normal.woff"
 
 
@@ -226,6 +232,68 @@ def lucas_img(F, w, size):
     tx = np.array(tx, np.float32) / 255.0
     a = tx + sh * (1 - tx); rgb = np.zeros((th, tw, 3), np.float32) + 255.0 * tx[..., None] / np.maximum(a, 1e-3)[..., None]
     _lc[key] = np.dstack([np.clip(rgb, 0, 255), a * 255.0]).astype(np.float32); return _lc[key]
+
+
+# ------------------------------------------------------------------ sous-titres sans-serif (1 à 3 mots) et tableaux animés
+def chunk_words(disp, maxw=3):
+    """regroupe les mots affichés en groupes de 1 à 3 mots (coupure après la ponctuation ou un silence) : [(mots, début, fin, [(début, fin) de chaque mot])]."""
+    out, cur = [], []
+    for w, a, b in disp:
+        if cur and (len(cur) >= maxw or a - cur[-1][2] > 0.30): out.append(cur); cur = []
+        cur.append((w, a, b))
+        if w.rstrip()[-1:] in ",.?!;:": out.append(cur); cur = []
+    if cur: out.append(cur)
+    res = []
+    for i, c in enumerate(out):
+        nxt = out[i + 1][0][1] if i + 1 < len(out) else 1e9; end = c[-1][2]
+        res.append(([x[0] for x in c], c[0][1], nxt if nxt - end <= 0.30 else end + 0.30, [(x[1], x[2]) for x in c]))
+    return res
+
+
+_sc = {}
+
+
+def sans_img(F, words, k, size, W):
+    """sous-titre : mots en capitales Montserrat gras, blancs, le mot dit en or ; ombre douce. RGBA float32."""
+    key = (tuple(words), k, size, W)
+    if key in _sc: return _sc[key]
+    txt = [w.upper().rstrip(",.;:") for w in words]
+    f = ImageFont.truetype(F.sans, size); sp = int(size * 0.28)
+    while sum(f.getlength(x) for x in txt) + sp * (len(txt) - 1) > W * 0.88 and size > 20:
+        size = int(size * 0.92); f = ImageFont.truetype(F.sans, size); sp = int(size * 0.28)
+    tw = int(sum(f.getlength(x) for x in txt) + sp * (len(txt) - 1)) + int(size * 0.8); th = int(size * 1.7)
+    cols = [(255, 255, 255) if q != k else (236, 196, 92) for q in range(len(txt))]
+    lay = Image.new("RGBA", (tw, th), (0, 0, 0, 0)); sh = Image.new("L", (tw, th), 0)
+    x = int(size * 0.4)
+    for q, t in enumerate(txt):
+        ImageDraw.Draw(sh).text((x, th // 2 + size * 0.05), t, font=f, fill=255, anchor="lm", stroke_width=max(1, size // 22), stroke_fill=255)
+        ImageDraw.Draw(lay).text((x, th // 2), t, font=f, fill=cols[q] + (255,), anchor="lm"); x += int(f.getlength(t)) + sp
+    sh = np.array(sh.filter(ImageFilter.GaussianBlur(max(2, size * 0.06))), np.float32) / 255.0 * 0.75
+    tx = np.array(lay, np.float32); a = tx[..., 3] / 255.0; al = a + sh * (1 - a)
+    rgb = tx[..., :3] * a[..., None] / np.maximum(al, 1e-3)[..., None]
+    _sc[key] = np.dstack([np.clip(rgb, 0, 255), al * 255.0]).astype(np.float32); return _sc[key]
+
+
+def panel_layers(F, P, W):
+    """tableau animé « ce qu'il dit » : fond vitré + une ligne par idée ; renvoie (fond, [lignes]) en RGBA float32. Chaque ligne : label, val, kind (bad | good)."""
+    s = W / 1080.0; rows = P["rows"]; cw = int(W * 0.86); rh = int(76 * s); head = int(64 * s); ch = head + rh * len(rows) + int(26 * s)
+    SS = 2; bg = Image.new("RGBA", (cw * SS, ch * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(bg)
+    d.rounded_rectangle([0, 0, cw * SS - 1, ch * SS - 1], radius=int(26 * s * SS), fill=(8, 8, 10, 205), outline=(212, 175, 55, 235), width=max(2, int(3 * s * SS)))
+    f = ImageFont.truetype(F.sans, int(36 * s * SS)); d.text((cw * SS // 2, head * SS // 2 + int(2 * s * SS)), P["title"].upper(), font=f, fill=(236, 196, 92, 255), anchor="mm")
+    d.line([(int(34 * s * SS), head * SS), (cw * SS - int(34 * s * SS), head * SS)], fill=(212, 175, 55, 120), width=max(1, int(2 * s * SS)))
+    bg = np.array(bg.resize((cw, ch), Image.LANCZOS), np.float32)
+    lay = []
+    for r in rows:
+        im = Image.new("RGBA", (cw * SS, rh * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(im); good = r.get("kind") == "good"
+        col = (236, 196, 92, 255) if good else (255, 70, 70, 255)
+        if good: d.rounded_rectangle([int(14 * s * SS), int(6 * s * SS), cw * SS - int(14 * s * SS), rh * SS - int(6 * s * SS)], radius=int(16 * s * SS), fill=(212, 175, 55, 70))
+        cx, cy, q = int(52 * s * SS), rh * SS // 2, int(13 * s * SS); lw = max(3, int(6 * s * SS))
+        if good: d.line([(cx - q, cy), (cx - q * 0.3, cy + q * 0.8), (cx + q * 1.1, cy - q * 0.9)], fill=col, width=lw, joint="curve")
+        else: d.line([(cx - q, cy - q), (cx + q, cy + q)], fill=col, width=lw); d.line([(cx - q, cy + q), (cx + q, cy - q)], fill=col, width=lw)
+        d.text((int(94 * s * SS), cy), r["label"], font=ImageFont.truetype(F.sans, int(43 * s * SS)), fill=(255, 255, 255, 255), anchor="lm")
+        d.text((cw * SS - int(40 * s * SS), cy), r["val"].upper(), font=ImageFont.truetype(F.sans, int(37 * s * SS)), fill=col, anchor="rm")
+        lay.append(np.array(im.resize((cw, rh), Image.LANCZOS), np.float32))
+    return bg, lay, head, rh
 
 
 def paste(frame, rgba, cx, cy, scale=1.0, alpha=1.0):
@@ -620,6 +688,16 @@ def render(args):
     tl, total, disp = build_timeline(words)
     W, H = (PW, PH) if args.half else (2160, 3840); s = W / 1080.0
     OV = Overlays(F, W, H)
+    CH = chunk_words(disp) if SUBS == "sans" else []
+
+    def to_out(tr):                                              # temps du rush -> temps du Reel
+        for g in tl:
+            if g["a"] - 1e-6 <= tr <= g["b"] + 1e-6: return tr + g["shift"]
+        return next((g["t0"] for g in tl if g["a"] > tr), total)
+    PAN = []
+    for P in PANELS:
+        bg, lay, head, rh = panel_layers(F, P, W)
+        PAN.append(dict(bg=bg, lay=lay, head=head, rh=rh, y=P.get("y", 0.07), tr=[to_out(r["t"]) for r in P["rows"]], te=to_out(P["t_end"])))
     print(f"durée {total:.2f} s, {len(disp)} mots, {W}x{H}")
     for g in tl: print(f"  {g['t0']:6.2f}-{g['t1']:6.2f}  {g['mode']:5s} {g.get('clip') or (g.get('broll') or ('',))[0]}")
     cuts = [g["t0"] for g in tl[1:]]
@@ -672,6 +750,7 @@ def render(args):
         """punch : zoom-blur 3 images ; les autres (trans_fx) : 4 images avant et après la coupe, intensité maximale sur la coupe."""
         for ci, c in enumerate(cuts):
             f = int(round((t - c) * FPS)); k = kinds[round(c, 3)]
+            if k == "none": continue
             if k == "punch":
                 if -2 <= f < 3:
                     u = 1 - abs(f) / 3; sc = 1 + 0.10 * u; acc = np.zeros_like(im)
@@ -688,10 +767,25 @@ def render(args):
         # sous-titres (un mot à la fois, pop) : même rendu que soustitres2.py, à l'échelle
         cy = LAYOUT["sub_y"] * H
         cta_on = seg.get("cta") is not None and t >= seg["cta"] + seg["shift"] - 0.05
-        for w, a, b in ([] if cta_on else disp):
-            if a <= t < b:
-                u = (t - a) / 0.09; sc = 0.80 + 0.20 * ease_out_back(u); al = clamp((t - a) / 0.05) * clamp((b - t) / 0.05)
-                paste(img, lucas_img(F, w, int(120 * s)), 560 * s, cy, sc, al); break
+        if SUBS == "sans":
+            for wl, a, b, tw in ([] if cta_on else CH):
+                if a <= t < b:
+                    k = max(q for q, (w0, w1) in enumerate(tw) if w0 <= t or q == 0)
+                    u = (t - a) / 0.09; sc = 0.88 + 0.12 * ease_out_back(u); al = clamp((t - a) / 0.05) * clamp((b - t) / 0.05)
+                    paste(img, sans_img(F, wl, k, int(64 * s), W), W / 2, cy, sc, al); break
+        else:
+            for w, a, b in ([] if cta_on else disp):
+                if a <= t < b:
+                    u = (t - a) / 0.09; sc = 0.80 + 0.20 * ease_out_back(u); al = clamp((t - a) / 0.05) * clamp((b - t) / 0.05)
+                    paste(img, lucas_img(F, w, int(120 * s)), 560 * s, cy, sc, al); break
+        for p in PAN:                                                          # tableau animé : une ligne par idée, au moment où il la dit
+            t0, t1 = p["tr"][0] - 0.12, p["te"] + 0.30
+            if t0 <= t < t1:
+                bh = p["bg"].shape[0]; u = ease_out((t - t0) / 0.28); al = clamp((t - t0) / 0.18) * clamp((t1 - t) / 0.30)
+                yt = p["y"] * H + (1 - u) * -30 * s; paste(img, p["bg"], W / 2, yt + bh / 2, 0.94 + 0.06 * u, al)
+                for q, tq in enumerate(p["tr"]):
+                    if t >= tq:
+                        v = (t - tq) / 0.24; paste(img, p["lay"][q], W / 2 + (1 - ease_out(v)) * 40 * s, yt + p["head"] + p["rh"] * (q + 0.5), 1.0, clamp(v * 3) * clamp((t1 - t) / 0.30))
         if t < HOOK_DUR and HOOK:                                          # hook
             u = ease_out(t / 0.35); al = clamp(t / 0.12) * clamp((HOOK_DUR - t) / 0.2)
             paste(img, OV.hook, W / 2, OV.hook.shape[0] / 2 - (1 - u) * 40 * s, 1.0, al)
@@ -951,6 +1045,10 @@ def build_audio(args, tl, total, disp, out):
         if g.get("check"): put("ping", g["t0"] + 0.05, 0.40); put("cash", g["t0"] + 0.35, 0.35)
         if g.get("cta") is not None:
             tc = g["cta"] + g["shift"]; put("riser", tc - 1.4, 0.18, "start", 1.4); put("boom", tc, 0.50, "peak", 2.5); put("shutter", tc, 0.25)
+    for P in PANELS:                                                                # tableau : un « ping » discret à chaque ligne
+        for r in P["rows"]:
+            tr = next((x["t0"] + (r["t"] - x["a"]) for x in tl if x["a"] - 1e-6 <= r["t"] <= x["b"] + 1e-6), None)
+            if tr is not None: put("ping", tr, 0.16 if r.get("kind") != "good" else 0.24)
     for q, e in enumerate(emph_times(tl, disp)):                              # bruitage de chaque zoom d'emphase
         put(["whoosh3", "whoosh1"][q % 2], e, 0.24, "peak", 0.8)
         put("hit", e, 0.10 if q % 3 else 0.16, "start", 0.6)
