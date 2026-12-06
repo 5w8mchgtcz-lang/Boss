@@ -21,6 +21,7 @@ from scipy.ndimage import gaussian_filter1d
 SP = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad"
 N2, FD, LG, IMG = SP + "/n2", SP + "/fonts/", SP + "/logos/", SP + "/n2/img/"
 W, H, FPS = 1080, 1920, 30
+SPEED, T_START = 0.75, 2.70          # ralenti x0,75 (plus lisible pour un humain) ; la vidéo démarre quand le téléphone est stable
 INTER = "/usr/share/fonts/opentype/inter/Inter-"
 
 
@@ -194,18 +195,15 @@ def wcard(w, h, r=30):
 
 
 def tex_product():
-    w, h = 560, 770; im = wcard(w, h); d = ImageDraw.Draw(im)
-    d.text((32, 40), "Produit viral", font=IN(30, "Bold"), fill=BLK, anchor="lm")
-    ph = tile(Image.open(N2 + "/lisseur.jpg"), (w - 64, w - 64), 22); im.alpha_composite(ph, (32, 80))
-    y = 80 + w - 64 + 44
-    for k, v, c in (("Produit", "Lisseur boucleur 28 mm", BLK), ("Marge estimée", "64 %", BLU), ("Tendance", "+210 %", BLU)):
-        d.text((34, y), k, font=IN(23), fill=GRY, anchor="lm"); d.text((w - 34, y), v, font=IN(24, "SemiBold"), fill=c, anchor="rm"); y += 46
+    w, h = 560, 720; im = wcard(w, h); d = ImageDraw.Draw(im)
+    ph = tile(Image.open(N2 + "/lisseur.jpg"), (w - 48, w - 48), 22); im.alpha_composite(ph, (24, 24))
+    d.text((34, 24 + w - 48 + 56), "Lisseur boucleur", font=IN(44, "Bold"), fill=BLK, anchor="lm")
+    d.rounded_rectangle([34, 24 + w - 48 + 100, 34 + 250, 24 + w - 48 + 150], 25, fill=BLU); d.text((159, 24 + w - 48 + 125), "Produit viral", font=IN(26, "SemiBold"), fill=(255, 255, 255, 255), anchor="mm")
     return pm(im)
 
 
-P1 = ("Tu es expert en copywriting et en design web.\n"
-      "Crée un site web qui raconte l'histoire de mon lisseur boucleur : une cliente qui galère chaque matin, puis qui découvre des boucles parfaites en 10 minutes.\n"
-      "Ton chaleureux, phrases courtes, images fortes qui donnent envie d'acheter, et un bouton « Acheter » bien visible.")
+P1 = ("Tu es expert en copywriting.\n"
+      "Crée un site qui raconte l'histoire de mon lisseur boucleur et qui donne envie de l'acheter.")
 _BASE1 = {}
 
 
@@ -220,17 +218,16 @@ def tex_claude(n, t):
         _BASE1["b"] = im
     im = _BASE1["b"].copy(); d = ImageDraw.Draw(im)
     if n <= 0: d.text((64, h - 70), "Écris ton prompt…", font=IN(25), fill=(150, 150, 150, 255), anchor="lm")
-    f = IN(28, "Medium"); lines = wrap(P1, f, w - 100); draw_typed(d, lines, n, 52, 124, f, 39, col=BLK, hi=BLU, t=t, ccol=(217, 119, 87, 255))
+    f = IN(40, "Medium"); lines = wrap(P1, f, w - 100); draw_typed(d, lines, n, 52, 126, f, 56, col=BLK, hi=BLU, t=t, ccol=(217, 119, 87, 255))
     return pm(im)
 
 
 # ---------------------------------------------------------- prompt long à copier-coller
-P2 = ("Tu es expert en copywriting et en design web. Crée un site e-commerce d'une seule page pour vendre [mon produit] à [mon client idéal].\n"
-      "1. HISTOIRE : ouvre sur une scène du quotidien de mon client. Raconte son problème, sa frustration, puis le moment où il découvre le produit.\n"
-      "2. ÉMOTIONS : fais ressentir l'envie, la confiance et la fierté avec des mots simples, concrets et des images fortes.\n"
-      "3. LOGIQUE : justifie l'achat avec 3 preuves (bénéfices, avis clients, garantie) pour rassurer le cerveau.\n"
-      "4. APPEL À L'ACTION : un bouton d'achat clair, répété 3 fois.\n"
-      "Fais-le dans le style du site dior.com.")
+P2 = ("Crée un site pour vendre [mon produit] à [mon client].\n"
+      "1. Raconte une histoire qui fait ressentir une émotion.\n"
+      "2. Justifie l'achat avec des preuves.\n"
+      "3. Ajoute un bouton « Acheter ».\n"
+      "Style : dior.com")
 _BASE2 = {}
 
 
@@ -239,8 +236,8 @@ def tex_prompt(n, t):
     if "b" not in _BASE2:
         im = wcard(w, h); d = ImageDraw.Draw(im); im.alpha_composite(CLAUDE_ICON.resize((50, 50), Image.LANCZOS), (34, 26))
         d.text((98, 51), "Prompt à copier-coller", font=IN(34, "SemiBold"), fill=BLK, anchor="lm"); d.line([(34, 98), (w - 34, 98)], fill=(232, 232, 232, 255), width=2)
-        _BASE2["lines"] = wrap(P2, IN(27, "Medium"), w - 84); _BASE2["b"] = im
-    im = _BASE2["b"].copy(); d = ImageDraw.Draw(im); draw_typed(d, _BASE2["lines"], n, 42, 116, IN(27, "Medium"), 38, col=BLK, hi=BLU, t=t, ccol=BLU)
+        _BASE2["lines"] = wrap(P2, IN(37, "Medium"), w - 84); _BASE2["b"] = im
+    im = _BASE2["b"].copy(); d = ImageDraw.Draw(im); draw_typed(d, _BASE2["lines"], n, 42, 122, IN(37, "Medium"), 52, col=BLK, hi=BLU, t=t, ccol=BLU)
     tc = t - T_PROMPT[0]; done = tc > 1.95; bx = [w - 262, 20, w - 30, 82]                      # bouton COPIER -> COPIÉ !
     if 1.95 < tc < 2.6:
         r_ = (tc - 1.95) / 0.65; d.rounded_rectangle([bx[0] - 30 * r_, bx[1] - 20 * r_, bx[2] + 30 * r_, bx[3] + 20 * r_], 41 + 20 * r_, outline=(30, 94, 255, int(255 * (1 - r_))), width=4)
@@ -277,7 +274,6 @@ SOC = [
     dict(kind="tt", img="ugc1.png", user="@cocoon.cie", cap="Le lisseur boucleur qui change tout", views=3.1e6, likes=312.4e3, com=4.8e3, sav=41.2e3, sha=28.6e3, tb=23.20),
     dict(kind="ig", img="ugc5.png", user="cocoon.cie", cap="Des boucles parfaites en 10 minutes", views=1.9e6, likes=186.0e3, com=2.9e3, sav=27.6e3, sha=19.8e3, tb=23.70),
     dict(kind="tt", img="ugc4.png", user="@cocoon.cie", cap="Tuto boucles sans chaleur excessive", views=1.1e6, likes=108.0e3, com=1.7e3, sav=15.2e3, sha=10.1e3, tb=24.20),
-    dict(kind="ig", img="ugc6.png", user="cocoon.cie", cap="Le best-seller du moment", views=2.5e6, likes=251.0e3, com=3.8e3, sav=36.4e3, sha=24.7e3, tb=24.70),
 ]
 LOGO = {"tt": Image.open(LG + "tt_app.png").convert("RGBA").resize((40, 40), Image.LANCZOS), "ig": Image.open(LG + "ig.png").convert("RGBA").resize((40, 40), Image.LANCZOS)}
 
@@ -525,7 +521,7 @@ HOOK = [("LE PROMPT CLAUDE", 116, 11), ("QUI FAIT DES VIDÉOS À", 62, 5), ("50 
 T_HOOK = (2.70, 4.15)                                                           # le téléphone est stable à partir de 2,7 s : la vidéo finale commence ICI
 
 
-def heart(size, col=(255, 48, 88, 255)):
+def hook_heart(size, col=(255, 48, 88, 255)):
     k = 4; im = Image.new("RGBA", (size * k, size * k), (0, 0, 0, 0)); tt = np.linspace(0, 2 * math.pi, 240)
     pts = [(size * k * (0.5 + 0.030 * 16 * math.sin(a) ** 3), size * k * (0.46 - 0.030 * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)))) for a in tt]
     ImageDraw.Draw(im).polygon(pts, fill=col); return im.resize((size, size), Image.LANCZOS)
@@ -537,7 +533,7 @@ _HK = {}
 def hook_tex(val):
     w, h = 940, 330; im = wcard(w, h, 44); d = ImageDraw.Draw(im)
     d.text((48, 62), "Le prompt Claude qui fait", font=IN(42, "SemiBold"), fill=GRY, anchor="lm")
-    im.alpha_composite(_HK.setdefault("h", heart(130)), (40, 120)); txt = f"{val:,}".replace(",", " ")
+    im.alpha_composite(_HK.setdefault("h", hook_heart(130)), (40, 120)); txt = f"{val:,}".replace(",", " ")
     d.text((190, 214), txt, font=IN(150, "Bold"), fill=BLK, anchor="lm"); x = 190 + d.textlength(txt, font=IN(150, "Bold")) + 18
     d.text((x, 236), "j'aime", font=IN(52, "SemiBold"), fill=GRY, anchor="lm"); return pm(im)
 
@@ -550,7 +546,7 @@ def hook_card(front, t):
     put_tex(front, tex, q, al, glow=0.25)
 
 
-VIRAL = [("il te suffit d'une", 58, 5), ("VIDÉO VIRALE", 132, 12), ("pour des milliers de personnes", 54, 4), ("sur ton site", 54, 4)]
+VIRAL = [("1 vidéo virale =", 70, 6), ("DES MILLIERS", 124, 11), ("DE VISITEURS", 124, 11)]
 
 
 def hero_text(front, back, tau, t, lines=None, y0=70, gain=1.0, stag=0.05):
@@ -581,7 +577,7 @@ OC = (540.0, 520.0); ORX, ORY, OZ, OPER = 380.0, 105.0, 200.0, 7.5
 
 
 def orbit_pose(i, t):
-    th = 2 * math.pi * (t - T_SOCIAL[0]) / OPER + i * math.pi / 2; d_ = math.cos(th)
+    th = 2 * math.pi * (t - T_SOCIAL[0]) / OPER + i * 2 * math.pi / 3; d_ = math.cos(th)
     x = OC[0] + ORX * math.sin(th); y = OC[1] + ORY * d_ + 14 * math.sin(t * 1.7 + i * 1.3); zc = OZ * d_
     return x, y, zc, d_, 34.0 * math.sin(th), 4.0 * math.sin(t * 1.3 + i)
 
@@ -658,17 +654,16 @@ class Renderer:
         self.mprev = m; return cv2.GaussianBlur(m, (0, 0), 1.2)[..., None]
 
     def frame(self, f720, i):
-        t = i / FPS; base = grade(cv2.resize(f720, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)); m = self.person(f720, int(i * 1000 / FPS))
+        t = T_START + i * SPEED / FPS; base = grade(cv2.resize(f720, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)); m = self.person(f720, int(i * 1000 / FPS))
         d_ = dim_level(t); tint = np.float32([1 - d_ * 0.62, 1 - d_ * 0.78, 1 - d_ * 0.90]); wall = base * tint; base = base * (1 - (1 - tint) * 0.35)      # le mur s'assombrit : la lumière blanche ressort ; lui un peu moins
         back = wall.copy()
         caps = [(T_RING1, FLASH1), (T_RING2, FLASH2)]
         for T0, FL in caps:                                                             # projection lumineuse plein écran
             if 0 <= t - T0 <= FL - T0 + 0.01: capture_light(back, t - T0, t)
         draw_card(back, self.T_PRODUCT, 330, 395, 560, 700, t, *T_LISS, ph=0.3)                                          # 1 : produit
-        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.35) / 1.60)); draw_card(back, tex_claude(n1, t), 540, 330, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
+        n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.35) / 1.10)); draw_card(back, tex_claude(n1, t), 540, 330, 920, 520, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
         draw_card(back, self.T_CROWD, 540, 400, 640, 722, t, *T_CROWD, ph=2.0)                                            # 4 : foule
-        if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 400, life(t, *T_CROWD))
-        n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.55)); draw_card(back, tex_prompt(n2, t), 540, 340, 980, 600, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
+        n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.30)); draw_card(back, tex_prompt(n2, t), 540, 340, 980, 600, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
         for T0, FL in caps:                                                             # mot CAPTURE en 3D, devant le site, derrière sa tête
             if 0 <= t - T0 <= FL - T0 + 0.01: capture_fx(back, t - T0, t, int(T0 * 10))
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(back, t, -1, back_for_beam=back)
@@ -682,37 +677,46 @@ class Renderer:
         hero_text(out, None, t - T_FINAL, t)                                           # 8 : message final
         draw_caption(out, t)
         for FL in (FLASH1, FLASH2):                                                      # capture d'écran : flash + vignette
-            if abs(t - FL) < 0.5 / FPS: self.snap[FL] = np.clip(out, 0, 255).astype(np.uint8).copy()
+            if abs(t - FL) < 0.5 * SPEED / FPS: self.snap[FL] = np.clip(out, 0, 255).astype(np.uint8).copy()
             flash_and_snap(out, t, FL, self.snap)
         return np.clip(out, 0, 255).astype(np.uint8)
 
 
+class Source:
+    """lecture du film d'origine à une position fractionnaire (mélange de deux images voisines) pour le ralenti."""
+    def __init__(self, path, s0):
+        self.cap = cv2.VideoCapture(path); self.k = int(s0); self.cap.set(cv2.CAP_PROP_POS_FRAMES, self.k); self.a = self._rd(); self.b = self._rd() if self.a is not None else None
+
+    def _rd(self):
+        ok, f = self.cap.read(); return f if ok else None
+
+    def get(self, s):
+        while int(s) > self.k and self.b is not None: self.k += 1; self.a, self.b = self.b, self._rd()
+        if self.a is None: return None
+        if self.b is None: return self.a
+        w = s - self.k; return self.a if w < 0.02 else cv2.addWeighted(self.a, 1 - w, self.b, w, 0)
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--test", default=""); ap.add_argument("--out", default=""); ap.add_argument("--src", default=N2 + "/V.mov"); ap.add_argument("--range", default="", help="image_début,image_fin : ne rend que ces images (recollage d'un passage retouché)"); a = ap.parse_args()
-    r0, r1 = (int(x) for x in a.range.split(",")) if a.range else (0, 10 ** 9)
-    R = Renderer(); cap = cv2.VideoCapture(a.src); tests = [float(x) for x in a.test.split(",") if x]
-    if tests: want = {int(round(t * FPS)): t for t in tests}; frames = {}
-    enc = None
+    ap = argparse.ArgumentParser(); ap.add_argument("--test", default=""); ap.add_argument("--out", default=""); ap.add_argument("--src", default=N2 + "/V.mov"); ap.add_argument("--range", default="", help="image_début,image_fin (images de SORTIE) : ne rend que ces images"); a = ap.parse_args()
+    nout = int((NF / FPS - T_START - 0.1) / SPEED * FPS)
+    r0, r1 = (int(x) for x in a.range.split(",")) if a.range else (0, nout)
+    tests = [float(x) for x in a.test.split(",") if x]; want = {int(round((t - T_START) * FPS / SPEED)): t for t in tests}
+    if tests: r0, r1 = max(0, min(want) - 8), max(want) + 1
+    R = Renderer(); j0 = max(0, r0 - 8); src = Source(a.src, (T_START + j0 * SPEED / FPS) * FPS); frames = {}; enc = None
     if a.out:
         crf = os.environ.get("QCRF", "14"); pre = os.environ.get("QPRESET", "medium")
         enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", pre, "-crf", crf, "-pix_fmt", "yuv420p", "-an", a.out], stdin=subprocess.PIPE)
-    i = max(0, r0 - 8)
-    if i: cap.set(cv2.CAP_PROP_POS_FRAMES, i)
-    while True:
-        ok, f = cap.read()
-        if not ok or i >= r1: break
+    for j in range(j0, r1):
+        f = src.get((T_START + j * SPEED / FPS) * FPS)
+        if f is None: break
         if tests:
-            # il faut quand même alimenter la segmentation vidéo en continu : on saute vers les images demandées en rendant les précédentes (sans composition)
-            if i in want:
-                frames[i] = R.frame(f, i)
-            else:
-                R.person(f, int(i * 1000 / FPS))
-            if i > max(want): break
-        elif i < r0: R.person(f, int(i * 1000 / FPS))
+            if j in want: frames[j] = R.frame(f, j)
+            else: R.person(f, int(j * 1000 / FPS))
+        elif j < r0: R.person(f, int(j * 1000 / FPS))
         else:
-            enc.stdin.write(R.frame(f, i).tobytes())
-            if i % 60 == 0: print("frame", i, "/", NF, flush=True)
-        i += 1
+            enc.stdin.write(R.frame(f, j).tobytes())
+            if j % 60 == 0: print("frame", j, "/", nout, flush=True)
     if tests:
         os.makedirs(SP + "/n2/test", exist_ok=True)
         for k, fr in frames.items(): cv2.imwrite(f"{SP}/n2/test/t_{want[k]:05.2f}.png", fr)

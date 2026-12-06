@@ -5,7 +5,8 @@ usage : python lisseur_audio.py sortie.wav"""
 import subprocess, sys
 import numpy as np
 
-SR = 44100; DUR = 36.25
+SR = 44100; SPEED, T_START = 0.75, 2.70; DUR = (36.25 - T_START) / SPEED + 0.3   # temps source -> temps de sortie : M(t)
+def M(t): return (t - T_START) / SPEED
 SP = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad"
 rng = np.random.default_rng(7)
 y = np.zeros((int(DUR * SR), 2), np.float32)
@@ -15,7 +16,10 @@ def load(path):
     return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).copy()
 
 
-def put(sig, t, g=1.0, pan=0.0):
+def put(sig, t, g=1.0, pan=0.0): praw(sig, M(t), g, pan)          # t en secondes SOURCE
+
+
+def praw(sig, t, g=1.0, pan=0.0):                                  # t en secondes de SORTIE
     if sig.ndim == 1: sig = np.stack([sig, sig], 1)
     i = int(round(t * SR)); j = min(len(y), i + len(sig))
     if i < 0 or i >= len(y): return
@@ -45,7 +49,7 @@ SHUT = load(f"{SP}/ref6/shut/crispy.aac"); SHUT /= np.abs(SHUT).max()
 
 def whoosh(S, t_peak, g=0.6, pan=0.0):
     """pose le whoosh pour que sa crête tombe sur t_peak (l'instant où la carte apparaît)."""
-    put(S, t_peak - peak_at(S), g, pan)
+    praw(S, M(t_peak) - peak_at(S), g, pan)
 
 
 def tick(f=2600.0, d=0.012, g=1.0):
@@ -84,15 +88,15 @@ for t0, S, g in ((4.20, S_WL, 0.50), (8.00, S_W2, 0.50), (13.00, S_WT, 0.55), (1
     whoosh(S, t0, g); put(S_BUB, t0 + 0.04, 0.34)
 # --- frappe réelle de clavier pendant que le prompt s'écrit (Claude 8.40 -> 10.35, prompt long 17.30 -> 18.85)
 for a_, b_, g_ in ((8.40, 10.35, 0.42), (17.30, 18.85, 0.42)):
-    seg = S_TYPE[int(0.35 * SR):int((0.35 + (b_ - a_)) * SR)].copy(); n = int(0.05 * SR); seg[-n:] *= np.linspace(1, 0, n)[:, None]; put(seg, a_, g_)
+    seg = S_TYPE[int(0.35 * SR):int((0.35 + (b_ - a_) / SPEED) * SR)].copy(); n = int(0.05 * SR); seg[-n:] *= np.linspace(1, 0, n)[:, None]; put(seg, a_, g_)
 put(S_CLK, 10.40, 0.40)                                               # « envoyer » : clic du bouton
 # --- légendes pédagogiques : petit son de verre à chaque nouvelle étape
 for t0 in (4.35, 8.10, 13.10, 17.10, 18.95, 23.30): put(S_GLS, t0, 0.30)
 put(S_CLK, 18.95, 0.55); put(S_NOT, 19.00, 0.34)                       # COPIER -> COPIÉ !
 # --- captures d'écran : montée qui monte vite jusqu'au flash, puis déclic d'obturateur iPhone seul
 for T0, FL in ((11.0, 12.1), (21.2, 22.3)):
-    pk = int(peak_at(S_W2) * SR); rs = S_W2[max(0, pk - int(1.15 * SR)):pk].copy(); put(rs, FL - len(rs) / SR, 0.5); whoosh(S_WT, T0 + 0.05, 0.40)
-    put(SHUT, FL - 0.082, 1.0)
+    pk = int(peak_at(S_W2) * SR); rs = S_W2[max(0, pk - int(1.15 * SR)):pk].copy(); praw(rs, M(FL) - len(rs) / SR, 0.5); whoosh(S_WT, T0 + 0.05, 0.40)
+    praw(SHUT, M(FL) - 0.082, 1.0)
 # --- foule : tiroir-caisse
 put(S_CASH, 13.15, 0.55)
 # --- pubs sociales : pop à la naissance de chaque pub, petites notifications d'interface pendant que les compteurs montent
