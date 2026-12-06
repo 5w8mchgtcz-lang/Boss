@@ -138,5 +138,6 @@
   "start": 18.95,
   "gain": 0.24
  },
- "word_sfx": {}
+ "word_sfx": {},
+ "look": "clean"
 }

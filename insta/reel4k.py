@@ -33,6 +33,7 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 CROP = (0, 0, 0)
 SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
 PRO_PRE = 0.0                                                                     # plan "pro_pre" : secondes de look « pro » (fond sombre flouté) JUSTE AVANT chaque B-roll ; "look":"pro" = partout
+SUBS_HL, SUBS_N = "word", 3                                                        # plan "subs_hl" : "emph" = seuls les mots forts (emph) en couleur ; "subs_words" : mots par sous-titre
 SUBS, PANELS, TR_KINDS, TR_EVERY = "serif", [], None, 1                      # plan : "subs" "sans" = 1-3 mots en sans-serif ; "panels" = tableaux animés ; "tr_kinds"/"tr_every" = transitions plus sobres
 LOOK, PLAIN, PUSH = "studio", False, 0.025                                      # plan["look"] : "pro" = fond flouté sombre + sujet détouré ; "plain" : version sans montage ; "push" : push-in continu
 RETIME = {}                                                                # plan["retime"] : {indice du mot: [début, fin]} quand whisper se trompe sur les temps (parole rapide, bégaiement)
@@ -50,7 +51,7 @@ def plan_flag(k, default=False): return bool(PLAN_RAW.get(k, default))
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
-    global PRO_PRE, SUBS, PANELS, TR_KINDS, TR_EVERY, LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
+    global SUBS_HL, SUBS_N, PRO_PRE, SUBS, PANELS, TR_KINDS, TR_EVERY, LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
     P = json.load(open(path)); PLAN_RAW.clear(); PLAN_RAW.update(P)
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
@@ -58,7 +59,7 @@ def load_plan(path):
     W0 = P.get("crop")
     CROP = tuple(W0) if W0 else (0, 0, SW)
     SUBS, PANELS, TR_KINDS, TR_EVERY = P.get("subs", "serif"), P.get("panels", []), P.get("tr_kinds"), int(P.get("tr_every", 1))
-    PRO_PRE = float(P.get("pro_pre", 0.0))
+    PRO_PRE = float(P.get("pro_pre", 0.0)); SUBS_HL, SUBS_N = P.get("subs_hl", "word"), int(P.get("subs_words", 3))
     LOOK, PLAIN, PUSH = P.get("look", "studio"), bool(P.get("plain")), float(P.get("push", 0.025))
     FIX = {int(k): v for k, v in P.get("fix", {}).items()}; RETIME = {int(k): v for k, v in P.get("retime", {}).items()}
     hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
@@ -255,16 +256,16 @@ def chunk_words(disp, maxw=3):
 _sc = {}
 
 
-def sans_img(F, words, k, size, W):
+def sans_img(F, words, hl, size, W):
     """sous-titre : mots en capitales Montserrat gras, blancs, le mot dit en or ; ombre douce. RGBA float32."""
-    key = (tuple(words), k, size, W)
+    key = (tuple(words), tuple(hl), size, W)
     if key in _sc: return _sc[key]
     txt = [w.upper().rstrip(",.;:") for w in words]
     f = ImageFont.truetype(F.sans, size); sp = int(size * 0.28)
     while sum(f.getlength(x) for x in txt) + sp * (len(txt) - 1) > W * 0.88 and size > 20:
         size = int(size * 0.92); f = ImageFont.truetype(F.sans, size); sp = int(size * 0.28)
     tw = int(sum(f.getlength(x) for x in txt) + sp * (len(txt) - 1)) + int(size * 0.8); th = int(size * 1.7)
-    cols = [(255, 255, 255) if q != k else (236, 196, 92) for q in range(len(txt))]
+    cols = [(255, 255, 255) if q not in hl else (255, 214, 64) for q in range(len(txt))]
     lay = Image.new("RGBA", (tw, th), (0, 0, 0, 0)); sh = Image.new("L", (tw, th), 0)
     x = int(size * 0.4)
     for q, t in enumerate(txt):
@@ -597,7 +598,27 @@ def pro_separate(x, a, fp, key):
     return sub * aa + bg * (1 - aa)
 
 
+def clean_grade(im, face_px, key=1.0):
+    """look « clean » (références à 100 k+ j'aime) : image naturelle et lumineuse, sans vignette, bloom, grain ni noirs écrasés ; juste un peu de lumière sur le visage, de contraste et de netteté."""
+    x = im / 255.0
+    g = np.float32(1.05)
+    if face_px is not None:
+        fx, fy = face_px; k = radial(fx, fy - PH * 0.02, PW * 0.42, PH * 0.26); g = g + (0.10 * key) * k[..., None]
+    x = np.clip(x * g, 0, 1)
+    x = x * 0.82 + (x * x * (3 - 2 * x)) * 0.18                                    # contraste doux
+    lum = (x @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    x = lum + (x - lum) * 1.04                                                     # saturation naturelle
+    return np.clip(x * 255.0, 0, 255)
+
+
 def studio_light(im, face_px, key=1.0, matte=None, wgt=1.0):
+    if LOOK != "clean": return studio_light_dark(im, face_px, key, matte, wgt)
+    c = clean_grade(im, face_px, key)
+    if matte is not None and wgt > 0.003: return c + (studio_light_dark(im, face_px, key, matte, 1.0) - c) * wgt      # fond sombre flouté seulement avant un B-roll
+    return c
+
+
+def studio_light_dark(im, face_px, key=1.0, matte=None, wgt=1.0):
     """key light chaude sur le visage, fill doux, décor qui tombe, bloom doré + reflets anamorphiques, noirs « nuit »."""
     x = im / 255.0
     if face_px is not None:
@@ -639,7 +660,7 @@ class Overlays:
         if HOOK_TAG: L.append((HOOK_TAG, F.mono, int(40 * s), OR_CLAIR, NOIR, None, y))
         y += int(140 * s)
         for txt, key in HOOK:
-            L.append((txt, F.big, int(112 * s), IVOIRE, ROUGE if key else None, None, y)); y += int(116 * s)
+            L.append((txt, F.big, int(112 * s), IVOIRE, ROUGE if key else (NOIR if LOOK == "clean" else None), None, y)); y += int(116 * s)
         self.hook = text_layer(L, W)
         cw = CTA["word"]; csz = int(min(200, 200 * 9 / max(9, len(cw))) * s)                 # mot du CTA : réduit s'il est long
         cy0 = CTA["y"] * 1920
@@ -690,7 +711,7 @@ def render(args):
     tl, total, disp = build_timeline(words)
     W, H = (PW, PH) if args.half else (2160, 3840); s = W / 1080.0
     OV = Overlays(F, W, H)
-    CH = chunk_words(disp) if SUBS == "sans" else []
+    CH = chunk_words(disp, SUBS_N) if SUBS == "sans" else []
 
     def to_out(tr):                                              # temps du rush -> temps du Reel
         for g in tl:
@@ -713,7 +734,7 @@ def render(args):
     PRO_T = [g["t0"] if g["mode"] == "broll" else g["broll"][1] + g["shift"] for g in tl if g["mode"] == "broll" or g.get("broll")]
 
     def pro_w(t):                                                # poids du look « pro » : 1 partout si look "pro", sinon une rampe de 0,35 s dans les PRO_PRE s qui précèdent un B-roll
-        if LOOK == "pro": return 1.0
+        if LOOK == "pro": return 1.0   # (look "clean" : pro_pre seulement)
         return max([clamp((t - (b - PRO_PRE)) / 0.35) for b in PRO_T if b - PRO_PRE <= t < b] or [0.0])
 
     def frame_at(seg, j, raw, bg_cache):
@@ -779,8 +800,9 @@ def render(args):
             for wl, a, b, tw in ([] if cta_on else CH):
                 if a <= t < b:
                     k = max(q for q, (w0, w1) in enumerate(tw) if w0 <= t or q == 0)
+                    hl = tuple(q for q, w in enumerate(wl) if any(w.lower().startswith(p) for p in EMPH)) if SUBS_HL == "emph" else (k,)
                     u = (t - a) / 0.09; sc = 0.88 + 0.12 * ease_out_back(u); al = clamp((t - a) / 0.05) * clamp((b - t) / 0.05)
-                    paste(img, sans_img(F, wl, k, int(64 * s), W), W / 2, cy, sc, al); break
+                    paste(img, sans_img(F, wl, hl, int(64 * s), W), W / 2, cy, sc, al); break
         else:
             for w, a, b in ([] if cta_on else disp):
                 if a <= t < b:
@@ -832,7 +854,7 @@ def render(args):
             else:
                 M = cv2.getRotationMatrix2D(ctr, 0, zf); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         img = overlays(img, t, seg)
-        img = img + grain[fi % 6][..., None]
+        if LOOK != "clean": img = img + grain[fi % 6][..., None]
         return np.clip(img, 0, 255).astype(np.uint8)
 
     if args.test:

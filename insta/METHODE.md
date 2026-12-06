@@ -154,3 +154,21 @@ Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même faço
 - Décision de l'utilisateur : le fond sombre flouté ne reste pas sur toute la vidéo. Le Reel garde le décor naturel, et `"pro_pre": 1.5` (plan) ne l'applique que dans les 1,5 s qui précèdent chaque B-roll (rampe de 0,35 s). `"look": "pro"` le remet partout (à éviter).
 - B-rolls : **banque d'images/vidéos de stock Artlist**, dynamiques et liées au script. Pas de génération IA (il l'a refusée, 540 crédits le clip). La banque n'est pas interrogeable depuis la session (recherche chargée côté navigateur, derrière la connexion, aucun outil dans le connecteur) : l'utilisateur télécharge les clips (9:16 ou 16:9) et les dépose dans le Drive `broll-artlist` ; on les met dans `clips/<nom>.mp4`.
 - Menage : `plans/menage_v3.json` attend `menage_cuisine.mp4` (« ménage » : mains qui nettoient un plan de travail), `canape.mp4` (« le canapé » : canapé de salon, couple, soirée) et `date_resto.mp4` (« activité / date » : dîner de couple au restaurant). Chaque clip : 2 s suffisent, mouvement de caméra visible.
+
+## 9. Étude 2 : 10 Reels business à 110 k - 880 k j'aime (Apify) -> look « clean » (à utiliser par défaut)
+
+Retour de l'utilisateur sur la DA sombre : « les effets visuels sont vraiment moches ». Mesures sur les 10 Reels (talking head, 100 k+ j'aime) contre notre rendu :
+
+| | références | notre ancien rendu |
+|---|---|---|
+| luminosité moyenne (0-255) | 105 à 170 | 93 (le rush : 124) |
+| saturation moyenne | 48 à 70 | 92 (le rush : 67) |
+| vignette, bloom, grain, noirs écrasés | aucun | tous |
+| transitions | coupes franches | glitch, roll, shake, flash, whip |
+| sous-titres | sans-serif blanc gras, 4 à 6 mots, **seul le mot fort en jaune/rouge** | serif italique mot à mot |
+| titre | texte en haut, parfois compteur ou chronomètre | bandeau rouge |
+
+- **`"look": "clean"`** : exposition +5 %, un peu de lumière sur le visage, contraste doux, saturation naturelle, rien d'autre. C'est le défaut pour les nouveaux Reels. Le fond sombre flouté ne sert qu'avant un B-roll (`pro_pre`).
+- **Montage** : coupes franches (`"tr_every": 99`), jump cuts avec zooms alternés, quelques zooms d'emphase seulement.
+- **Sous-titres** : `"subs": "sans"`, `"subs_words": 4`, `"subs_hl": "emph"` (seuls les mots de `emph` en jaune).
+- Modèle : `plans/menage_v4.json`. Le hook a un bandeau noir derrière la ligne blanche pour rester lisible sur un décor clair.
