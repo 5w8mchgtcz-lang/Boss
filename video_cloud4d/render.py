@@ -148,11 +148,11 @@ def cta_img():
     if CTA is not None: return CTA
     lay = Image.new("RGBA", (980, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.rounded_rectangle([40, 30, 940, 330], 56, fill=(255, 255, 255, 248))
-    L2 = "Pack 3 paires : 10,97 €/paire + livraison offerte"
-    f1 = font(fit("-10 % avec BIENVENUE10", 800, 84)); f2 = font(fit(L2, 840, 46, 30, FM), FM)
-    d.text((490, 125), "-10 % avec BIENVENUE10", font=f1, fill=(15, 15, 15, 255), anchor="mm")
+    L1 = os.environ.get("CTA_L1", "-10 % avec BIENVENUE10"); L2 = os.environ.get("CTA_L2", "Pack 3 paires : 10,97 €/paire + livraison offerte")
+    f1 = font(fit(L1, 800, 84)); f2 = font(fit(L2, 840, 46, 30, FM), FM)
+    d.text((490, 125), L1, font=f1, fill=(15, 15, 15, 255), anchor="mm")
     d.text((490, 235), L2, font=f2, fill=(90, 90, 90, 255), anchor="mm")
-    d.polygon([(450, 345), (530, 345), (490, 405)], fill=YEL + (255,), outline=(0, 0, 0, 255))
+    if os.environ.get("CTA_ARROW", "1") == "1": d.polygon([(450, 345), (530, 345), (490, 405)], fill=YEL + (255,), outline=(0, 0, 0, 255))
     sh = Image.new("RGBA", lay.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 110), (0, 12), lay.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(12))
     sh.alpha_composite(lay); CTA = np.array(sh); return CTA
 # ---------------- une image
