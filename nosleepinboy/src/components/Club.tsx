@@ -35,11 +35,12 @@ export function Author({ name, xp, when }: { name: string | null; xp: number; wh
     <div className="flex min-w-0 items-center gap-3">
       <MemberAvatar name={name} />
       <div className="min-w-0 leading-tight">
-        <p className="truncate font-semibold text-white">
-          {name ?? "nosleepinboy"}{" "}
+        <p className="truncate font-semibold text-white">{name ?? "nosleepinboy"}</p>
+        <p className="text-xs text-muted">
           {name === null ? <span className="font-grotesk text-[11px] font-bold uppercase tracking-wider text-sun">Fondateur</span> : <LevelTag xp={xp} />}
+          {" · "}
+          {ago(when)}
         </p>
-        <p className="text-xs text-muted">{ago(when)}</p>
       </div>
     </div>
   );
