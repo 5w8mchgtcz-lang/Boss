@@ -395,9 +395,9 @@ def ring_text(canvas, side, text, tau, t):
 def flash_and_snap(front, t, tf, snap_store):
     """flash blanc de capture d'écran, puis la capture rétrécit en vignette en bas à gauche (comme sur un téléphone)."""
     tau = t - tf
-    if tau > 0.14 and tf in snap_store and tau < 2.3:
+    if tau > 0.14 and tf in snap_store and tau < 1.3:
         s_ = snap_store[tf]; e = ease_io((tau - 0.14) / 0.42); sc = 1.0 - 0.745 * e
-        out_t = clip01((tau - 1.85) / 0.35); cx = 540 + (225 - 540) * e - 460 * ease_io(out_t); cy = 960 + (1560 - 960) * e
+        out_t = clip01((tau - 0.95) / 0.35); cx = 540 + (225 - 540) * e - 460 * ease_io(out_t); cy = 960 + (1560 - 960) * e
         sw, sh_ = int(W * sc), int(H * sc); im = cv2.resize(s_, (sw, sh_), interpolation=cv2.INTER_AREA).astype(np.float32)
         r = max(6, int(34 * sc / 0.255)); m = np.zeros((sh_, sw), np.float32); cv2.rectangle(m, (r, 0), (sw - r - 1, sh_ - 1), 1, -1); cv2.rectangle(m, (0, r), (sw - 1, sh_ - r - 1), 1, -1)
         for (ex, ey) in ((r, r), (sw - r - 1, r), (r, sh_ - r - 1), (sw - r - 1, sh_ - r - 1)): cv2.circle(m, (ex, ey), r, 1, -1, cv2.LINE_AA)
