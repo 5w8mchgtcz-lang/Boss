@@ -53,6 +53,10 @@ Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fa
 ```jsonc
 {
   "crop": [x0, y0, largeur],          // fenêtre 9:16 du mode "crop", en pixels du rush (pour sortir un élément du cadre)
+  "face": [0.43, 0.64],               // visage par défaut dans le rush (fraction) ; à mesurer sur des images quadrillées
+  "layout": {"sub_y": 0.765,          // hauteur des sous-titres (défaut 0.526) : sous le menton si le visage est bas
+             "handle_y": 0.975,       // signature (défaut 0.828) ; le texte s'affiche environ 0,09 plus haut que cette valeur
+             "key": 0.55},            // force de la key light (défaut 1) : baisser si le visage est déjà éclairé (selfie, lampadaire)
   "segs": [                           // plans, dans l'ordre du Reel
     {"a": 0.00, "b": 3.50,            // début / fin dans le rush (s), sur des silences
      "mode": "full",                  // "full" : plan entier ; "crop" : fenêtre crop ; "broll" : B-roll plein écran
@@ -69,7 +73,7 @@ Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fa
   ],
   "fix": {"22": "roulette.", "35": ""},          // corrections de la transcription ("" = fusionné avec le mot précédent)
   "hook": {"tag": "02:14 · MARSEILLE", "lines": [["UNE BOUTIQUE SHOPIFY", false], ["AVANT LA FIN DE", false], ["MON COCKTAIL", true]], "dur": 3.4},
-  "cta": {"top": "commente", "word": "PROTOCOLE", "bottom": "je t'envoie le guide"},
+  "cta": {"top": "commente", "word": "PROTOCOLE", "bottom": "je t'envoie le guide", "y": 0.20},   // y : hauteur du CTA (défaut 0.526), en haut si le visage est bas
   "emph": ["marseille", "cocktail", "business"], // mots forts : préfixes en minuscules
   "word_sfx": {"cocktail": {"s": "ice", "dt": 0.05, "g": 0.45}},
   "music": {"file": "music.aac", "start": 18.95, "gain": 0.26},   // start : on démarre sur le drop
@@ -116,5 +120,7 @@ Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même faço
 - La sortie de `--test` doit être un fichier `.jpg`.
 - Un plan en mode `broll` sans fichier dans `clips/` affiche un fond bokeh de secours. Il vaut mieux mettre un vrai plan.
 - Une vidéo de téléphone à 60 i/s, ou à cadence variable, est ramenée à 30 i/s automatiquement. La rotation des vidéos de téléphone est gérée automatiquement.
+- **Selfie (visage bas dans le cadre)** : resserre les plans (`z` 1.12 à 1.26, en variant d'un plan à l'autre), place les sous-titres sous le menton (`sub_y` ≈ 0.77), le CTA en haut (`cta.y` ≈ 0.20) et baisse `key` (≈ 0.55). Modèle : `plans/lance_toi.json`.
+- **Plusieurs rushs d'un même discours** : assemble-les d'abord en un seul `rush.mp4` (ffmpeg concat, 30 i/s), puis transcris le tout. Pour finir sur le CTA quand la vidéo s'arrête net, prolonge le dernier plan d'environ 1,5 s au-delà de la fin du rush : la dernière image est tenue.
 - Le rush doit être vertical. Si ce n'est pas le cas, utilise `mode: "crop"` avec une fenêtre `crop` en 9:16.
 - Avant publication, les sons, la musique et les B-rolls Artlist (aperçus filigranés) doivent être téléchargés sous licence.

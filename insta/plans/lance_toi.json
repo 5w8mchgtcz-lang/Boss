@@ -1,0 +1,33 @@
+{
+  "_note": "Reel motivation « Arrête de dire demain » (Fontaine Saint-Michel, Paris, de nuit). Deux rushs enchaînés (27,4 s + 23,3 s) : rush.mp4 = concat. Selfie, visage bas dans le cadre : plans resserrés (z 1.15), sous-titres sous le menton, CTA en haut.",
+  "face": [0.43, 0.64],
+  "layout": {"sub_y": 0.765, "handle_y": 0.975, "key": 0.55},
+  "segs": [
+    {"a": 3.06, "b": 6.64, "mode": "full", "z": 1.15, "w": [9, 21], "face": [0.44, 0.67], "_txt": "Combien de temps tu vas perdre encore avant de commencer ton projet ?"},
+    {"a": 6.64, "b": 10.30, "mode": "full", "z": 1.22, "w": [22, 35], "face": [0.45, 0.67], "_txt": "Combien de temps tu vas perdre encore avant de devenir sérieux sur tes engagements ?"},
+    {"a": 13.68, "b": 16.30, "mode": "full", "z": 1.15, "w": [45, 58], "face": [0.40, 0.63], "_txt": "T'as envie de te lancer sur les réseaux, lance-toi sur les réseaux.",
+     "sfx": [{"s": "pop", "dt": 0.55, "g": 0.28}, {"s": "pop", "dt": 0.85, "g": 0.28}, {"s": "pop", "dt": 1.15, "g": 0.28}]},
+    {"a": 16.40, "b": 18.10, "mode": "full", "z": 1.22, "w": [59, 65], "face": [0.47, 0.62], "_txt": "Tu veux faire du business, lance-toi."},
+    {"a": 18.12, "b": 20.16, "mode": "full", "z": 1.15, "w": [66, 75], "face": [0.40, 0.65], "_txt": "Tu veux de l'argent, lance-toi. C'est maintenant."},
+    {"a": 21.00, "b": 24.46, "mode": "full", "z": 1.15, "w": [76, 88], "face": [0.43, 0.68], "_txt": "Tu vas mourir avec des regrets ou tu vas porter tes couilles ?",
+     "sfx": [{"s": "riser", "dt": 1.6, "g": 0.14, "max": 1.4}]},
+    {"a": 24.44, "b": 25.98, "mode": "full", "z": 1.25, "w": [89, 93], "face": [0.44, 0.59], "_txt": "Tu continues à dire demain,"},
+    {"a": 27.42, "b": 30.30, "mode": "full", "z": 1.15, "w": [103, 111], "face": [0.37, 0.62], "_txt": "comme si demain il y aura de la discipline. (2e rush)"},
+    {"a": 30.62, "b": 32.06, "mode": "full", "z": 1.20, "w": [112, 117], "face": [0.46, 0.59], "_txt": "Demain ça sera pire qu'hier,"},
+    {"a": 32.40, "b": 34.26, "mode": "full", "z": 1.15, "w": [118, 124], "face": [0.46, 0.59], "_txt": "c'est maintenant qu'il faut agir,"},
+    {"a": 34.50, "b": 37.40, "mode": "full", "z": 1.22, "w": [125, 137], "face": [0.36, 0.64], "_txt": "maintenant, tout de suite. C'est pas demain, c'est tout de suite."},
+    {"a": 37.64, "b": 39.40, "mode": "full", "z": 1.15, "w": [138, 146], "face": [0.42, 0.68], "_txt": "Ah mais si j'avais investi dans le bitcoin,"},
+    {"a": 39.94, "b": 43.22, "mode": "full", "z": 1.12, "w": [147, 157], "face": [0.42, 0.72], "_txt": "ah mais si j'avais commencé à utiliser ChatGPT avant,",
+     "sfx": [{"s": "typing", "dt": 1.9, "g": 0.12, "max": 1.2}]},
+    {"a": 46.80, "b": 48.08, "mode": "full", "z": 1.18, "w": [169, 171], "face": [0.45, 0.70], "_txt": "investissez aujourd'hui,"},
+    {"a": 48.08, "b": 48.80, "mode": "full", "z": 1.26, "w": [172, 173], "face": [0.45, 0.70], "money": "10 €", "money_sub": "", "_txt": "10 euros,"},
+    {"a": 49.20, "b": 52.10, "mode": "full", "z": 1.15, "w": [174, 177], "face": [0.45, 0.66], "cta": 50.58, "_txt": "50 euros, peu importe. + CTA (dernière image tenue 1,4 s)"}
+  ],
+  "fix": {"20": "projet ?", "21": "", "35": "engagements ?", "87": "couilles ?", "88": "", "155": "ChatGPT", "156": "", "171": "'hui."},
+  "hook": {"tag": "PARIS · SAINT-MICHEL", "lines": [["ARRÊTE DE DIRE", false], ["« DEMAIN »", true]], "dur": 3.4},
+  "cta": {"top": "commente", "word": "PROTOCOLE", "bottom": "je t'envoie le guide", "y": 0.20},
+  "emph": ["perdre", "projet", "sérieux", "engagements", "lancer", "réseaux", "business", "argent", "maintenant", "mourir", "regrets",
+           "couilles", "demain", "discipline", "pire", "agir", "suite", "bitcoin", "chatgpt", "investissez", "euros", "importe"],
+  "word_sfx": {"argent": {"s": "cash", "dt": 0.05, "g": 0.35}, "bitcoin": {"s": "ping", "dt": 0.05, "g": 0.30}},
+  "music": {"file": "music.aac", "start": 18.95, "gain": 0.24}
+}

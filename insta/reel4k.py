@@ -32,12 +32,14 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 # mode : "full" = plan entier ; "crop" = recadré (fenêtre CROP du rush) ; "broll" = fenêtre B-roll (<clips>/<clip>.mp4|.png)
 CROP = (0, 0, 0)
 SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
+LAYOUT = dict(sub_y=1010 / 1920, handle_y=1 - 330 / 1920, key=1.0)   # key : force de la key light (baisser si le visage est déjà éclairé)              # hauteur des sous-titres et de la signature (fraction de l'image)
+FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}                    # visage par défaut dans le rush (fraction), remplacé par plan["face"]
 CTA_T = 0.0
 
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
-    global CROP, SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS
+    global CROP, SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
     P = json.load(open(path))
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
@@ -46,7 +48,9 @@ def load_plan(path):
     CROP = tuple(W0) if W0 else (0, 0, SW)
     FIX = {int(k): v for k, v in P.get("fix", {}).items()}
     hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
-    CTA = dict(top="commente", word="PROTOCOLE", bottom="je t'envoie le guide"); CTA.update(P.get("cta", {}))
+    CTA = dict(top="commente", word="PROTOCOLE", bottom="je t'envoie le guide", y=1010 / 1920); CTA.update(P.get("cta", {}))
+    LAYOUT.update(P.get("layout", {}))
+    if P.get("face"): FACE = {"full": tuple(P["face"]), "crop": tuple(P["face"])}
     EMPH = tuple(P.get("emph", ())); WORD_SFX = P.get("word_sfx", {})
     MUSIC = dict(file="music.aac", start=0.0, gain=0.26); MUSIC.update(P.get("music", {}))
     OLD_SUBS = P.get("old_subs", [])
@@ -297,6 +301,15 @@ def super_res(fr, path):
     return y * 0.65 + lz * 0.35
 
 
+def face_px(mode, z, face):
+    """position du visage dans l'image de travail (pixels), après recadrage et zoom : la lumière et les zooms le suivent."""
+    if abs(z - 1.0) < 1e-3 and mode == "full": return (face[0] * PW, face[1] * PH)
+    if mode == "full": x0, y0, w = 0.0, 0.0, float(SW)
+    else: x0, y0, w = map(float, CROP)
+    h = w * 16 / 9; M = view_matrix(mode, z, face)
+    return tuple(M @ np.float32([x0 + face[0] * w, y0 + face[1] * h, 1.0]))
+
+
 def frame_view(fr, mode, z, face):
     """recadrage 9:16 dans le rush -> image de travail PW x PH (float32 RGB 0..255)."""
     if mode == "full": x0, y0, w = 0.0, 0.0, float(SW)
@@ -436,9 +449,10 @@ class Overlays:
             L.append((txt, F.big, int(112 * s), IVOIRE, ROUGE if key else None, None, y)); y += int(116 * s)
         self.hook = text_layer(L, W)
         cw = CTA["word"]; csz = int(min(200, 200 * 9 / max(9, len(cw))) * s)                 # mot du CTA : réduit s'il est long
-        self.cta = text_layer([(CTA["top"], F.serif_i, int(84 * s), IVOIRE, None, None, int(1010 * s)),
-                               (cw, F.big, csz, OR_CLAIR, None, None, int(1200 * s)),
-                               (CTA["bottom"], F.serif_i, int(66 * s), IVOIRE, None, None, int(1310 * s))], W)
+        cy0 = CTA["y"] * 1920
+        self.cta = text_layer([(CTA["top"], F.serif_i, int(84 * s), IVOIRE, None, None, int(cy0 * s)),
+                               (cw, F.big, csz, OR_CLAIR, None, None, int((cy0 + 190) * s)),
+                               (CTA["bottom"], F.serif_i, int(66 * s), IVOIRE, None, None, int((cy0 + 300) * s))], W)
         self.money = {}
         self.handle = text_layer([("@nosleepinboy", F.mono, int(28 * s), OR, None, None, int(60 * s))], W)
 
@@ -485,7 +499,6 @@ def render(args):
         p = tl[i - 1]; kinds[round(g["t0"], 3)] = "whip" if (p["mode"] == "broll") != (g["mode"] == "broll") else "punch"
     grain = [np.random.default_rng(i).normal(0, 1, (H // 2, W // 2)).astype(np.float32) for i in range(6)]
     grain = [cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 4.0 for g in grain]
-    FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}
     DET = {}
     EMS = emph_times(tl, disp); print("zooms d'emphase :", " ".join(f"{e:.2f}" for e in EMS))
 
@@ -506,14 +519,14 @@ def render(args):
             return studio_light(c, (PW * .5, PH * .45), key=0.3)
         fr = clean(raw[j], src_t, seg.get("kill", ()))
         z = seg.get("z", 1.0) * (1.0 + 0.025 * (j / max(1, seg["n"])))          # léger push-in continu
-        face = seg.get("face", FACE[mode]); fp = (face[0] * PW, face[1] * PH)
+        face = seg.get("face", FACE[mode]); fp = face_px(mode, z, face)
         if not args.sr:
-            return studio_light(frame_view(fr, mode, z, face), fp)
+            return studio_light(frame_view(fr, mode, z, face), fp, LAYOUT["key"])
         M = view_matrix(mode, z, face); sr = super_res(fr, args.sr)            # rush agrandi x4 par IA
         sr2 = cv2.resize(sr, (sr.shape[1] // 2, sr.shape[0] // 2), interpolation=cv2.INTER_AREA)
         M2 = M.copy(); M2[:, :2] /= 2
         base = cv2.warpAffine(sr2, M2, (PW, PH), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
-        out = studio_light(base, fp)
+        out = studio_light(base, fp, LAYOUT["key"])
         if W != PW:                                                              # détails fins 4K pris dans l'image IA, à la lumière du plan
             M4 = M.copy(); M4[:, :2] /= 4; M4 *= W / PW
             hi = cv2.warpAffine(sr, M4, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -543,7 +556,7 @@ def render(args):
 
     def overlays(img, t, seg):
         # sous-titres (un mot à la fois, pop) : même rendu que soustitres2.py, à l'échelle
-        cy = 1010 * s * (1920 / 1920) if seg["mode"] != "crop" else 1010 * s
+        cy = LAYOUT["sub_y"] * H
         cta_on = seg.get("cta") is not None and t >= seg["cta"] + seg["shift"] - 0.05
         for w, a, b in ([] if cta_on else disp):
             if a <= t < b:
@@ -562,7 +575,7 @@ def render(args):
             if t >= tc - 0.05:
                 u = (t - tc + 0.05) / 0.30
                 paste(img, OV.cta, W / 2, OV.cta.shape[0] / 2 + (1 - ease_out(u)) * 30 * s, 0.9 + 0.1 * ease_out_back(u), clamp(u * 2.5))
-        paste(img, OV.handle, W / 2, H - 330 * s, 1.0, 0.85)
+        paste(img, OV.handle, W / 2, LAYOUT["handle_y"] * H, 1.0, 0.85)
         return img
 
     def finish(im, t, fi):
@@ -575,7 +588,9 @@ def render(args):
         seg = next(g for g in tl if g["t0"] - 1e-6 <= t < g["t1"] + 1e-6)
         zf, blur = emph_scale(t, EMS, seg)
         if zf > 1.002:                                                         # zoom d'emphase sur le visage (sous les textes)
-            fc = (0.5, 0.45) if seg["mode"] == "broll" else seg.get("face", FACE[seg["mode"]])
+            if seg["mode"] == "broll": fc = (0.5, 0.45)
+            else:
+                fx, fy = face_px(seg["mode"], seg.get("z", 1.0), seg.get("face", FACE[seg["mode"]])); fc = (fx / PW, fy / PH)
             ctr = (W * fc[0] + W * 0.08, H * fc[1])
             if blur > 0.05:                                                    # flou de mouvement pendant l'attaque
                 acc = np.zeros_like(img)
