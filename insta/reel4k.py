@@ -35,12 +35,19 @@ SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], 
 LAYOUT = dict(sub_y=1010 / 1920, handle_y=1 - 330 / 1920, key=1.0)   # key : force de la key light (baisser si le visage est déjà éclairé)              # hauteur des sous-titres et de la signature (fraction de l'image)
 FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}                    # visage par défaut dans le rush (fraction), remplacé par plan["face"]
 CTA_T = 0.0
+VOICE = []                                                              # voix débruitée du rush (remplie par render)
+
+
+PLAN_RAW = {}
+
+
+def plan_flag(k, default=False): return bool(PLAN_RAW.get(k, default))
 
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
     global CROP, SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
-    P = json.load(open(path))
+    P = json.load(open(path)); PLAN_RAW.clear(); PLAN_RAW.update(P)
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
         if "kill" in g: g["kill"] = [tuple(r) for r in g["kill"]]
@@ -73,6 +80,68 @@ def ease_out(u): u = min(1.0, max(0.0, u)); return 1 - (1 - u) ** 3
 
 
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
+
+
+# ------------------------------------------------------------------ transitions (variées : jamais deux fois la même d'affilée)
+TRANS_ALL = ["punch", "whip_l", "zoom", "glitch", "roll", "whip_u", "flash", "shake", "whip_r"]
+TRANS_BROLL = ["whip_l", "zoom", "glitch", "whip_u", "roll"]          # coupes visage <-> B-roll
+
+
+def pick_transitions(tl):
+    """type de transition à chaque coupe (clé = t0 arrondi) : seg["tr"] si imposé dans le plan, sinon tirage sans répétition
+    (pas les 3 dernières, pas deux fois la même famille d'affilée)."""
+    import random
+    rng = random.Random(len(tl) * 7 + 3); out = {}; hist = []
+    for i, g in enumerate(tl[1:], 1):
+        b = (tl[i - 1]["mode"] == "broll") != (g["mode"] == "broll"); k = g.get("tr")
+        if not k:
+            pool = [x for x in (TRANS_BROLL if b else TRANS_ALL) if x not in hist[-3:] and not (hist and x.split("_")[0] == hist[-1].split("_")[0])]
+            k = rng.choice(pool or TRANS_ALL)
+        out[round(g["t0"], 3)] = k; hist.append(k)
+    return out
+
+
+def _leak(im, cx, u, k=0.55):
+    return im + radial(PW * cx, PH * 0.35, PW * 0.6, PH * 0.5)[..., None] * np.array([255, 190, 110], np.float32) * k * u
+
+
+def _spin(im, ctr, ang, sc, n=5, ang0=0.0):
+    acc = np.zeros_like(im)
+    for q in range(n):
+        M = cv2.getRotationMatrix2D(ctr, ang0 + (ang - ang0) * q / (n - 1), 1 + (sc - 1) * q / (n - 1)); acc += cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
+    return acc / n
+
+
+def trans_fx(k, im, ue, sg, rng):
+    """un effet de transition. ue : intensité 0..1 (maximale de part et d'autre de la coupe), sg : -1 avant la coupe, +1 après."""
+    if k in ("whip_l", "whip_r"):                                   # filé horizontal + flash doré
+        dr = 1 if k == "whip_r" else -1
+        im = cv2.blur(np.roll(im, int(PW * 0.20 * ue * sg * dr), axis=1), (int(1 + 110 * ue) | 1, 1)); return _leak(im, 0.5 + 0.3 * sg * dr, ue)
+    if k == "whip_u":                                               # filé vertical
+        im = cv2.blur(np.roll(im, int(PH * 0.11 * ue * sg), axis=0), (1, int(1 + 90 * ue) | 1)); return _leak(im, 0.5, ue, 0.4)
+    if k == "zoom":                                                 # zoom traversant + éclat blanc-or
+        acc = np.zeros_like(im)
+        for q in range(6):
+            M = cv2.getRotationMatrix2D((PW / 2, PH * .42), 0, 1 + 0.5 * ue * q / 5); acc += cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
+        return acc / 6 + np.array([255, 232, 180], np.float32) * 0.34 * ue ** 2
+    if k == "roll":                                                 # bascule : rotation filée
+        return _spin(im, (PW / 2, PH * .45), 10 * ue * -sg, 1 + 0.16 * ue, 5, 4 * ue * -sg)
+    if k == "glitch":                                               # séparation RVB + bandes décalées
+        dx = int(PW * 0.035 * ue) + 1; out = im.copy(); out[..., 0] = np.roll(im[..., 0], dx, 1); out[..., 2] = np.roll(im[..., 2], -dx, 1)
+        for _ in range(4):
+            y0 = int(rng.integers(0, PH - 260)); h = int(rng.integers(40, 260)); out[y0:y0 + h] = np.roll(out[y0:y0 + h], int(rng.choice([-1, 1]) * PW * 0.09 * ue), axis=1)
+        return (out - 128) * (1 + 0.3 * ue) + 128
+    if k == "flash":                                                # éclat photo + léger tremblement
+        M = np.float32([[1, 0, rng.uniform(-1, 1) * PW * 0.02 * ue], [0, 1, rng.uniform(-1, 1) * PH * 0.012 * ue]])
+        im = cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
+        return im * (1 + 0.45 * ue) + np.array([255, 238, 205], np.float32) * 0.52 * ue ** 2
+    if k == "shake":                                                # secousse d'impact avec flou de direction
+        dx, dy, rt = rng.uniform(-1, 1) * PW * 0.05 * ue, rng.uniform(-1, 1) * PH * 0.028 * ue, rng.uniform(-1, 1) * 2.2 * ue
+        acc = np.zeros_like(im)
+        for q in range(4):
+            f = q / 3; M = cv2.getRotationMatrix2D((PW / 2, PH / 2), rt * f, 1.05); M[:, 2] += (dx * f, dy * f); acc += cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
+        return acc / 4
+    return im
 
 
 # ------------------------------------------------------------------ timeline du Reel
@@ -488,15 +557,20 @@ def render(args):
         print(f"rush {SW}x{SH} : déjà net, agrandissement IA inutile (désactivé)"); args.sr = None
     words = json.load(open(args.words)); F = Fonts(args.fonts)
     OLD.update(F=F, words=words)
+    VOICE.append(voice_clean(args.src, args.rnn))                                # voix débruitée (cache), partagée avec build_audio
+    if not plan_flag("nosnap"):
+        old_ab = [(s["a"], s["b"]) for s in SEGS]; snap_cuts(VOICE[0], words, len(VOICE[0]) / SR)
+        if not args.seg: 
+            for i, (s, (a0, b0)) in enumerate(zip(SEGS, old_ab)):
+                if abs(s["a"] - a0) > 0.005 or abs(s["b"] - b0) > 0.005: print(f"  coupe {i:2d} recalée : {a0:.2f}-{b0:.2f} -> {s['a']:.2f}-{s['b']:.2f}")
     tl, total, disp = build_timeline(words)
     W, H = (PW, PH) if args.half else (2160, 3840); s = W / 1080.0
     OV = Overlays(F, W, H)
     print(f"durée {total:.2f} s, {len(disp)} mots, {W}x{H}")
     for g in tl: print(f"  {g['t0']:6.2f}-{g['t1']:6.2f}  {g['mode']:5s} {g.get('clip') or (g.get('broll') or ('',))[0]}")
     cuts = [g["t0"] for g in tl[1:]]
-    kinds = {}                                       # type de transition à chaque coupe
-    for i, g in enumerate(tl[1:], 1):
-        p = tl[i - 1]; kinds[round(g["t0"], 3)] = "whip" if (p["mode"] == "broll") != (g["mode"] == "broll") else "punch"
+    kinds = pick_transitions(tl)                     # type de transition à chaque coupe
+    print("transitions :", " ".join(kinds[round(g["t0"], 3)] for g in tl[1:]))
     grain = [np.random.default_rng(i).normal(0, 1, (H // 2, W // 2)).astype(np.float32) for i in range(6)]
     grain = [cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 4.0 for g in grain]
     DET = {}
@@ -537,21 +611,18 @@ def render(args):
         return out
 
     def transition(im, t):
-        """punch : zoom-blur 3 images ; whip : filé horizontal + flash doré 4 images de part et d'autre de la coupe."""
-        for c in cuts:
-            d = t - c; k = kinds[round(c, 3)]
-            if k == "punch" and -2 / FPS <= d < 3 / FPS:
-                u = 1 - abs(d) * FPS / 3; sc = 1 + 0.10 * u
-                acc = np.zeros_like(im)
-                for q in range(5):
-                    M = cv2.getRotationMatrix2D((PW / 2, PH * .42), 0, 1 + (sc - 1) * q / 4); acc += cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
-                im = acc / 5
-            if k == "whip" and -4 / FPS <= d < 4 / FPS:
-                u = 1 - abs(d) * FPS / 4.5; sh = int(PW * 0.18 * u * (1 if d < 0 else -1))
-                im = np.roll(im, sh, axis=1); kk = int(1 + 90 * u) | 1
-                im = cv2.blur(im, (kk, 1))
-                leak = radial(PW * (0.5 - d * 6), PH * 0.35, PW * 0.6, PH * 0.5)[..., None] * np.array([255, 190, 110], np.float32) * 0.55 * u
-                im = im + leak
+        """punch : zoom-blur 3 images ; les autres (trans_fx) : 4 images avant et après la coupe, intensité maximale sur la coupe."""
+        for ci, c in enumerate(cuts):
+            f = int(round((t - c) * FPS)); k = kinds[round(c, 3)]
+            if k == "punch":
+                if -2 <= f < 3:
+                    u = 1 - abs(f) / 3; sc = 1 + 0.10 * u; acc = np.zeros_like(im)
+                    for q in range(5):
+                        M = cv2.getRotationMatrix2D((PW / 2, PH * .42), 0, 1 + (sc - 1) * q / 4); acc += cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
+                    im = acc / 5
+            elif -4 <= f < 4:
+                u = (f + 4) / 4 if f < 0 else 1 - f / 4
+                im = trans_fx(k, im, clamp(u) ** 1.3, -1 if f < 0 else 1, np.random.default_rng(ci * 31 + f + 4))
         return np.clip(im, 0, 255)
 
     def overlays(img, t, seg):
@@ -633,7 +704,7 @@ def render(args):
     jobs = max(1, args.jobs); procs = []
     for i in range(len(tl)):
         cmd = [sys.executable, os.path.abspath(__file__), args.src, args.words, args.snd, args.fonts, args.out, "--plan", args.plan, "--seg", str(i)] + \
-              (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--half"] if args.half else [])
+              (["--clips", args.clips] if args.clips else []) + (["--sr", args.sr] if args.sr else []) + (["--rnn", args.rnn] if args.rnn else []) + (["--half"] if args.half else [])
         procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
         while sum(p.poll() is None for p in procs) >= jobs: __import__("time").sleep(1)
     for p in procs: p.wait()
@@ -657,17 +728,84 @@ def dec(path, ss=0.0, t=None):
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
 
 
+def voice_clean(src, model=None):
+    """voix du rush débruitée (fontaine, vent, rue) : RNNoise (ffmpeg arnndn, modèle .rnnn) ; à défaut afftdn. Mise en cache à côté du rush."""
+    model = model if model and os.path.exists(model) else None
+    cache = src + (".voix_rnn.f32" if model else ".voix_fft.f32")
+    if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src): return np.fromfile(cache, np.float32)
+    if not model: print("  (pas de modèle RNNoise : débruitage afftdn, plus faible ; voir kit.sh)")
+    flt = f"aresample={SR},arnndn=m={model}" if model else f"aresample={SR},afftdn=nr=22:nf=-30:tn=1"
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(SR), "-af", flt, "-f", "f32le", "-"],
+                                     capture_output=True, check=True).stdout, np.float32).copy()
+    if model: x = np.concatenate([x[480:], np.zeros(480, np.float32)])          # arnndn retarde de 10 ms
+    x.tofile(cache); return x
+
+
+def snap_cuts(x, words, dur):
+    """cale chaque coupe du plan dans un silence de la voix : jamais en plein mot (début et fin de mot entiers).
+    Les temps des mots (whisper) sont approximatifs : on se fie à l'énergie de la voix débruitée (trames de 10 ms).
+    Silence = ≥ 90 ms avant un mot, ≥ 120 ms après (les occlusives p, t, k font des creux de 50-100 ms DANS un mot). Début : 70 ms avant l'attaque du mot ;
+    fin : 70 ms après la chute de la voix. Deux plans contigus (b == a suivant, à 0,12 s près) restent contigus : son continu.
+    Un plan peut garder ses temps avec "nosnap": true. Les coupes sans vrai silence (voix enchaînée) sont signalées."""
+    h = SR // 100; n = len(x) // h
+    db = 20 * np.log10(np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(1)) + 1e-7)
+    q = db < np.percentile(db, 8) + 10.0                          # silence = proche du bruit résiduel
+    fr = lambda t: int(round(t * 100))
+
+    def find(i, step, lim, MIN):                                       # premier vrai silence en partant de la trame i dans le sens step ; renvoie (début, fin) complets
+        k = i
+        while 0 <= k < n and abs(k - i) <= lim:
+            if q[k]:
+                lo = hi = k
+                while lo > 0 and q[lo - 1]: lo -= 1
+                while hi + 1 < n and q[hi + 1]: hi += 1
+                if hi - lo + 1 >= MIN: return lo, hi
+                k = lo - 1 if step < 0 else hi + 1
+                continue
+            k += step
+        return None
+
+    for s in SEGS: s.pop("cont_prev", None)
+    for j, s in enumerate(SEGS):
+        if s.get("nosnap"): continue
+        i0, i1 = s["w"]; w0, w1 = words[i0], words[i1]
+        prev_end = words[i0 - 1][2] if i0 > 0 else w0[1] - 0.6
+        next_start = words[i1 + 1][1] if i1 + 1 < len(words) else w1[2] + 0.9
+        a, b = s["a"], s["b"]
+        if j and abs(a - SEGS[j - 1]["b"]) < 0.12:               # contigu au plan précédent : une seule coupe, au milieu du recouvrement
+            s["a"] = SEGS[j - 1]["b"] = round((a + SEGS[j - 1]["b"]) / 2, 3); s["cont_prev"] = True
+        else:
+            i = fr(w0[1] + 0.04); r = find(i, -1, min(60, max(9, i - fr(prev_end - 0.15))), 9)          # avant un mot : silence ≥ 90 ms
+            if r: s["a"] = round(max(r[0] * 0.01, (r[1] + 1) * 0.01 - 0.07), 3)
+            else:
+                lo = fr(w0[1] - 0.12); s["a"] = round((lo + int(np.argmin(db[lo:fr(w0[1] + 0.06)])) + 0.5) * 0.01 - 0.03, 3)     # creux, 30 ms avant (l'attaque du mot suit le creux)
+                print(f"  ! plan {j} : pas de silence avant « {w0[0]} » (voix enchaînée) : coupe au creux le plus bas, {s['a']:.2f} s ; à vérifier (ou fixer a + \"nosnap\")")
+        if b > dur - 0.05 or (j + 1 < len(SEGS) and abs(SEGS[j + 1]["a"] - b) < 0.12): continue     # plan tenu à la fin / contigu : on n'y touche pas
+        i = fr(w1[1] + 0.06); r = find(i, 1, min(90, max(12, fr(next_start + 0.15) - i)), 12)      # après un mot : ≥ 120 ms (creux d'occlusive : « disci|pline »)
+        if r: s["b"] = round(r[0] * 0.01 + min(0.09, (r[1] - r[0] + 1) * 0.006), 3)
+        else:
+            lo, hi = fr(w1[2] - 0.04), fr(next_start + 0.03)
+            if hi > lo:
+                s["b"] = round((lo + int(np.argmin(db[lo:hi])) + 0.5) * 0.01 + 0.02, 3)
+                print(f"  ! plan {j} : pas de silence après « {w1[0]} » (voix enchaînée) : coupe au creux le plus bas, {s['b']:.2f} s ; à vérifier (ou fixer b + \"nosnap\")")
+    for j, s in enumerate(SEGS):                                  # contigus : même point des deux côtés
+        if j and s.get("cont_prev"): s["a"] = SEGS[j - 1]["b"]
+
+
 def build_audio(args, tl, total, disp, out):
     from scipy import signal
     N = int(total * SR) + 1; voice = np.zeros(N, np.float32)
-    for g in tl:
-        a = dec(args.src, g["a"], g["n"] / FPS)[: int(g["n"] / FPS * SR)]; f = int(0.015 * SR)
-        a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); i = int(g["t0"] * SR); voice[i:i + len(a)] += a[: N - i]
+    V = VOICE[0] if VOICE else voice_clean(args.src, args.rnn)                   # voix débruitée (fontaine, vent, rue)
+    for k, g in enumerate(tl):
+        i0 = int(round(g["a"] * SR)); a = np.zeros(int(g["n"] / FPS * SR), np.float32); seg_a = V[i0:i0 + len(a)]; a[:len(seg_a)] = seg_a; f = int(0.012 * SR)
+        if not g.get("cont_prev"): a[:f] *= np.linspace(0, 1, f)                  # fondu 12 ms aux coupes (pas dans un plan contigu : son continu)
+        if not (k + 1 < len(tl) and tl[k + 1].get("cont_prev")): a[-f:] *= np.linspace(1, 0, f)
+        i = int(g["t0"] * SR); voice[i:i + len(a)] += a[: N - i]
     # voix : passe-haut, présence, compression douce
     voice = signal.sosfilt(signal.butter(2, 85, "hp", fs=SR, output="sos"), voice)
     env = np.sqrt(signal.sosfilt(signal.butter(1, 12, "lp", fs=SR, output="sos"), voice ** 2) + 1e-9)
-    voice = voice * np.clip((0.10 / (env + 1e-6)) ** 0.4, 0.6, 2.6)
-    voice = voice + 0.15 * signal.sosfilt(signal.butter(2, [2500, 6000], "bp", fs=SR, output="sos"), voice)
+    voice = voice * np.clip((0.10 / (env + 1e-6)) ** 0.4, 0.6, 2.6) * np.clip(env / 0.015, 0, 1) ** 1.2   # compression + expandeur : le bruit résiduel des pauses n'est jamais remonté
+    voice = voice + 0.30 * signal.sosfilt(signal.butter(2, [2500, 7000], "bp", fs=SR, output="sos"), voice)   # air et présence (le débruitage mange un peu d'aigus)
     voice = np.tanh(voice * 1.2) * 0.85
     snd = lambda n: dec(f"{args.snd}/{n}.aac")
     S = {}
@@ -678,13 +816,15 @@ def build_audio(args, tl, total, disp, out):
     mix = voice + music * duck * fade * MUSIC["gain"]
     sfx = np.zeros(N, np.float32)
 
-    def put(name, t, g, align="start", maxd=None):
+    def put(name, t, g, align="start", maxd=None, rev=False, rate=1.0):
         if name not in S:
             S[name] = snd(name)
             if not len(S[name]): print(f"  son manquant : {name}.aac"); return
             S[name] = S[name] / (np.abs(S[name]).max() + 1e-9)
         x = S[name]
         if not len(x): return
+        if rate != 1.0: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x).astype(np.float32)      # plus aigu / grave : une même source, plusieurs bruitages
+        if rev: x = x[::-1].copy()                                              # whoosh inversé : monte vers la coupe
         if maxd: x = x[: int(maxd * SR)].copy(); k = int(.08 * SR); x[-k:] *= np.linspace(1, 0, k)
         off = 0
         if align == "peak": sm = np.convolve(np.abs(x), np.ones(480) / 480, "same"); off = int(np.argmax(sm))
@@ -701,10 +841,17 @@ def build_audio(args, tl, total, disp, out):
     for k, e in WORD_SFX.items():                                                   # bruitage calé sur un mot (« cocktail » -> glaçons)
         tw = word_t(k)
         if tw is not None: put(e["s"], tw + e.get("dt", 0.0), e.get("g", 0.4), e.get("align", "start"), e.get("max"))
-    for i, g in enumerate(tl[1:], 1):                                               # chaque coupe
-        p = tl[i - 1]; whip = (p["mode"] == "broll") != (g["mode"] == "broll")
-        if whip: put(["whoosh1", "whoosh3"][i % 2], g["t0"], 0.42, "peak")
-        else: put("whoosh2", g["t0"], 0.22, "peak")
+    TK = pick_transitions(tl)
+    for i, g in enumerate(tl[1:], 1):                                               # chaque coupe : bruitage propre à son type de transition
+        k = TK[round(g["t0"], 3)]; t0 = g["t0"]
+        if k == "punch": put("whoosh2", t0, 0.22, "peak"); put("hit", t0, 0.10, "start", 0.5)
+        elif k in ("whip_l", "whip_r"): put(["whoosh1", "whoosh3"][i % 2], t0, 0.42, "peak", rate=1.0 if k == "whip_l" else 1.18)
+        elif k == "whip_u": put("whoosh3", t0, 0.40, "peak", rate=1.3)
+        elif k == "zoom": put("whoosh3", t0, 0.40, "peak", rev=True, rate=0.9); put("boom", t0, 0.20, "peak", 1.0)
+        elif k == "roll": put("whoosh1", t0, 0.38, "peak", rate=0.82); put("whoosh2", t0 + 0.04, 0.16, "peak", rate=1.4)
+        elif k == "glitch": put("shutter", t0 - 0.04, 0.26); put("shutter", t0 + 0.03, 0.20, rate=1.3); put("hit", t0, 0.16, "start", 0.4)
+        elif k == "flash": put("shutter", t0 - 0.02, 0.38); put("boom", t0, 0.24, "peak", 1.2)
+        elif k == "shake": put("hit", t0, 0.30, "start", 0.7); put("whoosh2", t0, 0.26, "peak", rate=0.9)
     for g in tl:
         for e in g.get("sfx", ()):                                                  # bruitages du plan : t = temps du rush, dt = après le début du plan
             te = e["t"] + g["shift"] if "t" in e else g["t0"] + e.get("dt", 0.0)
@@ -732,6 +879,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     for k in ("src", "words", "snd", "fonts", "out"): ap.add_argument(k)
     ap.add_argument("--clips"); ap.add_argument("--sr", help="modèle ONNX Real-ESRGAN (realesr-general-x4v3) : agrandissement IA du rush"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
+    ap.add_argument("--rnn", help="modèle RNNoise .rnnn (débruitage de la voix ; kit.sh le télécharge dans sr/)")
     ap.add_argument("--plan", required=True, help="plan de montage JSON de la vidéo (insta/plans/)")
     ap.add_argument("--seg", type=int); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())
