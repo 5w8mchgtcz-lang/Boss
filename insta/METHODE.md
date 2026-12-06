@@ -135,3 +135,12 @@ Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même faço
 - **Plusieurs rushs d'un même discours** : assemble-les d'abord en un seul `rush.mp4` (ffmpeg concat, 30 i/s), puis transcris le tout. Pour finir sur le CTA quand la vidéo s'arrête net, prolonge le dernier plan d'environ 1,5 s au-delà de la fin du rush : la dernière image est tenue.
 - Le rush doit être vertical. Si ce n'est pas le cas, utilise `mode: "crop"` avec une fenêtre `crop` en 9:16.
 - Avant publication, les sons, la musique et les B-rolls Artlist (aperçus filigranés) doivent être téléchargés sous licence.
+
+## 7. Références mesurées (Reels business FR à 23-90 k j'aime, scrape Apify, 5 hashtags, 106 Reels)
+
+Échantillon de 5 Reels (1 seul dépasse 50 k : 90 k ; les autres 23-40 k). Mesures : 720x1280 (la source IG, pas du 4K), -14 à -15 LUFS partout (comme nous), 0 à 22 coupes détectées en 10-70 s.
+- **Le plus gros (90 k)** : un seul plan fixe, pas de coupe, pas de musique, lumière claire et neutre, **un graphique qui se construit à l'écran en suivant ce qu'il dit** (tableau « Ne dis pas / Dis plutôt », barres rouge/vert), puis sous-titres blancs gras en 1-3 mots avec ombre.
+- **Les autres** : sous-titres blancs gras sans empattement, petits, centrés ; incrustations qui illustrent le propos (capture d'écran, appli Notes, tableau de bord) plutôt que des B-rolls cinéma ; une coupe toutes les 3-4 s seulement dans les formats longs (tutos).
+- **Son** : voix seule, plancher très bas entre les phrases (-40 dB et moins), peu ou pas de musique, pas de série de bruitages.
+- À retenir : ce qui fait la différence n'est pas le nombre d'effets, mais une **voix propre**, une **image nette** et **un visuel qui explique chaque idée forte** (tableau, chiffre, capture). Idées à proposer : incrustation « tableau qui se construit » et cartes « Notes » pour les listes, sous-titres 1-3 mots en option.
+
