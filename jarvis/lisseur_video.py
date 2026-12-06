@@ -524,7 +524,7 @@ class Renderer:
         n1 = int(len(P1) * ease_io((t - T_CLAUDE[0] - 0.45) / 1.30)); draw_card(back, tex_claude(n1, t), 540, 340, 920, 400, t, *T_CLAUDE, ph=1.1)   # 2 : prompt Claude
         draw_card(back, self.T_CROWD, 540, 360, 940, 590, t, *T_CROWD, ph=2.0)                                            # 4 : foule
         if T_CROWD[0] < t < T_CROWD[1]: euro_particles(back, t, T_CROWD[0], 540, 380, life(t, *T_CROWD))
-        n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.40) / 2.20)); draw_card(back, tex_prompt(n2, t), 540, 392, 980, 690, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
+        n2 = int(len(P2) * ease_io((t - T_PROMPT[0] - 0.30) / 1.55)); draw_card(back, tex_prompt(n2, t), 540, 392, 980, 690, t, *T_PROMPT, ph=3.0)    # 5 : prompt long
         for T0, FL, txt in rings:
             if 0.05 <= t - T0 <= FL - T0 + 0.01: ring_text(back, -1, txt, t - T0, t)                                            # lettres derrière sa tête
         if T_SOCIAL[0] <= t < T_SOCIAL[1] + 0.6: draw_social(back, t, -1, back_for_beam=back)
@@ -543,17 +543,19 @@ class Renderer:
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--test", default=""); ap.add_argument("--out", default=""); ap.add_argument("--src", default=N2 + "/V.mov"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--test", default=""); ap.add_argument("--out", default=""); ap.add_argument("--src", default=N2 + "/V.mov"); ap.add_argument("--range", default="", help="image_début,image_fin : ne rend que ces images (recollage d'un passage retouché)"); a = ap.parse_args()
+    r0, r1 = (int(x) for x in a.range.split(",")) if a.range else (0, 10 ** 9)
     R = Renderer(); cap = cv2.VideoCapture(a.src); tests = [float(x) for x in a.test.split(",") if x]
     if tests: want = {int(round(t * FPS)): t for t in tests}; frames = {}
     enc = None
     if a.out:
         crf = os.environ.get("QCRF", "14"); pre = os.environ.get("QPRESET", "medium")
         enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", pre, "-crf", crf, "-pix_fmt", "yuv420p", "-an", a.out], stdin=subprocess.PIPE)
-    i = 0
+    i = max(0, r0 - 8)
+    if i: cap.set(cv2.CAP_PROP_POS_FRAMES, i)
     while True:
         ok, f = cap.read()
-        if not ok: break
+        if not ok or i >= r1: break
         if tests:
             # il faut quand même alimenter la segmentation vidéo en continu : on saute vers les images demandées en rendant les précédentes (sans composition)
             if i in want:
@@ -561,6 +563,7 @@ def main():
             else:
                 R.person(f, int(i * 1000 / FPS))
             if i > max(want): break
+        elif i < r0: R.person(f, int(i * 1000 / FPS))
         else:
             enc.stdin.write(R.frame(f, i).tobytes())
             if i % 60 == 0: print("frame", i, "/", NF, flush=True)
