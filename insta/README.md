@@ -33,9 +33,10 @@ python insta/signature.py shopify_1080.mp4 insta/demo/shopify_signature.mp4 \
 Ce que fait le moteur (DA noir / rouge / or, vert pour l'argent) :
 - sous-titres « un mot à la fois » identiques à `jarvis/soustitres2.py` (Instrument Serif, ombre douce, pop) ;
 - hook d'ouverture et CTA « commente MOT » ;
-- zooms d'emphase sur les mots forts, avec whoosh et hit ; transitions punch-in / whip et flash doré ;
+- zooms d'emphase sur les mots forts, avec whoosh et hit ; 9 transitions variées (punch, whips, zoom, roll, glitch, flash, shake), jamais répétées d'affilée, chacune avec son bruitage ;
 - lumière studio (key chaude sur le visage, contre-jour doré, clarté locale, bloom et reflets sur les lampes) ;
 - 4K, avec agrandissement IA (Real-ESRGAN, `--sr`) quand le rush fait moins de 800 px de large ;
+- voix débruitée (fontaine, vent), coupes recalées dans les silences pour ne jamais couper un mot (`qa_cuts.py` le contrôle) ;
 - bruitages et musique Artlist, ducking, -14 LUFS ;
 - B-rolls Artlist dans `clips/` (voir `BROLL_ARTLIST.md`) ;
 - optionnel : effacement d'anciens sous-titres incrustés, mot par mot (seules les lettres, jamais la bouche).
@@ -44,5 +45,6 @@ Ce que fait le moteur (DA noir / rouge / or, vert pour l'argent) :
 bash insta/kit.sh $W                                              # paquets, polices, modèle IA ; sons : METHODE.md § 4
 python3 insta/transcribe.py $W/rush.mp4 $W/tr                     # words.json + words.txt (indices, silences)
 python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/planche.jpg --plan insta/plans/NOM.json --clips $W/clips --half --test 0.5 2 5
-python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/reel_4k.mp4 --plan insta/plans/NOM.json --clips $W/clips --sr $W/sr/realesr-general-x4v3.onnx --jobs 2
+python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/reel_4k.mp4 --plan insta/plans/NOM.json --clips $W/clips --sr $W/sr/realesr-general-x4v3.onnx --rnn $W/sr/rnnoise.rnnn --jobs 2
+python3 insta/qa_cuts.py $W/rush.mp4 $W/tr/words.json --plan insta/plans/NOM.json --rnn $W/sr/rnnoise.rnnn   # aucun mot coupé ?
 ```

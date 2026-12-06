@@ -15,10 +15,10 @@ Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fa
 | CTA | « commente » / **MOT** en or géant / « je t'envoie le guide ». Il s'accompagne d'un riser, d'un boom et d'un déclencheur. Les sous-titres sont masqués pendant le CTA. |
 | Signature | `@nosleepinboy` en mono or, en bas de l'image, sur toute la vidéo. |
 | Zooms d'emphase | Ce qu'il aime le plus, il en veut beaucoup. Sur chaque mot fort, le cadre se resserre sec de 12 % en 2 images, avec un flou de mouvement, puis se relâche lentement. Le rythme est d'environ un zoom toutes les 2 s. Chaque zoom a son whoosh (whoosh3 et whoosh1 en alternance) et un petit hit. Il n'y en a jamais près d'une coupe ni pendant le CTA, et il faut au moins 0,7 s entre deux zooms. |
-| Transitions | Entre deux plans face caméra : un punch-in avec zoom-blur de +10 % et whoosh2. Entre un plan face caméra et un B-roll : un whip (filé horizontal) avec un flash doré et un whoosh1 ou whoosh3. |
+| Transitions | Elles varient à chaque coupe, jamais deux fois la même d'affilée (il a trouvé les premières trop répétitives). 9 types, chacun avec son bruitage : `punch` (zoom-blur +10 %), `whip_l`, `whip_r`, `whip_u` (filés avec flash doré), `zoom` (zoom traversant, whoosh inversé et boom), `roll` (bascule), `glitch` (séparation RVB, bandes décalées), `flash` (éclat photo), `shake` (secousse d'impact). Entre un visage et un B-roll, on tire parmi whip, zoom, glitch et roll. Un plan peut imposer la sienne avec `"tr": "glitch"` (transition qui ARRIVE sur ce plan). |
 | Lumière | `studio_light` applique une key chaude sur le visage, un contre-jour doré et de la clarté locale. Le décor tombe dans le noir, avec du bloom et des reflets anamorphiques sur les lampes. Les B-rolls passent par `night_grade` (étalonnage nuit chaud). |
 | Qualité | Sortie en 4K 2160x3840, x264 crf 16. Si le rush fait moins de 800 px de large, on ajoute `--sr` (agrandissement IA Real-ESRGAN et détails réinjectés en 4K). |
-| Son | La voix est nettoyée et compressée. La musique Artlist (trap luxe sombre, instrumentale) est baissée sous la voix. Les bruitages sont calés sur l'image. Le mix est normalisé à -14 LUFS et -1,5 dBTP. |
+| Son | La voix est **débruitée** (fontaine, vent, rue : réduction spectrale, −12 dB de bruit dans les pauses, test d'intelligibilité à l'appui ; RNNoise à fond est trop agressif et abîme la voix), compressée, avec un expandeur qui ne remonte jamais le bruit des pauses. La musique Artlist (trap luxe sombre, instrumentale) est baissée sous la voix. Les bruitages sont calés sur l'image. Le mix est normalisé à -14 LUFS et -1,5 dBTP. |
 | B-rolls | Il en faut 2 ou 3 par Reel, chacun de 1,4 à 2 s, sur ce qui se montre mieux que ça ne se dit : un produit, un chiffre, une page. Il veut la **banque d'images Artlist** (stock), avec des aperçus filigranés acceptés tant qu'on est en test. Il ne veut pas de génération IA. Si on n'a pas de stock, on prend les éléments déjà présents dans son compte Artlist. On ne dépense jamais de crédits sans annoncer le coût. |
 
 ## 2. Étapes pour une nouvelle vidéo
@@ -36,12 +36,13 @@ Référence : `plans/shopify_cocktail.json`. Le rush faisait 65 s, le Reel en fa
    - corrige la transcription dans `fix` ;
    - ajoute les bruitages de sens (`sfx`, `word_sfx`) ;
    - place les fenêtres B-roll.
-6. **Faire un contrôle rapide** des images clés, sans rendu complet. La sortie doit être en `.jpg` :
-   `python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/planche.jpg --plan insta/plans/NOM.json --clips $W/clips --half --test 0.5 2 5 ...`
+6. **Contrôler les coupes (obligatoire) :** `python3 insta/qa_cuts.py $W/rush.mp4 $W/tr/words.json --plan insta/plans/NOM.json --rnn $W/sr/rnnoise.rnnn`. Chaque plan est retranscrit seul : un mot coupé au début ou à la fin ressort tronqué (`<- DÉBUT` / `<- FIN`). Les écarts sur un seul mot courant ou un chiffre viennent souvent de la retranscription courte, pas de la coupe : ne corrige que ce qui est réellement coupé. Pour un plan signalé « pas de silence » (voix enchaînée), essaie quelques valeurs de `a` ou `b` et retranscris-les.
+7. **Faire un contrôle rapide** des images clés, sans rendu complet. La sortie doit être en `.jpg` :
+   `python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/planche.jpg --plan insta/plans/NOM.json --clips $W/clips --rnn $W/sr/rnnoise.rnnn --half --test 0.5 2 5 ...`
    Regarde la planche et vérifie : le cadrage du visage, le hook lisible, aucun texte coupé, les B-rolls en place, le CTA. Corrige le plan et recommence.
-7. **Lancer le rendu 4K** en arrière-plan. Avec `--sr`, il faut environ 1 h pour 34 s ; sans, environ 15 min.
-   `SR_THREADS=2 python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/reel_4k.mp4 --plan insta/plans/NOM.json --clips $W/clips --sr $W/sr/realesr-general-x4v3.onnx --jobs 2`
-8. **Vérifier et livrer :**
+8. **Lancer le rendu 4K** en arrière-plan. Avec `--sr`, il faut environ 1 h pour 34 s ; sans, environ 15 min.
+   `SR_THREADS=2 python3 insta/reel4k.py $W/rush.mp4 $W/tr/words.json $W/snd $W/fonts $W/out/reel_4k.mp4 --plan insta/plans/NOM.json --clips $W/clips --sr $W/sr/realesr-general-x4v3.onnx --rnn $W/sr/rnnoise.rnnn --jobs 2`
+9. **Vérifier et livrer :**
    - contrôle le fichier avec ffprobe (2160x3840, 30 i/s, durée attendue) ;
    - fais l'aperçu : `ffmpeg -i reel_4k.mp4 -vf scale=1080:1920:flags=lanczos -c:v libx264 -crf 18 -preset slow -c:a aac -b:a 192k -movflags +faststart reel_apercu_1080.mp4` ;
    - regarde quelques images aux moments de zoom ;
@@ -115,6 +116,9 @@ Un son propre à une vidéo (verre, moteur, foule…) s'ajoute de la même faço
 - **Les 3 premières secondes** doivent montrer l'action ou le lieu tout de suite, sans intro.
 
 ## 6. Pièges connus
+
+- **Mots coupés** : les temps de mots de whisper sont approximatifs (écart jusqu'à 0,25 s, surtout en début de mot). Le moteur recale donc chaque `a`/`b` du plan sur les silences réels de la voix (`snap_cuts`) : début 70 ms avant l'attaque, fin 70 ms après la chute, silence ≥ 90 ms avant un mot et ≥ 120 ms après (les « p », « t », « k » font des creux de 50-100 ms DANS un mot : « disci|pline »). Deux plans contigus restent contigus (son continu). Un plan peut garder ses temps avec `"nosnap": true`.
+- **Fontaine / bruit de fond** : ne jamais passer RNNoise à fond sur le son du Reel (test : 6 plans sur 16 intelligibles, contre 10 sur la voix brute) ; il ne sert qu'à repérer les silences.
 
 - On n'efface jamais une grande zone autour de la bouche. `old_subs` retrouve chaque ancien mot par sa forme exacte et n'efface que les lettres. Les rectangles `kill` sont réservés aux zones sans visage.
 - La sortie de `--test` doit être un fichier `.jpg`.

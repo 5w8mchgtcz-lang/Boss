@@ -557,9 +557,9 @@ def render(args):
         print(f"rush {SW}x{SH} : déjà net, agrandissement IA inutile (désactivé)"); args.sr = None
     words = json.load(open(args.words)); F = Fonts(args.fonts)
     OLD.update(F=F, words=words)
-    VOICE.append(voice_clean(args.src, args.rnn))                                # voix débruitée (cache), partagée avec build_audio
+    VOICE.append(voice_clean(args.src))                                # voix débruitée (cache), partagée avec build_audio
     if not plan_flag("nosnap"):
-        old_ab = [(s["a"], s["b"]) for s in SEGS]; snap_cuts(VOICE[0], words, len(VOICE[0]) / SR)
+        old_ab = [(s["a"], s["b"]) for s in SEGS]; snap_cuts(voice_detect(args.src, args.rnn), words, len(VOICE[0]) / SR)
         if not args.seg: 
             for i, (s, (a0, b0)) in enumerate(zip(SEGS, old_ab)):
                 if abs(s["a"] - a0) > 0.005 or abs(s["b"] - b0) > 0.005: print(f"  coupe {i:2d} recalée : {a0:.2f}-{b0:.2f} -> {s['a']:.2f}-{s['b']:.2f}")
@@ -728,17 +728,37 @@ def dec(path, ss=0.0, t=None):
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
 
 
-def voice_clean(src, model=None):
-    """voix du rush débruitée (fontaine, vent, rue) : RNNoise (ffmpeg arnndn, modèle .rnnn) ; à défaut afftdn. Mise en cache à côté du rush."""
-    model = model if model and os.path.exists(model) else None
-    cache = src + (".voix_rnn.f32" if model else ".voix_fft.f32")
+def voice_clean(src):
+    """voix du rush débruitée (fontaine, vent, rue) : réduction spectrale stationnaire (noisereduce), profil de bruit pris dans les
+    1,5 s les plus calmes du rush. Réglage choisi au test : -12 dB de bruit dans les pauses sans perdre en intelligibilité
+    (RNNoise à fond rendait la voix moins compréhensible). Mise en cache à côté du rush."""
+    cache = src + ".voix_nr.f32"
     if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src): return np.fromfile(cache, np.float32)
-    if not model: print("  (pas de modèle RNNoise : débruitage afftdn, plus faible ; voir kit.sh)")
-    flt = f"aresample={SR},arnndn=m={model}" if model else f"aresample={SR},afftdn=nr=22:nf=-30:tn=1"
-    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(SR), "-af", flt, "-f", "f32le", "-"],
+    x = dec(src)
+    try:
+        import noisereduce as nr
+        h = SR // 100; n = len(x) // h; d = 20 * np.log10(np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(1)) + 1e-7)
+        prof = np.concatenate([x[i * h:(i + 1) * h] for i in sorted(np.argsort(d)[:150])])
+        y = nr.reduce_noise(y=x, sr=SR, y_noise=prof, stationary=True, prop_decrease=0.8, n_std_thresh_stationary=1.5,
+                            freq_mask_smooth_hz=400, time_mask_smooth_ms=80).astype(np.float32)
+    except ImportError:
+        print("  (noisereduce absent : pip install noisereduce ; débruitage afftdn, plus faible)")
+        y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(SR), "-af", "afftdn=nr=22:nf=-30:tn=1", "-f", "f32le", "-"],
+                                         capture_output=True, check=True).stdout, np.float32).copy()
+    y.tofile(cache); return y
+
+
+def voice_detect(src, model=None):
+    """signal qui sert UNIQUEMENT à repérer les silences (pas au son du Reel) : voix passée à fond dans RNNoise (ffmpeg arnndn, modèle .rnnn),
+    où la fontaine disparaît et où il ne reste que la parole. Sans modèle : la voix débruitée normale (détection moins nette)."""
+    model = model if model and os.path.exists(model) else None
+    if not model: print("  (pas de modèle RNNoise : silences repérés sur la voix débruitée, moins nets ; voir kit.sh)"); return voice_clean(src)
+    cache = src + ".voix_det.f32"
+    if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src): return np.fromfile(cache, np.float32)
+    y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(SR), "-af", f"arnndn=m={model}", "-f", "f32le", "-"],
                                      capture_output=True, check=True).stdout, np.float32).copy()
-    if model: x = np.concatenate([x[480:], np.zeros(480, np.float32)])          # arnndn retarde de 10 ms
-    x.tofile(cache); return x
+    y = np.concatenate([y[480:], np.zeros(480, np.float32)])                  # arnndn retarde de 10 ms
+    y.tofile(cache); return y
 
 
 def snap_cuts(x, words, dur):
@@ -749,7 +769,13 @@ def snap_cuts(x, words, dur):
     Un plan peut garder ses temps avec "nosnap": true. Les coupes sans vrai silence (voix enchaînée) sont signalées."""
     h = SR // 100; n = len(x) // h
     db = 20 * np.log10(np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(1)) + 1e-7)
-    q = db < np.percentile(db, 8) + 10.0                          # silence = proche du bruit résiduel
+    fl, pk = np.percentile(db, 8), np.percentile(db, 95)
+    m = db > min(fl + 10.0, fl + 0.25 * (pk - fl))                # au-dessus du bruit résiduel
+    from scipy import ndimage
+    lab, nl = ndimage.label(ndimage.binary_dilation(m, np.ones(13, bool)))       # blocs de voix (creux < 120 ms rebouchés)
+    keep = np.zeros(nl + 1, bool)
+    for l, mx in enumerate(ndimage.maximum(db, lab, range(1, nl + 1)), 1): keep[l] = mx > fl + 24      # une vraie parole dépasse -25 dB : souffles et éclaboussures restent des silences
+    q = ~(m & keep[lab])
     fr = lambda t: int(round(t * 100))
 
     def find(i, step, lim, MIN):                                       # premier vrai silence en partant de la trame i dans le sens step ; renvoie (début, fin) complets
@@ -776,7 +802,10 @@ def snap_cuts(x, words, dur):
             s["a"] = SEGS[j - 1]["b"] = round((a + SEGS[j - 1]["b"]) / 2, 3); s["cont_prev"] = True
         else:
             i = fr(w0[1] + 0.04); r = find(i, -1, min(60, max(9, i - fr(prev_end - 0.15))), 9)          # avant un mot : silence ≥ 90 ms
-            if r: s["a"] = round(max(r[0] * 0.01, (r[1] + 1) * 0.01 - 0.07), 3)
+            if r:
+                loud = np.nonzero(db[r[1] + 1:r[1] + 80] > fl + 24)[0]                      # première vraie attaque après le silence
+                cap = (min((r[1] + 1 + loud[0]) * 0.01, w0[1]) - 0.30) if len(loud) else -1  # pas plus de 0,3 s de temps mort avant la parole
+                s["a"] = round(max(r[0] * 0.01, (r[1] + 1) * 0.01 - 0.07, cap), 3)
             else:
                 lo = fr(w0[1] - 0.12); s["a"] = round((lo + int(np.argmin(db[lo:fr(w0[1] + 0.06)])) + 0.5) * 0.01 - 0.03, 3)     # creux, 30 ms avant (l'attaque du mot suit le creux)
                 print(f"  ! plan {j} : pas de silence avant « {w0[0]} » (voix enchaînée) : coupe au creux le plus bas, {s['a']:.2f} s ; à vérifier (ou fixer a + \"nosnap\")")
@@ -795,7 +824,7 @@ def snap_cuts(x, words, dur):
 def build_audio(args, tl, total, disp, out):
     from scipy import signal
     N = int(total * SR) + 1; voice = np.zeros(N, np.float32)
-    V = VOICE[0] if VOICE else voice_clean(args.src, args.rnn)                   # voix débruitée (fontaine, vent, rue)
+    V = VOICE[0] if VOICE else voice_clean(args.src)                   # voix débruitée (fontaine, vent, rue)
     for k, g in enumerate(tl):
         i0 = int(round(g["a"] * SR)); a = np.zeros(int(g["n"] / FPS * SR), np.float32); seg_a = V[i0:i0 + len(a)]; a[:len(seg_a)] = seg_a; f = int(0.012 * SR)
         if not g.get("cont_prev"): a[:f] *= np.linspace(0, 1, f)                  # fondu 12 ms aux coupes (pas dans un plan contigu : son continu)
@@ -804,7 +833,7 @@ def build_audio(args, tl, total, disp, out):
     # voix : passe-haut, présence, compression douce
     voice = signal.sosfilt(signal.butter(2, 85, "hp", fs=SR, output="sos"), voice)
     env = np.sqrt(signal.sosfilt(signal.butter(1, 12, "lp", fs=SR, output="sos"), voice ** 2) + 1e-9)
-    voice = voice * np.clip((0.10 / (env + 1e-6)) ** 0.4, 0.6, 2.6) * np.clip(env / 0.015, 0, 1) ** 1.2   # compression + expandeur : le bruit résiduel des pauses n'est jamais remonté
+    voice = voice * np.clip((0.10 / (env + 1e-6)) ** 0.4, 0.6, 2.6) * np.clip(env / 0.03, 0, 1) ** 1.5   # compression + expandeur : le bruit résiduel des pauses n'est jamais remonté
     voice = voice + 0.30 * signal.sosfilt(signal.butter(2, [2500, 7000], "bp", fs=SR, output="sos"), voice)   # air et présence (le débruitage mange un peu d'aigus)
     voice = np.tanh(voice * 1.2) * 0.85
     snd = lambda n: dec(f"{args.snd}/{n}.aac")
@@ -879,7 +908,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     for k in ("src", "words", "snd", "fonts", "out"): ap.add_argument(k)
     ap.add_argument("--clips"); ap.add_argument("--sr", help="modèle ONNX Real-ESRGAN (realesr-general-x4v3) : agrandissement IA du rush"); ap.add_argument("--test", type=float, nargs="*"); ap.add_argument("--half", action="store_true")
-    ap.add_argument("--rnn", help="modèle RNNoise .rnnn (débruitage de la voix ; kit.sh le télécharge dans sr/)")
+    ap.add_argument("--rnn", help="modèle RNNoise .rnnn : repérage précis des silences pour recaler les coupes (kit.sh le télécharge dans sr/)")
     ap.add_argument("--plan", required=True, help="plan de montage JSON de la vidéo (insta/plans/)")
     ap.add_argument("--seg", type=int); ap.add_argument("--jobs", type=int, default=4)
     render(ap.parse_args())

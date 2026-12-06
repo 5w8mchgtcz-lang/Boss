@@ -7,13 +7,15 @@ set -euo pipefail
 D="${1:?dossier de travail}"; mkdir -p "$D"/{snd,clips,out,sr}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-python3 -c "import cv2, PIL, numpy, scipy, soundfile, onnxruntime, faster_whisper" 2>/dev/null || \
-  pip install -q opencv-python-headless pillow numpy scipy soundfile onnxruntime faster-whisper
+python3 -c "import cv2, PIL, numpy, scipy, soundfile, onnxruntime, faster_whisper, noisereduce" 2>/dev/null || \
+  pip install -q opencv-python-headless pillow numpy scipy soundfile onnxruntime faster-whisper noisereduce
 command -v ffmpeg >/dev/null || { echo "ffmpeg manquant : apt-get install -y ffmpeg"; exit 1; }
 
 rm -rf "$D/fonts"; cp -r "$HERE/fonts/reel" "$D/fonts"                     # Instrument Serif, Big Shoulders, JetBrains Mono (OFL)
 
 M="$D/sr/realesr-general-x4v3.onnx"                                          # Real-ESRGAN general x4v3 (BSD-3), 5 Mo
+R="$D/sr/rnnoise.rnnn"                                                        # RNNoise (somnolent-hogwash) : repère les silences de la voix pour recaler les coupes
+[ -s "$R" ] || curl -sSL -m 60 -o "$R" "https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn"
 [ -s "$M" ] || curl -sSL -m 120 -o "$M" "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx"
 
 echo "prêt : $D"
