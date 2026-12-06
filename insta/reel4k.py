@@ -32,6 +32,7 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 # mode : "full" = plan entier ; "crop" = recadré (fenêtre CROP du rush) ; "broll" = fenêtre B-roll (<clips>/<clip>.mp4|.png)
 CROP = (0, 0, 0)
 SEGS, FIX, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS = [], {}, [], "", 3.4, {}, (), {}, {}, []
+PRO_PRE = 0.0                                                                     # plan "pro_pre" : secondes de look « pro » (fond sombre flouté) JUSTE AVANT chaque B-roll ; "look":"pro" = partout
 SUBS, PANELS, TR_KINDS, TR_EVERY = "serif", [], None, 1                      # plan : "subs" "sans" = 1-3 mots en sans-serif ; "panels" = tableaux animés ; "tr_kinds"/"tr_every" = transitions plus sobres
 LOOK, PLAIN, PUSH = "studio", False, 0.025                                      # plan["look"] : "pro" = fond flouté sombre + sujet détouré ; "plain" : version sans montage ; "push" : push-in continu
 RETIME = {}                                                                # plan["retime"] : {indice du mot: [début, fin]} quand whisper se trompe sur les temps (parole rapide, bégaiement)
@@ -49,7 +50,7 @@ def plan_flag(k, default=False): return bool(PLAN_RAW.get(k, default))
 
 def load_plan(path):
     """charge le plan de montage de la vidéo dans les réglages du module."""
-    global SUBS, PANELS, TR_KINDS, TR_EVERY, LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
+    global PRO_PRE, SUBS, PANELS, TR_KINDS, TR_EVERY, LOOK, PLAIN, PUSH, CROP, SEGS, FIX, RETIME, HOOK, HOOK_TAG, HOOK_DUR, CTA, EMPH, WORD_SFX, MUSIC, OLD_SUBS, FACE
     P = json.load(open(path)); PLAN_RAW.clear(); PLAN_RAW.update(P)
     SEGS = [{k: (tuple(v) if k in ("w", "face") else v) for k, v in g.items() if not k.startswith("_")} for g in P["segs"]]
     for g in SEGS:
@@ -57,6 +58,7 @@ def load_plan(path):
     W0 = P.get("crop")
     CROP = tuple(W0) if W0 else (0, 0, SW)
     SUBS, PANELS, TR_KINDS, TR_EVERY = P.get("subs", "serif"), P.get("panels", []), P.get("tr_kinds"), int(P.get("tr_every", 1))
+    PRO_PRE = float(P.get("pro_pre", 0.0))
     LOOK, PLAIN, PUSH = P.get("look", "studio"), bool(P.get("plain")), float(P.get("push", 0.025))
     FIX = {int(k): v for k, v in P.get("fix", {}).items()}; RETIME = {int(k): v for k, v in P.get("retime", {}).items()}
     hk = P.get("hook", {}); HOOK = [(t, bool(k)) for t, k in hk.get("lines", [])]; HOOK_TAG = hk.get("tag", ""); HOOK_DUR = hk.get("dur", 3.4)
@@ -595,7 +597,7 @@ def pro_separate(x, a, fp, key):
     return sub * aa + bg * (1 - aa)
 
 
-def studio_light(im, face_px, key=1.0, matte=None):
+def studio_light(im, face_px, key=1.0, matte=None, wgt=1.0):
     """key light chaude sur le visage, fill doux, décor qui tombe, bloom doré + reflets anamorphiques, noirs « nuit »."""
     x = im / 255.0
     if face_px is not None:
@@ -609,7 +611,7 @@ def studio_light(im, face_px, key=1.0, matte=None):
         x = x + (rim * 0.05)[..., None] * np.array([1.0, 0.72, 0.38], np.float32) * np.clip(x.mean(2, keepdims=True) * 3, 0, 1)
         lc = cv2.GaussianBlur(x, (0, 0), PW * 0.012)                                # contraste local (clarté) sur le visage
         x = x + (x - lc) * (0.35 * k * key)[..., None]
-    if matte is not None: x = pro_separate(x, matte, face_px, key)
+    if matte is not None and wgt > 0.003: x = x + (pro_separate(x, matte, face_px, key) - x) * wgt
     x = x * VIG[..., None]
     lum = x @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     hi = np.clip((lum - 0.62) / 0.38, 0, 1) ** 1.5
@@ -708,6 +710,12 @@ def render(args):
     DET = {}
     EMS = emph_times(tl, disp); print("zooms d'emphase :", " ".join(f"{e:.2f}" for e in EMS))
 
+    PRO_T = [g["t0"] if g["mode"] == "broll" else g["broll"][1] + g["shift"] for g in tl if g["mode"] == "broll" or g.get("broll")]
+
+    def pro_w(t):                                                # poids du look « pro » : 1 partout si look "pro", sinon une rampe de 0,35 s dans les PRO_PRE s qui précèdent un B-roll
+        if LOOK == "pro": return 1.0
+        return max([clamp((t - (b - PRO_PRE)) / 0.35) for b in PRO_T if b - PRO_PRE <= t < b] or [0.0])
+
     def frame_at(seg, j, raw, bg_cache):
         t = seg["t0"] + j / FPS; src_t = seg["a"] + j / FPS
         mode = seg["mode"]; br = seg.get("broll"); clipname = seg.get("clip")
@@ -726,23 +734,23 @@ def render(args):
         fr = clean(raw[j], src_t, seg.get("kill", ()))
         z = seg.get("z", 1.0) * (1.0 + PUSH * (j / max(1, seg["n"])))          # léger push-in continu
         face = seg.get("face", FACE[mode]); fp = face_px(mode, z, face)
-        al = None
-        if LOOK == "pro" and args.matte:                                         # sujet détouré, mis dans la vue du plan
+        al = None; pw = pro_w(t)
+        if pw > 0.003 and args.matte:                                            # sujet détouré, mis dans la vue du plan
             al = cv2.warpAffine(get_matte(fr, args.matte), view_matrix(mode, z, face), (PW, PH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         if not args.sr:
-            return studio_light(frame_view(fr, mode, z, face), fp, LAYOUT["key"], al)
+            return studio_light(frame_view(fr, mode, z, face), fp, LAYOUT["key"], al, pw)
         M = view_matrix(mode, z, face); sr = super_res(fr, args.sr)            # rush agrandi x4 par IA
         sr2 = cv2.resize(sr, (sr.shape[1] // 2, sr.shape[0] // 2), interpolation=cv2.INTER_AREA)
         M2 = M.copy(); M2[:, :2] /= 2
         base = cv2.warpAffine(sr2, M2, (PW, PH), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
-        out = studio_light(base, fp, LAYOUT["key"], al)
+        out = studio_light(base, fp, LAYOUT["key"], al, pw)
         if W != PW:                                                              # détails fins 4K pris dans l'image IA, à la lumière du plan
             M4 = M.copy(); M4[:, :2] /= 4; M4 *= W / PW
             hi = cv2.warpAffine(sr, M4, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
             det = hi - cv2.GaussianBlur(hi, (0, 0), 2.0)
             lum = lambda a: a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
             ratio = cv2.resize(np.clip((lum(out) + 6) / (lum(base) + 6), 0, 3), (W, H), interpolation=cv2.INTER_LINEAR)
-            if al is not None: ratio = ratio * (0.15 + 0.85 * cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR))      # le fond reste en flou d'objectif : pas de détails réinjectés
+            if al is not None: ratio = ratio * (1 - pw * (0.85 - 0.85 * cv2.resize(al, (W, H), interpolation=cv2.INTER_LINEAR)))      # le fond reste en flou d'objectif : pas de détails réinjectés
             DET[round(t, 4)] = det * ratio[..., None]
         return out
 
