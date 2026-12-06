@@ -64,6 +64,31 @@ def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 
 
 # ------------------------------------------------------------------ timeline du Reel
+EMPH = ("marseille", "cocktail", "roulette", "rigole", "business", "claude", "viral", "acheter", "semelles", "explose", "unis",
+        "site", "payer", "regarde", "banger", "réseaux", "envoy", "magnifique", "facile", "chose")
+
+
+def emph_times(tl, disp):
+    """mots forts -> zoom sec + bruitage ; jamais collé à une coupe, au moins 0,7 s entre deux."""
+    cuts = [g["t0"] for g in tl[1:]]; out = []
+    for w, a, b in disp:
+        k = w.lower().strip(".,!?'")
+        if not any(k.startswith(e) for e in EMPH): continue
+        g = next((g for g in tl if g["t0"] <= a < g["t1"]), None)
+        if g is None or g.get("cta") is not None and a >= g["cta"] + g["shift"] - 0.5: continue
+        if any(-0.25 < a - c < 0.30 for c in cuts) or (out and a - out[-1] < 0.7): continue
+        out.append(a)
+    return out
+
+
+def emph_scale(t, ems, seg):
+    """zoom d'emphase : attaque sèche (2 images), puis relâche lente jusqu'à la moitié ; remis à zéro à la coupe."""
+    a = max((e for e in ems if seg["t0"] <= e <= t), default=None)
+    if a is None: return 1.0, 0.0
+    u = t - a; att = ease_out(u / 0.07); rel = 1 - 0.5 * ease_out(clamp((u - 0.07) / 0.9))
+    return 1 + 0.12 * att * rel, clamp(1 - u / 0.07)
+
+
 def build_timeline(words):
     tl, t = [], 0.0
     for s in SEGS:
@@ -452,6 +477,7 @@ def render(args):
     grain = [cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 4.0 for g in grain]
     FACE = {"full": (0.20, 0.42), "crop": (0.30, 0.30)}
     DET = {}
+    EMS = emph_times(tl, disp); print("zooms d'emphase :", " ".join(f"{e:.2f}" for e in EMS))
 
     def frame_at(seg, j, raw, bg_cache):
         t = seg["t0"] + j / FPS; src_t = seg["a"] + j / FPS
@@ -492,7 +518,7 @@ def render(args):
         for c in cuts:
             d = t - c; k = kinds[round(c, 3)]
             if k == "punch" and -2 / FPS <= d < 3 / FPS:
-                u = 1 - abs(d) * FPS / 3; sc = 1 + 0.06 * u
+                u = 1 - abs(d) * FPS / 3; sc = 1 + 0.10 * u
                 acc = np.zeros_like(im)
                 for q in range(5):
                     M = cv2.getRotationMatrix2D((PW / 2, PH * .42), 0, 1 + (sc - 1) * q / 4); acc += cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
@@ -537,6 +563,17 @@ def render(args):
         elif W != PW:
             bl = cv2.GaussianBlur(img, (0, 0), 1.6); img = img + (img - bl) * 0.55              # netteté après agrandissement
         seg = next(g for g in tl if g["t0"] - 1e-6 <= t < g["t1"] + 1e-6)
+        zf, blur = emph_scale(t, EMS, seg)
+        if zf > 1.002:                                                         # zoom d'emphase sur le visage (sous les textes)
+            fc = (0.5, 0.45) if seg["mode"] == "broll" else seg.get("face", FACE[seg["mode"]])
+            ctr = (W * fc[0] + W * 0.08, H * fc[1])
+            if blur > 0.05:                                                    # flou de mouvement pendant l'attaque
+                acc = np.zeros_like(img)
+                for q in range(4):
+                    M = cv2.getRotationMatrix2D(ctr, 0, zf - (zf - 1) * 0.35 * blur * q / 3); acc += cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+                img = acc / 4
+            else:
+                M = cv2.getRotationMatrix2D(ctr, 0, zf); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         img = overlays(img, t, seg)
         img = img + grain[fi % 6][..., None]
         return np.clip(img, 0, 255).astype(np.uint8)
@@ -649,6 +686,9 @@ def build_audio(args, tl, total, disp, out):
             for q in range(3): put("pop", g["t0"] + 0.9 + 0.32 * q, 0.30)
         if g.get("cta") is not None:
             tc = g["cta"] + g["shift"]; put("riser", tc - 1.4, 0.18, "start", 1.4); put("boom", tc, 0.50, "peak", 2.5); put("shutter", tc, 0.25)
+    for q, e in enumerate(emph_times(tl, disp)):                              # bruitage de chaque zoom d'emphase
+        put(["whoosh3", "whoosh1"][q % 2], e, 0.24, "peak", 0.8)
+        put("hit", e, 0.10 if q % 3 else 0.16, "start", 0.6)
     t_roul = word_t("roulette")
     if t_roul: S["roul"] = dec(f"{args.snd}/roulette.aac"); S["roul"] /= np.abs(S["roul"]).max() + 1e-9; put("roul", t_r, 0.40, "start", 1.6)
     mix = mix + sfx * 0.9
