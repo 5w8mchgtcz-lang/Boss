@@ -1,10 +1,10 @@
 # Messages Instagram @nosleepinboy : le kit « PROTOCOLE »
 
 Lien du kit (PDF, 12 pages, version verte Shopify) :
-https://cdn.shopify.com/s/files/1/0955/8628/7952/files/PROTOCOLE-vert-2.pdf?v=1796489727
+https://cdn.shopify.com/s/files/1/0955/8628/7952/files/PROTOCOLE-vert-3.pdf?v=1796547580
 
 Version bleue (HUD, comme la vidéo) :
-https://cdn.shopify.com/s/files/1/0955/8628/7952/files/PROTOCOLE-bleu-2.pdf?v=1796489727
+https://cdn.shopify.com/s/files/1/0955/8628/7952/files/PROTOCOLE-bleu-3.pdf?v=1796547580
 
 ## Légende / vidéo (ta formule)
 Si tu veux faire la même chose, commente « PROTOCOLE » et je t'envoie le kit.
