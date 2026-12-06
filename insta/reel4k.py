@@ -31,8 +31,8 @@ NOIR, ROUGE, OR, OR_CLAIR, VERT, IVOIRE = (11, 10, 9), (200, 16, 46), (201, 162,
 CROP = (0, 236, 324)                     # x0, y0, largeur (hauteur = largeur * 16/9) dans le rush
 SEGS = [
     dict(a=0.00, b=3.50, mode="full", z=1.00, w=(0, 11)),                       # Les gars, je suis à Marseille, j'ai commandé un petit cocktail
-    dict(a=3.50, b=7.24, mode="full", z=1.10, w=(12, 22), broll=("roulette", 5.70)),   # on va tenter de rentabiliser ça avec une partie de roulette
-    dict(a=7.30, b=10.34, mode="full", z=1.00, w=(23, 36)),                     # Non, les gars, je rigole. On va faire un business avec Claude
+    dict(a=3.50, b=7.24, mode="full", z=1.10, w=(12, 22), broll=("roulette", 4.95)),   # on va tenter de rentabiliser ça avec une partie de roulette
+    dict(a=7.30, b=10.34, mode="full", z=1.00, w=(23, 36), broll=("terrasse", 9.15)),                     # Non, les gars, je rigole. On va faire un business avec Claude
     dict(a=10.38, b=14.10, mode="broll", clip="terrasse", w=(37, 51)),         # J'aimerais que tu trouves un produit viral...
     dict(a=14.62, b=16.70, mode="broll", clip="semelles", w=(52, 59)),         # Les semelles Cocon, ce produit explose
     dict(a=17.32, b=18.72, mode="broll", clip="semelles", w=(64, 68), money="62 %"),   # 62 % de marge
@@ -160,6 +160,9 @@ def clean(fr, src_t, kill=()):
     m = (((mn > 150) & (mx - mn < 75)) | ((th > 28) & (mx - mn < 90) & (mn > 95))).astype(np.uint8) * 255
     m = cv2.dilate(m, np.ones((9, 9), np.uint8)); mask = np.zeros((SH, SW), np.uint8); mask[y0:y1] = m
     for (xa, ya, xb, yb) in kill: mask[ya:yb, xa:xb] = 255
+    if 9.3 < src_t < 10.36:                                          # transition de l'ancien montage : petit texte déjà en bas
+        b2 = fr[int(.62 * SH):int(.76 * SH)]; mn2 = b2.min(2).astype(np.int16); mx2 = b2.max(2).astype(np.int16)
+        m2 = cv2.dilate(((mn2 > 150) & (mx2 - mn2 < 75)).astype(np.uint8) * 255, np.ones((9, 9), np.uint8)); mask[int(.62 * SH):int(.76 * SH)] |= m2
     if mask.any(): fr = cv2.inpaint(np.ascontiguousarray(fr), mask, 6, cv2.INPAINT_TELEA)
     return fr
 
@@ -456,7 +459,7 @@ def build_audio(args, tl, total, disp, out):
 
     put("boom", 0.0, 0.55, "peak", 2.5); put("shutter", 0.02, 0.35)
     tc = word_t("cocktail"); put("ice", tc + 0.05, 0.45) if tc else None
-    rb = next(g for g in tl if g.get("broll")); t_r = rb["broll"][1] + rb["shift"]
+    rb = tl[1]; t_r = rb["broll"][1] + rb["shift"]
     put("whoosh2", t_r - 0.10, 0.40, "peak"); put("hit", t_r - 0.20, 0.25, "start", 3.0)  # roulette : la bille, puis l'impact du « je rigole »
     for i, g in enumerate(tl[1:], 1):
         p = tl[i - 1]; whip = (p["mode"] == "broll") != (g["mode"] == "broll")

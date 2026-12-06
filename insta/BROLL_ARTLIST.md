@@ -7,8 +7,8 @@ Choisis des plans de nuit, lumière chaude, avec du rouge, du noir et de l'or. P
 
 | Fichier | Moment du Reel | Durée à couvrir | Ce qu'on entend | Recherche Artlist |
 |---|---|---|---|---|
-| `roulette.mp4` | 5,6 → 7,2 s | 1,6 s | « …une partie de roulette. » | `roulette wheel spinning`, `casino roulette close up` |
-| `terrasse.mp4` | 10,3 → 14,0 s | 3,7 s | « J'aimerais que tu trouves un produit viral… » | `laptop cafe night`, `man laptop terrace night` |
+| `roulette.mp4` | 4,9 → 7,2 s | 2,3 s | « …une partie de roulette. » | `roulette wheel spinning`, `casino roulette close up` |
+| `terrasse.mp4` | 9,1 → 14,0 s | 4,9 s | « J'aimerais que tu trouves un produit viral… » | `laptop cafe night`, `man laptop terrace night` |
 | `semelles.mp4` | 14,0 → 17,5 s | 3,5 s | « Les semelles Cocon, ce produit explose… 62 % de marge » | `insoles`, `shoe insole close up`, `sneakers product shot dark` |
 | `laptop.mp4` | 17,5 → 20,8 s | 3,3 s | « Fais-moi un site internet qui va donner aux gens envie de payer » | `typing laptop night`, `ecommerce website laptop` |
 | `site.mp4` | 20,8 → 24,1 s | 3,3 s | « Voilà ton site. Regarde. … le site il est banger » | `scrolling online store`, `website scroll laptop screen` |
