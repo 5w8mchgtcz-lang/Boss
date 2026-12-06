@@ -304,8 +304,7 @@ def render(args):
         if mode == "broll":
             c = clip_frame(args.clips, clipname, t - seg["t0"])
             if c is None:
-                if j not in bg_cache: bg_cache[j] = bokeh_bg(raw[j])
-                im = bg_cache[j]; zz = 1.0 + 0.04 * (j / max(1, seg["n"]))
+                im = bokeh_bg(raw[j]); zz = 1.0 + 0.04 * (j / max(1, seg["n"]))
                 M = cv2.getRotationMatrix2D((PW / 2, PH / 2), 0, zz); im = cv2.warpAffine(im, M, (PW, PH), borderMode=cv2.BORDER_REFLECT)
                 return studio_light(im, None)
             zz = 1.0 + 0.05 * (j / max(1, seg["n"])); M = cv2.getRotationMatrix2D((PW / 2, PH / 2), 0, zz)
@@ -399,6 +398,8 @@ def render(args):
         procs.append(subprocess.Popen(cmd, stdout=subprocess.DEVNULL))
         while sum(p.poll() is None for p in procs) >= jobs: __import__("time").sleep(1)
     for p in procs: p.wait()
+    bad = [i for i, p in enumerate(procs) if p.returncode != 0]
+    if bad: sys.exit(f"plans en échec : {bad} (relancer avec --seg N)")
     lst = f"{args.out}.txt"
     with open(lst, "w") as f:
         for i in range(len(tl)): f.write(f"file '{os.path.abspath(args.out)}.seg{i:02d}.mp4'\n")
