@@ -357,6 +357,54 @@ export async function placeDepositHold(bookingId: number, opts: { silent?: boole
   }
 }
 
+/**
+ * Renouvelle l'empreinte de caution d'une location longue : une empreinte bancaire expire au bout
+ * d'environ 7 jours. On en pose une nouvelle sur la même carte, puis on libère l'ancienne.
+ */
+export async function renewDepositHold(bookingId: number) {
+  const b = await getBooking(bookingId);
+  if (!b || b.deposit_status !== "held") return { ok: false, error: "Pas d'empreinte active." };
+  if (!["confirmed", "picked_up"].includes(b.status)) return { ok: false, error: "La location n'est plus en cours." };
+
+  if (b.demo || isDemo()) {
+    await run("UPDATE bookings SET deposit_held_at = ? WHERE id = ?", [nowIso(), b.id]);
+    await logEvent(b.id, "deposit_renewed", "Empreinte de caution renouvelée (mode démo).");
+    return { ok: true };
+  }
+
+  const stripe = getStripe();
+  try {
+    if (!b.payment_method_id || !b.stripe_customer_id) throw new Error("Aucune carte enregistrée.");
+    const pi = await stripe.paymentIntents.create({
+      amount: b.deposit_cents,
+      currency: "eur",
+      customer: b.stripe_customer_id,
+      payment_method: b.payment_method_id,
+      capture_method: "manual",
+      off_session: true,
+      confirm: true,
+      description: `Caution (empreinte renouvelée) location PS5 ${b.ref}`,
+      metadata: { booking_id: String(b.id), ref: b.ref, kind: "deposit" },
+    });
+    if (pi.status !== "requires_capture") throw new Error(`Statut inattendu : ${pi.status}`);
+    const old = b.deposit_pi_id;
+    await run("UPDATE bookings SET deposit_held_at = ?, deposit_pi_id = ? WHERE id = ?", [nowIso(), pi.id, b.id]);
+    if (old && old !== "demo" && old !== pi.id) {
+      try {
+        await stripe.paymentIntents.cancel(old);
+      } catch {
+        /* l'ancienne empreinte a peut-être déjà expiré */
+      }
+    }
+    await logEvent(b.id, "deposit_renewed", "Empreinte de caution renouvelée automatiquement (location longue).");
+    return { ok: true };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    await logEvent(b.id, "deposit_renew_failed", `Renouvellement de l'empreinte impossible : ${msg}`);
+    return { ok: false, error: msg };
+  }
+}
+
 export async function markDepositHeldFromCheckout(bookingId: number, paymentIntentId: string) {
   await run(
     "UPDATE bookings SET deposit_status = 'held', deposit_held_at = ?, deposit_pi_id = ? WHERE id = ? AND deposit_status != 'held'",
@@ -485,12 +533,28 @@ export async function runScheduledTasks() {
     report.push(`Rappel envoyé : ${b.ref}`);
   }
 
-  // 4. Empreintes qui vont expirer (Stripe : ~7 jours)
+  // 4. Empreintes qui vont expirer (limite bancaire ~7 jours)
   const oldHolds = await all<Booking>(
     `SELECT * FROM bookings WHERE deposit_status = 'held' AND deposit_held_at < ? AND status != 'cancelled'`,
-    [new Date(now - 5.5 * 86400_000).toISOString()],
+    [new Date(now - 5 * 86400_000).toISOString()],
   );
   for (const b of oldHolds) {
+    // Location encore en cours (location longue) : on renouvelle l'empreinte automatiquement.
+    if (["confirmed", "picked_up"].includes(b.status)) {
+      const r = await renewDepositHold(b.id);
+      if (r.ok) {
+        report.push(`Caution renouvelée : ${b.ref}`);
+        continue;
+      }
+      await notify.adminInfo(
+        b,
+        s,
+        `Caution ${b.ref} : renouvellement impossible`,
+        `L'empreinte de caution va expirer (limite bancaire ~7 jours) et la nouvelle empreinte a été refusée (${r.error}). Contacte le client ou encaisse le montant nécessaire depuis l'admin.`,
+      );
+      report.push(`Échec renouvellement caution : ${b.ref}`);
+      continue;
+    }
     await notify.adminInfo(
       b,
       s,

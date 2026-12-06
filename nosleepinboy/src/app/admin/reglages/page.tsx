@@ -54,7 +54,7 @@ export default async function Reglages({ searchParams }: { searchParams: Promise
             <F label="Battement entre 2 locations (h)" name="bufferHours" type="number" step="0.5" value={s.bufferHours} />
             <F label="Délai mini avant retrait (h)" name="minNoticeHours" type="number" step="0.5" value={s.minNoticeHours} />
             <F label="Réservable jusqu'à (jours)" name="maxAdvanceDays" type="number" value={s.maxAdvanceDays} />
-            <F label="Durée max (× 24 h)" name="maxDays" type="number" value={s.maxDays} hint="Max 5 conseillé (empreinte ≈ 7 j)" />
+            <F label="Durée max (× 24 h)" name="maxDays" type="number" value={s.maxDays} hint="0 = sans limite (plafond 90 j). La caution est renouvelée automatiquement tous les 5 jours." />
             <F label="Nombre de consoles" name="units" type="number" value={s.units} />
           </div>
         </Card>

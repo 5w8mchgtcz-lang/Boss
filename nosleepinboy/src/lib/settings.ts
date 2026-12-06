@@ -28,6 +28,7 @@ export type Settings = {
   bufferHours: number;
   minNoticeHours: number;
   maxAdvanceDays: number;
+  /** Durée max en tranches de 24 h ; 0 = sans limite */
   maxDays: number;
   units: number;
   // Caution
@@ -58,14 +59,14 @@ export const DEFAULT_SETTINGS: Settings = {
   tiktok: "",
   weekdayPriceCents: 3000,
   weekendPriceCents: 5000,
-  weekendDays: [6, 7],
+  weekendDays: [5, 6, 7],
   openHour: 12,
   closeHour: 24,
   slotMinutes: 30,
   bufferHours: 2,
   minNoticeHours: 1,
   maxAdvanceDays: 60,
-  maxDays: 3,
+  maxDays: 0, // 0 = pas de durée maximale
   units: 1,
   depositCents: 20000,
   depositAutoHoldDays: 5,
@@ -116,5 +117,11 @@ export async function getPickupPoints(activeOnly = true): Promise<PickupPoint[]>
      ${activeOnly ? "WHERE active = 1" : ""} ORDER BY sort, id`,
   );
 }
+
+/** Plafond technique quand il n'y a « pas de limite » (≈ 3 mois). */
+export const NO_LIMIT_DAYS = 90;
+
+/** Durée maximale réellement acceptée, en tranches de 24 h. */
+export const maxDuration = (s: Settings) => (s.maxDays > 0 ? s.maxDays : NO_LIMIT_DAYS);
 
 export const siteUrl = () => (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");

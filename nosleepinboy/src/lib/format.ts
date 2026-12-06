@@ -51,3 +51,17 @@ export const DEPOSIT_LABELS: Record<string, string> = {
   expired: "Expirée",
   failed: "Échec",
 };
+
+const DAY_NAMES = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+
+/** [1,2,3,4] → « du lundi au jeudi » ; [5,6,7] → « du vendredi au dimanche » ; [6] → « le samedi ». */
+export function dayRange(days: number[]): string {
+  const d = [...days].sort((a, b) => a - b);
+  if (d.length === 0) return "";
+  if (d.length === 1) return `le ${DAY_NAMES[d[0]]}`;
+  const contiguous = d.every((v, i) => i === 0 || v === d[i - 1] + 1);
+  if (contiguous) return `du ${DAY_NAMES[d[0]]} au ${DAY_NAMES[d[d.length - 1]]}`;
+  return `le ${d.slice(0, -1).map((x) => DAY_NAMES[x]).join(", ")} et le ${DAY_NAMES[d[d.length - 1]]}`;
+}
+
+export const weekdayList = (weekendDays: number[]) => [1, 2, 3, 4, 5, 6, 7].filter((d) => !weekendDays.includes(d));

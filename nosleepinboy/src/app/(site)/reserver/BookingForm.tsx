@@ -191,18 +191,41 @@ export function BookingForm({ settings, points, prefill }: Props) {
         <Step n={1} title="Date et heure de retrait" done={!!slot}>
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <span className="mr-1 text-sm text-soft">Durée :</span>
-            {Array.from({ length: settings.maxDays }, (_, i) => i + 1).map((n) => (
+            {[1, 2, 3, 7].filter((n) => n <= settings.maxDays).map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => setDays(n)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition ${
                   days === n ? "bg-lime text-night" : "bg-white/5 text-soft hover:bg-white/10"
                 }`}
               >
-                {n * 24} h
+                {n === 7 ? "1 semaine" : `${n * 24} h`}
               </button>
             ))}
+            <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/5 p-1">
+              <button
+                type="button"
+                onClick={() => setDays((d) => Math.max(1, d - 1))}
+                disabled={days <= 1}
+                className="grid h-9 w-9 place-items-center rounded-full text-lg text-white hover:bg-white/10 disabled:opacity-30"
+                aria-label="Un jour de moins"
+              >
+                −
+              </button>
+              <span className="min-w-[4.5rem] text-center text-sm font-semibold text-white" aria-live="polite">
+                {days} jour{days > 1 ? "s" : ""}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDays((d) => Math.min(settings.maxDays, d + 1))}
+                disabled={days >= settings.maxDays}
+                className="grid h-9 w-9 place-items-center rounded-full text-lg text-white hover:bg-white/10 disabled:opacity-30"
+                aria-label="Un jour de plus"
+              >
+                +
+              </button>
+            </span>
           </div>
 
           <div className="flex items-center justify-between">

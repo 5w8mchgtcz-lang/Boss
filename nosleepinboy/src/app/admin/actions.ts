@@ -162,7 +162,7 @@ export async function saveSettingsAction(formData: FormData) {
   if (bad) redirect(`/admin/reglages?erreur=${encodeURIComponent("Valeur invalide : " + bad[0])}`);
   if (patch.openHour! >= patch.closeHour! || patch.closeHour! > 24) redirect("/admin/reglages?erreur=Horaires%20invalides");
   if (![15, 30, 60].includes(patch.slotMinutes!)) redirect("/admin/reglages?erreur=Pas%20de%20cr%C3%A9neau%20%3A%2015%2C%2030%20ou%2060");
-  if (patch.maxDays! < 1) patch.maxDays = 1;
+  if (!(patch.maxDays! >= 0)) patch.maxDays = 0;
   await saveSettings(patch);
   revalidatePath("/", "layout");
   redirect("/admin/reglages?ok=1");

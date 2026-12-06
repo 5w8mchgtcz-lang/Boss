@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSettings, getPickupPoints } from "@/lib/settings";
+import { getSettings, maxDuration, getPickupPoints } from "@/lib/settings";
 import { currentCustomer } from "@/lib/auth";
 import { BookingForm } from "./BookingForm";
 
@@ -24,7 +24,7 @@ export default async function ReserverPage({ searchParams }: { searchParams: Pro
         )}
         <BookingForm
           settings={{
-            maxDays: s.maxDays,
+            maxDays: maxDuration(s),
             depositCents: s.depositCents,
             weekdayPriceCents: s.weekdayPriceCents,
             weekendPriceCents: s.weekendPriceCents,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Visual } from "@/components/Visual";
-import { euros } from "@/lib/format";
+import { euros, dayRange, weekdayList } from "@/lib/format";
 import type { Settings } from "@/lib/settings";
 
 const Arrow = () => (
@@ -73,11 +73,11 @@ export function OfferCards({ s }: { s: Settings }) {
           <div className="flex gap-6 font-grotesk">
             <p>
               <span className="text-[1.35rem] font-bold text-white">{euros(s.weekdayPriceCents)}</span>
-              <span className="block text-[13px] text-muted">en semaine</span>
+              <span className="block text-[13px] text-muted">{dayRange(weekdayList(s.weekendDays))}</span>
             </p>
             <p>
               <span className="text-[1.35rem] font-bold text-lime">{euros(s.weekendPriceCents)}</span>
-              <span className="block text-[13px] text-muted">le week-end</span>
+              <span className="block text-[13px] text-muted">{dayRange(s.weekendDays)}</span>
             </p>
           </div>
           <Arrow />

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
-import { euros } from "@/lib/format";
+import { euros, dayRange, weekdayList } from "@/lib/format";
 import { Visual } from "@/components/Visual";
 
 export const dynamic = "force-dynamic";
 
-const DAY_NAMES = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
 /** Couleurs des tuiles de jeux : chaque jeu a son néon. */
 const TILE = [
@@ -29,9 +28,8 @@ function SectionTitle({ kicker, children }: { kicker: string; children: React.Re
 export default async function Home() {
   const s = await getSettings();
   const minPrice = Math.min(s.weekdayPriceCents, s.weekendPriceCents);
-  const weekendLabel = s.weekendDays.map((d) => DAY_NAMES[d]).join(" et ");
-  const weekDays = [1, 2, 3, 4, 5, 6, 7].filter((d) => !s.weekendDays.includes(d));
-  const weekLabel = weekDays.length === 5 && weekDays[0] === 1 ? "du lundi au vendredi" : `le ${weekDays.map((d) => DAY_NAMES[d]).join(", ")}`;
+  const weekendLabel = dayRange(s.weekendDays);
+  const weekLabel = dayRange(weekdayList(s.weekendDays));
   const close = s.closeHour === 24 ? "minuit" : `${s.closeHour} h`;
 
   const steps = [
@@ -180,14 +178,14 @@ export default async function Home() {
           <SectionTitle kicker="Les prix">Un prix par 24 h. <em>Rien de caché.</em></SectionTitle>
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             <div className="card rounded-[24px] p-7">
-              <p className="font-grotesk text-[1rem] font-semibold text-soft">En semaine</p>
+              <p className="font-grotesk text-[1rem] font-semibold text-soft">Semaine</p>
               <p className="font-display mt-3 text-[3.2rem] leading-none">{euros(s.weekdayPriceCents)}</p>
               <p className="mt-3 text-[0.95rem] text-muted">les 24 h, retrait {weekLabel}</p>
             </div>
             <div className="glow rounded-[24px] bg-ink p-7">
               <p className="font-grotesk text-[1rem] font-semibold text-lime">Le week-end</p>
               <p className="font-display mt-3 text-[3.2rem] leading-none">{euros(s.weekendPriceCents)}</p>
-              <p className="mt-3 text-[0.95rem] text-muted">les 24 h, retrait le {weekendLabel}</p>
+              <p className="mt-3 text-[0.95rem] text-muted">les 24 h, retrait {weekendLabel}</p>
             </div>
             <div className="card rounded-[24px] p-7">
               <p className="font-grotesk text-[1rem] font-semibold text-soft">Caution</p>
@@ -212,7 +210,9 @@ export default async function Home() {
               </p>
             </div>
           </div>
-          <p className="mt-6 text-[0.95rem] text-muted">Tu peux louer jusqu'à {s.maxDays} × 24 h d'affilée.</p>
+          <p className="mt-6 text-[0.95rem] text-muted">
+            {s.maxDays > 0 ? `Tu peux louer jusqu'à ${s.maxDays} × 24 h d'affilée.` : "Pas de durée maximale : garde la console autant de jours que tu veux, chaque tranche de 24 h est comptée au tarif de son jour."}
+          </p>
         </div>
       </section>
 

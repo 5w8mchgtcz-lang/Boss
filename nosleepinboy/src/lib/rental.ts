@@ -2,7 +2,7 @@ import "server-only";
 import { DateTime } from "luxon";
 import { all } from "./db";
 import { ZONE } from "./format";
-import type { Settings } from "./settings";
+import { maxDuration, type Settings } from "./settings";
 
 export type Interval = { start: number; end: number; kind: "booking" | "block"; id: number };
 
@@ -104,8 +104,8 @@ export async function monthAvailability(month: string, days: number, s: Settings
 export async function checkAvailability(startIso: string, days: number, s: Settings, excludeBookingId?: number) {
   const start = DateTime.fromISO(startIso, { zone: "utc" }).setZone(ZONE);
   if (!start.isValid) return { ok: false as const, reason: "Date invalide." };
-  if (!Number.isInteger(days) || days < 1 || days > s.maxDays) {
-    return { ok: false as const, reason: `Durée invalide (1 à ${s.maxDays} jours).` };
+  if (!Number.isInteger(days) || days < 1 || days > maxDuration(s)) {
+    return { ok: false as const, reason: `Durée invalide (1 à ${maxDuration(s)} jours).` };
   }
   if (!isValidSlot(start, s)) return { ok: false as const, reason: "Ce créneau n'existe pas." };
   const now = DateTime.now();

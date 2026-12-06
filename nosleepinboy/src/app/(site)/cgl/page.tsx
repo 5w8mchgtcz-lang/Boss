@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getSettings } from "@/lib/settings";
-import { euros } from "@/lib/format";
+import { euros, dayRange, weekdayList } from "@/lib/format";
 import { LegalPage, V } from "@/components/Legal";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export default async function CGL() {
 
       <h2>2. Réservation et prix</h2>
       <ul>
-        <li>La location est facturée par tranche de 24 heures : {euros(s.weekdayPriceCents)} en semaine et {euros(s.weekendPriceCents)} le week-end, selon le jour du retrait. Les prix sont indiqués TTC ({s.vatMention}).</li>
+        <li>La location est facturée par tranche de 24 heures : {euros(s.weekdayPriceCents)} {dayRange(weekdayList(s.weekendDays))} et {euros(s.weekendPriceCents)} {dayRange(s.weekendDays)}, selon le jour où commence chaque tranche de 24 heures. Il n'y a pas de durée maximale de location. Les prix sont indiqués TTC ({s.vatMention}).</li>
         <li>La réservation n'est ferme qu'après paiement intégral en ligne par carte bancaire. Une facture est envoyée par email.</li>
         <li>Le créneau est bloqué 30 minutes pendant le paiement ; au-delà, il est remis en vente.</li>
       </ul>
