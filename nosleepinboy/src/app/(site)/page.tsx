@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
-import { Mark } from "@/components/Logo";
+import { Avatar } from "@/components/Logo";
 import { OfferCards } from "@/components/OfferCards";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +12,7 @@ export default async function Home() {
     <section className="halo">
       <div className="mx-auto max-w-[620px] px-4 pb-16 pt-10 sm:pt-14">
         <header className="mb-8 flex flex-col items-center gap-3 text-center">
-          {/* Emplacement de la photo de profil (avatar néon) */}
-          <Mark className="h-20 w-20 drop-shadow-[0_0_28px_rgba(255,63,180,.55)]" />
+          <Avatar className="h-24 w-24" />
           <h1 className="font-display text-[1.9rem] sm:text-[2.4rem]">nosleepinboy</h1>
           {s.instagram && (
             <a href={s.instagram} target="_blank" rel="noreferrer" className="font-grotesk text-[1rem] text-soft hover:text-lime">

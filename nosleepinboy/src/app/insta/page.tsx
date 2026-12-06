@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Mark } from "@/components/Logo";
+import { Avatar } from "@/components/Logo";
 import { Visual } from "@/components/Visual";
 import { OfferCards } from "@/components/OfferCards";
 import { getSettings } from "@/lib/settings";
@@ -26,8 +26,7 @@ export default async function InstaPage() {
     >
       <div className="mx-auto flex max-w-[460px] flex-col gap-5">
         <header className="flex flex-col items-center gap-3 pb-2 text-center">
-          {/* Emplacement de la photo de profil (avatar néon) */}
-          <Mark className="h-16 w-16 drop-shadow-[0_0_24px_rgba(255,63,180,.55)]" />
+          <Avatar className="h-20 w-20" />
           <a href={s.instagram} className="font-display text-[1.35rem] font-bold text-white hover:text-lime">
             @{handle}
           </a>

@@ -36,3 +36,23 @@ export function Logo({ className = "", size = "md" }: { className?: string; size
     </Link>
   );
 }
+
+/**
+ * Photo de profil : public/visuels/profil.jpg, cerclée de néon.
+ * Tant que la photo manque, on voit le soleil du logo.
+ */
+export function Avatar({ className = "h-20 w-20" }: { className?: string }) {
+  return (
+    <span className={`relative block shrink-0 rounded-full p-[3px] shadow-[0_0_28px_rgba(255,63,180,.5)] [background:linear-gradient(135deg,#33f0ff,#ff3fb4_55%,#ff9e3d)] ${className}`}>
+      <span className="relative block h-full w-full overflow-hidden rounded-full bg-night">
+        <Mark className="absolute inset-0 h-full w-full" />
+        <span
+          role="img"
+          aria-label="Photo de profil de nosleepinboy"
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url(/visuels/profil.jpg)" }}
+        />
+      </span>
+    </span>
+  );
+}

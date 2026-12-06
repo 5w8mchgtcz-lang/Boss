@@ -1,0 +1,9 @@
+Images du site (JPG, environ 1600 px de large). Tant qu'un fichier manque, un dégradé néon s'affiche à sa place.
+
+profil.jpg    photo de profil (carrée), en haut de l'accueil et de la page Insta
+business.jpg  fond de la case « Lance ton business en 24 h » (4:3)
+console.jpg   fond de la case « Loue la PS5 » et du haut de la page /location (16:9)
+manette.jpg   section « Le pack » de /location (carrée)
+remise.jpg    section « Comment ça marche » de /location (4:3)
+salon.jpg     section « Ce soir, c'est toi qui tiens la manette » de /location (16:9)
+ville.jpg     fond de la page Insta (vertical 9:16)
