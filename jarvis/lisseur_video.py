@@ -37,10 +37,10 @@ def life(t, t0, t1, fin=0.35, fout=0.30): return clip01((t - t0) / fin) * clip01
 
 # ------------------------------------------------------------------------------------------------ calendrier (secondes)
 T_LISS = (4.20, 7.45)
-T_CLAUDE = (8.00, 12.20)       # le prompt reste à l'écran jusqu'au flash : c'est LUI qu'on capture
+T_CLAUDE = (8.00, 12.90)       # le prompt reste à l'écran jusqu'au flash : c'est LUI qu'on capture
 T_RING1 = 11.00; FLASH1 = T_RING1 + 1.10        # effet CAPTURE : 1,1 s, flash à la fin
 T_CROWD = (13.00, 16.70)
-T_PROMPT = (17.00, 22.40)
+T_PROMPT = (17.00, 23.10)
 T_RING2 = 21.20; FLASH2 = T_RING2 + 1.10
 T_SOCIAL = (23.20, 29.30)
 T_VIRAL = 29.55
@@ -493,9 +493,9 @@ def capture_fx(canvas, tau, t, seed):
 
 
 # ------------------------------------------------------------------------------------------------ légendes : une étape = une phrase très simple
-CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.90, "2", "COLLE CE PROMPT DANS CLAUDE"), (10.90, 12.10, "3", "CAPTURE D'ÉCRAN DU PROMPT"),
+CAPS = [(4.35, 7.35, "1", "UN PRODUIT QUI SE VEND"), (8.10, 10.90, "2", "COLLE CE PROMPT DANS CLAUDE"), (10.90, 12.85, "3", "CAPTURE D'ÉCRAN DU PROMPT"),
         (13.10, 16.60, "4", "ET TES CLIENTS ACHÈTENT"), (17.10, 18.95, "5", "COPIE CE PROMPT"), (18.95, 20.95, "5", "COLLE-LE DANS CLAUDE"),
-        (20.95, 22.30, "6", "CAPTURE D'ÉCRAN DU PROMPT"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
+        (20.95, 23.10, "6", "CAPTURE D'ÉCRAN DU PROMPT"), (23.30, 29.20, "7", "TA VIDÉO DEVIENT VIRALE")]
 _CT = {}
 
 
