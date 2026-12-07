@@ -131,7 +131,7 @@ footer{{color:var(--mut);font-size:14px}}
 </style></head><body>
 <header class="band">
   <p class="date">Veille Reels · {jour}</p>
-  <h1>{sum(r["code"] in F for r in reels)} Reel{"s" if sum(r["code"] in F for r in reels) > 1 else ""} viral{"aux" if sum(r["code"] in F for r in reels) > 1 else ""} à refaire aujourd'hui</h1>
+  <h1>{sum(r["code"] in F for r in reels)} {"Reels viraux" if sum(r["code"] in F for r in reels) > 1 else "Reel viral"} à refaire aujourd'hui</h1>
   <p class="intro">Tutos sur Claude et les outils d'IA, conseils de motivation : de vraies personnes, aucune vidéo générée par IA. Publiés depuis moins de {R["fenetre_jours"]} jours, plus de {nb(R["seuil_likes"])} j'aime. Pour chacun : le sujet, le hook, le scénario et l'appel à l'action.</p>
 </header>
 <main class="band">{fiches or "<p>Aucun Reel décortiqué aujourd'hui.</p>"}</main>
