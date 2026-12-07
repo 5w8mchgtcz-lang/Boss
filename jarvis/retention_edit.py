@@ -18,6 +18,10 @@ sw, sh = int(cap.get(3)), int(cap.get(4))
 words = json.load(open(WK + "/words.json"))                              # instants où un nouveau mot s'affiche
 births = [1.93, 6.37, 13.03, 19.63, 20.73, 21.97, 23.10, 24.00, 25.03, 33.10, 34.03, 35.33, 37.03, 39.27, 41.07, 43.83, 44.97, 47.37]  # overlays qui naissent
 snap = sorted(set(words + births))
+# --- suivi de la tête (cheveux + visage, segmentation) : valeurs aberrantes remplacées par interpolation, puis lissage
+_h = json.load(open(WK + "/head.json")); _a = np.array([x if x else [np.nan] * 5 for x in _h]); _ok = ~(np.isnan(_a[:, 4]) | (_a[:, 4] < 0.35 * np.nanmedian(_a[:, 4])))
+_ix = np.arange(len(_a)); _k = np.exp(-0.5 * (np.arange(-30, 31) / 10.0) ** 2); _k /= _k.sum()
+HEAD = np.stack([np.convolve(np.pad(np.interp(_ix, _ix[_ok], _a[_ok, c]), 30, mode="edge"), _k, "valid") for c in (0, 1)], 1)
 
 # --- plans : coupes toutes les ~2 s, calées sur un mot/overlay proche
 cuts = [0.0]
@@ -29,13 +33,15 @@ cuts.append(DUR)
 
 # --- cadrage de chaque plan : (zoom, position horizontale 0=gauche 1=droite, dérive de zoom pendant le plan)
 OVL = [(6.2, 27.0), (32.4, 48.2)]                                          # zones où les overlays occupent l'écran : zoom plus doux, cadre centré
-PAT = [(1.17, 0.30, 0.05), (1.00, 0.50, 0.04), (1.13, 0.72, 0.05), (1.19, 0.38, 0.04), (1.06, 0.55, 0.05), (1.15, 0.62, 0.04)]
+PAT = [(1.65, 1.0, 0.05), (1.35, 0.8, 0.04), (1.55, 1.0, 0.05), (1.15, 0.5, 0.04), (1.45, 0.9, 0.05), (1.30, 0.7, 0.04)]     # (zoom, poids de la tête dans le cadrage 0..1, dérive) : gros plans visage / plans moyens / plans plus larges
 shots = []
 for k in range(len(cuts) - 1):
     a, b = cuts[k], cuts[k + 1]; z, ax, dr = PAT[k % len(PAT)]
-    if any(o0 <= (a + b) / 2 <= o1 for o0, o1 in OVL): z = min(z, 1.09); ax = 0.5 + (ax - 0.5) * 0.3
+    if any(o0 <= (a + b) / 2 <= o1 for o0, o1 in OVL): z = min(z, 1.2); ax = min(ax, 0.5)
     shots.append((a, b, z, ax, dr))
-shots[0] = (shots[0][0], shots[0][1], 1.19, 0.30, 0.05)                    # accroche : on démarre serré, visage et main
+for k_, (a_, b_, z_, ax_, dr_) in enumerate(shots):                       # titre final « PROTOCOLE » : plan large pour qu'il reste entier
+    if (a_ + b_) / 2 >= 53.0: shots[k_] = (a_, b_, 1.02, 0.5, 0.0)
+shots[0] = (shots[0][0], shots[0][1], 1.6, 1.0, 0.05)                      # accroche : on démarre serré sur le visage
 print(len(shots), "plans :", [round(s[0], 1) for s in shots])
 
 
@@ -55,7 +61,9 @@ for i in range(NF):
     t = i / FPS; a, b, z, ax, dr = frame_at(t); u = t - a
     zz = z + dr * u / max(0.5, b - a) + (0.07 * np.exp(-u / 0.04) if a > 0 else 0.0)   # « punch » : le plan arrive un peu trop gros puis se pose en ~0,12 s (0,2 s plus vite qu'avant)
     cw, ch = sw / zz, sh / zz
-    x0 = float(np.clip(ax * (sw - cw), 0, sw - cw)); y0 = float(np.clip(0.0 * (sh - ch) + 0.02 * sh, 0, sh - ch))     # haut du cadre conservé (overlays, titre final)
+    hx, hy = HEAD[min(i, len(HEAD) - 1)]; ovl = any(o0 <= (a + b) / 2 <= o1 for o0, o1 in OVL) or (a + b) / 2 >= 53.0
+    x0 = float(np.clip((0.5 + (hx - 0.5) * ax) * sw - cw / 2, 0, sw - cw))                                            # le cadre se centre sur la tête (poids ax)
+    y0 = float(np.clip((0.02 if ovl else hy - 0.40 / zz) * sh, 0, sh - ch))                                           # overlays à l'écran : haut du cadre conservé ; sinon la tête reste au tiers haut
     M = np.array([[W / cw, 0, -x0 * W / cw], [0, H / ch, -y0 * H / ch]], np.float32)
     g = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
     bl = cv2.GaussianBlur(g, (0, 0), 1.6); g = cv2.addWeighted(g, 1.35, bl, -0.35, 0)
