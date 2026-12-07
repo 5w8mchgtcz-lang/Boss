@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Montage dynamique « rétention » d'une vidéo existante, SANS rien changer d'autre : mêmes images, mêmes sous-titres, mêmes overlays,
+même voix/son d'origine, même durée. Seuls ajouts : changements de cadrage (zoom d'impact + dérive lente) calés sur les mots/overlays,
+et petits bruitages discrets (volume moyen-faible) posés sur chaque changement de plan.
+usage : python retention_edit.py source.mov sortie.mp4"""
+import json, subprocess, sys, os
+import cv2, numpy as np
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+SP = "/tmp/claude-0/-home-user-Boss/a2f2678e-1913-595a-b01c-b13ddd7063d2/scratchpad"
+WK = SP + "/ret"; SR = 44100
+W, H = 1080, 1920
+cap = cv2.VideoCapture(SRC)
+DUR = float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0", SRC], capture_output=True, text=True).stdout)   # le conteneur annonce une durée fausse : on prend celle du flux vidéo
+NF = int(round(DUR * 30)); FPS = NF / DUR
+sw, sh = int(cap.get(3)), int(cap.get(4))
+
+words = json.load(open(WK + "/words.json"))                              # instants où un nouveau mot s'affiche
+births = [1.93, 6.37, 13.03, 19.63, 20.73, 21.97, 23.10, 24.00, 25.03, 33.10, 34.03, 35.33, 37.03, 39.27, 41.07, 43.83, 44.97, 47.37]  # overlays qui naissent
+snap = sorted(set(words + births))
+
+# --- plans : coupes toutes les ~2 s, calées sur un mot/overlay proche
+cuts = [0.0]
+while cuts[-1] < DUR - 2.2:
+    lo, hi = cuts[-1] + 1.5, cuts[-1] + 2.7
+    c = [x for x in snap if lo <= x <= hi]
+    cuts.append(round(min(c, key=lambda x: abs(x - (cuts[-1] + 2.0))) if c else cuts[-1] + 2.1, 2))
+cuts.append(DUR)
+
+# --- cadrage de chaque plan : (zoom, position horizontale 0=gauche 1=droite, dérive de zoom pendant le plan)
+OVL = [(6.2, 27.0), (32.4, 48.2)]                                          # zones où les overlays occupent l'écran : zoom plus doux, cadre centré
+PAT = [(1.17, 0.30, 0.05), (1.00, 0.50, 0.04), (1.13, 0.72, 0.05), (1.19, 0.38, 0.04), (1.06, 0.55, 0.05), (1.15, 0.62, 0.04)]
+shots = []
+for k in range(len(cuts) - 1):
+    a, b = cuts[k], cuts[k + 1]; z, ax, dr = PAT[k % len(PAT)]
+    if any(o0 <= (a + b) / 2 <= o1 for o0, o1 in OVL): z = min(z, 1.09); ax = 0.5 + (ax - 0.5) * 0.3
+    shots.append((a, b, z, ax, dr))
+shots[0] = (shots[0][0], shots[0][1], 1.19, 0.30, 0.05)                    # accroche : on démarre serré, visage et main
+print(len(shots), "plans :", [round(s[0], 1) for s in shots])
+
+
+def frame_at(t):
+    for a, b, z, ax, dr in shots:
+        if a <= t < b + 1e-6: return a, b, z, ax, dr
+    return shots[-1]
+
+
+# --- rendu image (recadrage + mise à l'échelle 1080×1920, léger accent de netteté)
+tmp = OUT + ".v.mp4"
+enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "13", "-pix_fmt", "yuv420p", "-an", tmp], stdin=subprocess.PIPE)
+prev_shot = None
+for i in range(NF):
+    ok, f = cap.read()
+    if not ok: break
+    t = i / FPS; a, b, z, ax, dr = frame_at(t); u = t - a
+    zz = z + dr * u / max(0.5, b - a) + (0.07 * np.exp(-u / 0.10) if a > 0 else 0.0)   # « punch » : le plan arrive un peu trop gros puis se pose
+    cw, ch = sw / zz, sh / zz
+    x0 = float(np.clip(ax * (sw - cw), 0, sw - cw)); y0 = float(np.clip(0.0 * (sh - ch) + 0.02 * sh, 0, sh - ch))     # haut du cadre conservé (overlays, titre final)
+    M = np.array([[W / cw, 0, -x0 * W / cw], [0, H / ch, -y0 * H / ch]], np.float32)
+    g = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+    bl = cv2.GaussianBlur(g, (0, 0), 1.6); g = cv2.addWeighted(g, 1.35, bl, -0.35, 0)
+    enc.stdin.write(g.tobytes())
+enc.stdin.close(); enc.wait()
+
+# --- bruitages : discrets (crête vers -20 dBFS), calés sur les changements de plan et les overlays qui naissent
+SFX = SP + "/sfx2"
+
+
+def load(path):
+    return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).copy()
+
+
+def L(name, thr=0.04):
+    a = load(f"{SFX}/{name}.mp3"); m = np.abs(a).max(); i = int(np.argmax(np.abs(a).max(1) > thr * m)); a = a[i:]; return a / max(1e-6, np.abs(a).max())
+
+
+orig = load(SRC)
+y = np.zeros((int(DUR * SR) + SR, 2), np.float32)
+
+
+def put(S, t, db, cap_s=None):
+    s = S[:int(cap_s * SR)].copy() if cap_s else S.copy()
+    if cap_s: n = int(0.04 * SR); s[-n:] *= np.linspace(1, 0, n)[:, None]
+    i = int(round(max(0, t) * SR)); j = min(len(y), i + len(s)); y[i:j] += s[:j - i] * 10 ** (db / 20)
+
+
+def peak(S): return int(np.argmax(np.abs(S).max(1))) / SR
+
+
+WL, W1, W2, WT, BUB, GLS, CLK, BOOM = (L(n) for n in ("whoosh_light", "whoosh_s1", "whoosh_s2", "whoosh_tech", "ui_bubble", "ui_glass", "click", "boom"))
+wh = [WL, W1, WL, WT]
+for k, (a, b, z, ax, dr) in enumerate(shots):
+    if k == 0: continue
+    S = wh[k % len(wh)]; put(S, a - min(peak(S), 0.20) + 0.03, -20, 0.55)                     # whoosh court qui finit sur la coupe
+    put(CLK, a, -27, 0.12)
+for t0 in births: put(BUB, t0, -25, 0.6)                                                      # petit pop à chaque nouvel overlay
+put(BOOM, DUR - 2.6, -26, 0.9)                                                                 # léger impact sur le titre final
+y = y[:len(orig)]
+sfx_path = OUT + ".sfx.wav"
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", sfx_path], input=np.clip(y, -1, 1).tobytes(), check=True)
+# son d'origine inchangé + bruitages
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", SRC, "-i", sfx_path, "-filter_complex", "[1:a][2:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=disabled[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], check=True)
+os.remove(tmp); os.remove(sfx_path)
+print("->", OUT)
