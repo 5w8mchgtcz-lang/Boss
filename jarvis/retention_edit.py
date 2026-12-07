@@ -53,7 +53,7 @@ for i in range(NF):
     ok, f = cap.read()
     if not ok: break
     t = i / FPS; a, b, z, ax, dr = frame_at(t); u = t - a
-    zz = z + dr * u / max(0.5, b - a) + (0.07 * np.exp(-u / 0.10) if a > 0 else 0.0)   # « punch » : le plan arrive un peu trop gros puis se pose
+    zz = z + dr * u / max(0.5, b - a) + (0.07 * np.exp(-u / 0.04) if a > 0 else 0.0)   # « punch » : le plan arrive un peu trop gros puis se pose en ~0,12 s (0,2 s plus vite qu'avant)
     cw, ch = sw / zz, sh / zz
     x0 = float(np.clip(ax * (sw - cw), 0, sw - cw)); y0 = float(np.clip(0.0 * (sh - ch) + 0.02 * sh, 0, sh - ch))     # haut du cadre conservé (overlays, titre final)
     M = np.array([[W / cw, 0, -x0 * W / cw], [0, H / ch, -y0 * H / ch]], np.float32)
@@ -88,10 +88,12 @@ def peak(S): return int(np.argmax(np.abs(S).max(1))) / SR
 
 
 WL, W1, W2, WT, BUB, GLS, CLK, BOOM = (L(n) for n in ("whoosh_light", "whoosh_s1", "whoosh_s2", "whoosh_tech", "ui_bubble", "ui_glass", "click", "boom"))
-wh = [WL, W1, WL, WT]
+# swish de transition, calé sur une vidéo Instagram à 55 k j'aime : coupe franche, montée ~0,14 s avant la coupe, crête sur la coupe, queue ~0,23 s (0,37 s au total)
+pk_ = int(peak(WT) * SR); SW = WT[max(0, pk_ - int(0.14 * SR)):pk_ + int(0.23 * SR)].copy();
+n_in, n_out = int(0.012 * SR), int(0.09 * SR); SW[:n_in] *= np.linspace(0, 1, n_in)[:, None]; SW[-n_out:] *= np.linspace(1, 0, n_out)[:, None]
 for k, (a, b, z, ax, dr) in enumerate(shots):
     if k == 0: continue
-    S = wh[k % len(wh)]; put(S, a - min(peak(S), 0.20) + 0.03, -20, 0.55)                     # whoosh court qui finit sur la coupe
+    put(SW, a - 0.14, -18)                                                                   # swish : crête pile sur la coupe
     put(CLK, a, -27, 0.12)
 for t0 in births: put(BUB, t0, -25, 0.6)                                                      # petit pop à chaque nouvel overlay
 put(BOOM, DUR - 2.6, -26, 0.9)                                                                 # léger impact sur le titre final
