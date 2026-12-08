@@ -18,6 +18,10 @@ STYLES = {
  "rose": dict(f=SERIF_I, size=136, minsz=80, lower=True, track=0, txt=(255, 226, 238), key=(255, 112, 176), stroke=4, strokec=(130, 20, 78),
               shadow=(120, 16, 70, 170), glow=(255, 105, 175, 95), card=(255, 255, 255, 245), accent=(255, 92, 160), ink=(98, 22, 62),
               cardf=SERIF_I, big=SERIF_I, bigc=(255, 214, 232), tint=(255, 150, 190), tintk=.13, lift=10, sat=.95, bloom=.26),
+ # ciel : charte nuage — blanc + bleu ciel, halo bleuté
+ "ciel": dict(f=SERIF_I, size=136, minsz=80, lower=True, track=0, txt=(255, 255, 255), key=(168, 210, 255), stroke=4, strokec=(38, 70, 128),
+              shadow=(30, 60, 120, 170), glow=(150, 200, 255, 120), card=(255, 255, 255, 245), accent=(96, 160, 245), ink=(36, 66, 120),
+              cardf=SERIF_I, big=SERIF_I, bigc=(240, 248, 255), tint=(190, 220, 255), tintk=.14, lift=12, sat=.92, bloom=.34),
  # pop : texte rose vif, contour blanc, esprit sticker girly
  "pop": dict(f=SERIF_I, size=140, minsz=84, lower=True, track=0, txt=(255, 84, 156), key=(255, 255, 255), stroke=8, strokec=(255, 255, 255),
              keystroke=(255, 70, 150), shadow=(255, 90, 160, 130), glow=None, card=(255, 255, 255, 250), accent=(255, 84, 156), ink=(160, 20, 90),
@@ -205,7 +209,7 @@ def cta_img():
     L1 = os.environ.get("CTA_L1", "-10 % avec BIENVENUE10"); L2 = os.environ.get("CTA_L2", "Pack 3 paires : 10,97 €/paire + livraison offerte")
     f1 = font(fit(L1, 800, 90 if STY["cardf"] == SERIF_I else 76, 30, STY["cardf"]), STY["cardf"]); f2 = font(fit(L2, 860, 66, 30, SERIF_I), SERIF_I)
     d.text((490, 125), L1, font=f1, fill=STY["ink"] + (255,), anchor="mm")
-    d.text((490, 235), L2, font=f2, fill=(120, 40, 85, 255), anchor="mm")
+    d.text((490, 235), L2, font=f2, fill=(STY["ink"] + (255,)), anchor="mm")
     if os.environ.get("CTA_ARROW", "1") == "1": d.polygon([(450, 345), (530, 345), (490, 405)], fill=STY["accent"] + (255,))
     sh = Image.new("RGBA", lay.size, (0, 0, 0, 0)); sh.paste(STY["shadow"][:3] + (110,), (0, 12), lay.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(14))
     sh.alpha_composite(lay); CTA = np.array(sh); return CTA
