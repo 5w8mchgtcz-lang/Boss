@@ -29,7 +29,7 @@ T = json.load(open(TJ)); EV = T["events"]; CH = T["chunks"]; SH = T["shots"]; CU
 NF = int(round(T["total"] * FPS))
 FB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"; FM = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 YEL = (255, 222, 0)
-CAPY = int(os.environ.get('CAPY', 1390)); CARDY = int(os.environ.get('CARDY', 300)); CTAY = int(os.environ.get('CTAY', 1020))   # Reels : CAPY=1200 CARDY=420 CTAY=800 (zones sûres)
+CAPY = int(os.environ.get('CAPY', 1060)); CARDY = int(os.environ.get('CARDY', 420)); CTAY = int(os.environ.get('CTAY', 700)); LABY = int(os.environ.get('LABY', 380)); CX = int(os.environ.get('CX', 510)); BIGY = int(os.environ.get('BIGY', 700))   # Reels : CAPY=1200 CARDY=420 CTAY=800 (zones sûres)
 KEY = {"CARTON", "ZÉRO", "FEU", "NUAGE", "MOUSSE", "MÉMOIRE", "RESPIRE", "35", "46", "BASKETS", "TROIS", "10", "97",
        "OFFERTE", "LIEN", "DESSOUS", "AMORTI", "SOUTIEN"}
 def ease_out(x): x = min(max(x, 0), 1); return 1 - (1 - x) ** 3
@@ -93,15 +93,23 @@ def _slices_nop(img, rng, n, mx): return img
 rgb_split = _rgb_nop; slices = _slices_nop                                   # pas de glitch : douceur
 def flash(img, a): return img * (1 - a * .5) + np.array([245, 232, 238], np.float32)[::-1] * a * .5 if a > 0 else img
 def shot_frame(t):
-    for s in SH:
-        if s["t0"] <= t < s["t1"] or s is SH[-1]:
-            u = (t - s["t0"]) / max(1e-3, s["t1"] - s["t0"]); z = s["z0"] + (s["z1"] - s["z0"]) * (u * u * (3 - 2 * u))
+    XF = .22; idx = next((i for i, s in enumerate(SH) if s["t0"] <= t < s["t1"]), len(SH) - 1)
+    a = _shot(t, SH[idx])
+    if idx > 0 and t < SH[idx]["t0"] + XF:
+        u = .5 + (t - SH[idx]["t0"]) / (2 * XF); b = _shot(t, SH[idx - 1]); u = u * u * (3 - 2 * u); return b * (1 - u) + a * u
+    if idx < len(SH) - 1 and t > SH[idx]["t1"] - XF:
+        u = .5 - (SH[idx]["t1"] - t) / (2 * XF); b = _shot(t, SH[idx + 1]); u = u * u * (3 - 2 * u); return a * (1 - u) + b * u
+    return a
+def _shot(t, s):
+    if True:
+        if True:
+            u = (t - s["t0"]) / max(1e-3, s["t1"] - s["t0"]); z = s["z0"] + (s["z1"] - s["z0"]) * (min(1.0, max(0.0, u)) ** 2 * (3 - 2 * min(1.0, max(0.0, u))))
             if s["clip"].startswith("il/"): f = still(s["clip"], s.get("fit", 0))
             elif "+" in s["clip"]:                                                  # écran partagé : gauche + droite
-                a, b = s["clip"].split("+"); tl = s["cin"] + (t - s["t0"]) * s.get("spd", 1.0)
+                a, b = s["clip"].split("+"); tl = max(0, s["cin"] + (t - s["t0"]) * s.get("spd", 1.0))
                 fa, fb = clip_frame(a, tl), clip_frame(b, s.get("cin2", s["cin"]) + (t - s["t0"]) * s.get("spd", 1.0))
                 f = np.concatenate([fa[:, 270:810], fb[:, 270:810]], 1); f[:, 537:543] = 255
-            else: f = clip_frame(s["clip"], s["cin"] + (t - s["t0"]) * s.get("spd", 1.0))
+            else: f = clip_frame(s["clip"], max(0.0, s["cin"] + (t - s["t0"]) * s.get("spd", 1.0)))
             f = np.clip((f - 128) * 1.06 + 128 + 2, 0, 255)                     # léger punch
             return zoom(f, z)
 # ---------------- textes
@@ -115,7 +123,7 @@ def big_text(text, sz=190):
     if text in TXT: return TXT[text]
     if STY["lower"]: text = text.lower()
     lines = text.split("|"); sz = int(sz * (STY["size"] / 96) * .78) if STY["f"] != FB and STY["big"] != FB else sz
-    sz = min(fit(l, 960, sz, 40, STY["big"]) for l in lines); f = font(sz, STY["big"]); st = STY.get("bigs") and max(8, sz // 9) or max(2, sz // 40)
+    sz = min(fit(l, 760, sz, 40, STY["big"]) for l in lines); f = font(sz, STY["big"]); st = STY.get("bigs") and max(8, sz // 9) or max(2, sz // 40)
     lh = int(sz * 1.12); im = Image.new("RGBA", (W, lh * len(lines) + 80), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for i, l in enumerate(lines):
         d.text((W // 2, 40 + lh * i + lh // 2), l, font=f, fill=STY["bigc"] + (255,), anchor="mm", stroke_width=st, stroke_fill=(STY.get("bigs") or STY["strokec"]) + (255,))
@@ -126,10 +134,11 @@ def cap_img(ci):
     if ci in CAP: return CAP[ci]
     raw = CH[ci]["words"]; words = [w.lstrip("*") for w in raw]; keyflag = [(rw.startswith("*") or w.strip(",.?!'") in KEY) for w, rw in zip(words, raw)]
     if STY["lower"]: words = [w.lower() for w in words]
+    if ci == 0: words[0] = words[0][:1].upper() + words[0][1:]
     trk = STY["track"]; fnt = STY["f"]
     def wlen(f, w): return f.getlength(w) + trk * max(0, len(w) - 1)
     sz = STY["size"]
-    while sz > STY["minsz"] and (sum(wlen(font(sz, fnt), w) for w in words) + font(sz, fnt).getlength(" ") * (len(words) - 1) + trk * 2) > 940: sz -= 2
+    while sz > STY["minsz"] and (sum(wlen(font(sz, fnt), w) for w in words) + font(sz, fnt).getlength(" ") * (len(words) - 1) + trk * 2) > 760: sz -= 2
     f = font(sz, fnt); sp = f.getlength(" ") + trk * 2; stroke = STY["stroke"]
     ws = [wlen(f, w) for w in words]; tw = int(sum(ws) + sp * (len(words) - 1)); pad = 70
     im = Image.new("RGBA", (tw + 2 * pad, int(sz * 1.7)), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = pad
@@ -147,7 +156,7 @@ def cap_img(ci):
     sh = sh.filter(ImageFilter.GaussianBlur(9)); out = Image.new("RGBA", im.size, (0, 0, 0, 0))
     if STY["glow"]: out.alpha_composite(gl.filter(ImageFilter.GaussianBlur(16)))
     out.alpha_composite(sh); out.alpha_composite(im); CAP[ci] = np.array(out); return CAP[ci]
-def draw_caption(img, t):
+def _unused_draw_caption(img, t):
     for i, c in enumerate(CH):
         if c["t0"] <= t < c["t1"]:
             a = cap_img(i); age = t - c["t0"]
@@ -155,11 +164,18 @@ def draw_caption(img, t):
             if abs(s - 1) > .005: a = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
             return paste_rgba(img, a, W // 2, CAPY)
     return img
+def draw_caption(img, t):
+    for i, c in enumerate(CH):
+        if c["t0"] <= t < c["t1"]:
+            a = cap_img(i); age = t - c["t0"]; ex = max(0.0, 1 - (c["t1"] - t) / .25) if c["t1"] - t < .25 else 0.0
+            al = min(1.0, age / .30) * (1 - .6 * ex); a = a.copy(); a[..., 3] = (a[..., 3] * al).astype(np.uint8)
+            return paste_rgba(img, a, CX, CAPY - int(8 * (1 - min(1.0, age / .5))))
+    return img
 CARD = {}
 def check_img(label):
     if label in CARD: return CARD[label]
     label = label.lower() if STY["lower"] else label
-    sz = fit(label, 700, 82 if STY["cardf"] == SERIF_I else 70, 30, STY["cardf"]); f = font(sz, STY["cardf"]); tw = f.getlength(label); cw = int(tw + 200)
+    sz = fit(label, 500, 76 if STY["cardf"] == SERIF_I else 66, 30, STY["cardf"]); f = font(sz, STY["cardf"]); tw = f.getlength(label); cw = int(tw + 200)
     lay = Image.new("RGBA", (cw + 40, 220), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); mid = 110
     d.rounded_rectangle([20, mid - 82, 20 + cw, mid + 82], 82, fill=STY["card"], outline=STY["accent"] + (110,), width=3)
     ccx = 20 + 92; d.ellipse([ccx - 50, mid - 50, ccx + 50, mid + 50], fill=STY["accent"] + (255,))
@@ -168,15 +184,15 @@ def check_img(label):
     sh = Image.new("RGBA", lay.size, (0, 0, 0, 0)); sh.paste(STY["shadow"][:3] + (95,), (0, 8), lay.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(11))
     sh.alpha_composite(lay); CARD[label] = np.array(sh); return CARD[label]
 def check_card(img, label, a):
-    arr = check_img(label); s = 1 + .22 * (1 - ease_out(a / .22)) if a < .22 else 1.0
-    if s != 1.0: arr = cv2.resize(arr, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
-    if a < .08: arr = arr.copy(); arr[..., 3] = (arr[..., 3] * (a / .08)).astype(np.uint8)
-    return paste_rgba(img, arr, W // 2, CARDY)
+    arr = check_img(label); k = min(1.0, a / .35) * min(1.0, (1.6 - a) / .35)
+    arr = arr.copy(); arr[..., 3] = (arr[..., 3] * max(0.0, k)).astype(np.uint8)
+    return paste_rgba(img, arr, CX, CARDY)
 LAB = {}
 def label_img(text):
     if text in LAB: return LAB[text]
     text = text.lower() if STY["lower"] else text
-    f = font(84 if STY["cardf"] == SERIF_I else 66, STY["cardf"]); tw = f.getlength(text); w, h = int(tw + 90), 124
+    if text.startswith("toi après"): text = text[0].upper() + text[1:]
+    f = font(72 if STY["cardf"] == SERIF_I else 58, STY["cardf"]); tw = f.getlength(text); w, h = int(tw + 80), 110
     lay = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.rounded_rectangle([0, 0, w - 1, h - 1], 62, fill=STY["card"][:3] + (240,), outline=STY["accent"] + (120,), width=3); d.text((w // 2, h // 2 + 2), text, font=f, fill=STY["ink"] + (255,), anchor="mm")
     LAB[text] = np.array(lay); return LAB[text]
@@ -187,9 +203,9 @@ def cta_img():
     lay = Image.new("RGBA", (980, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.rounded_rectangle([40, 30, 940, 330], 120, fill=STY["card"][:3] + (248,), outline=STY["accent"] + (130,), width=4)
     L1 = os.environ.get("CTA_L1", "-10 % avec BIENVENUE10"); L2 = os.environ.get("CTA_L2", "Pack 3 paires : 10,97 €/paire + livraison offerte")
-    f1 = font(fit(L1, 800, 90 if STY["cardf"] == SERIF_I else 76, 30, STY["cardf"]), STY["cardf"]); f2 = font(fit(L2, 840, 56, 30, SERIF_I), SERIF_I)
+    f1 = font(fit(L1, 800, 90 if STY["cardf"] == SERIF_I else 76, 30, STY["cardf"]), STY["cardf"]); f2 = font(fit(L2, 860, 66, 30, SERIF_I), SERIF_I)
     d.text((490, 125), L1, font=f1, fill=STY["ink"] + (255,), anchor="mm")
-    d.text((490, 235), L2, font=f2, fill=STY["accent"][:1] and (150, 70, 110, 255), anchor="mm")
+    d.text((490, 235), L2, font=f2, fill=(120, 40, 85, 255), anchor="mm")
     if os.environ.get("CTA_ARROW", "1") == "1": d.polygon([(450, 345), (530, 345), (490, 405)], fill=STY["accent"] + (255,))
     sh = Image.new("RGBA", lay.size, (0, 0, 0, 0)); sh.paste(STY["shadow"][:3] + (110,), (0, 12), lay.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(14))
     sh.alpha_composite(lay); CTA = np.array(sh); return CTA
@@ -213,43 +229,39 @@ def render(fi):
     for e in EV:
         if e["kind"] == "full":
             t0, D = e["t"], e["dur"]
-            if t0 - .13 <= t < t0: full = ("pre", e, (t - (t0 - .13)) / .13)
+            if t0 - .45 <= t < t0: full = ("pre", e, (t - (t0 - .45)) / .45)
             elif t0 <= t < t0 + D: full = ("card", e, t - t0)
-            elif t0 + D <= t < t0 + D + .25: full = ("post", e, t - (t0 + D))
+            elif t0 + D <= t < t0 + D + .5: full = ("post", e, t - (t0 + D))
     if full and full[0] == "pre":
-        u = full[2]; img = rgb_split(zoomblur(img, 1 + .5 * ease_in(u), .06 + .05 * u), 24 * u)
+        u = ease_out(full[2]); img = cv2.GaussianBlur(img, (0, 0), 1 + 7 * u) * (1 - .12 * u)
     elif full and full[0] == "card":
-        age = full[2]; bg = cv2.GaussianBlur(img, (0, 0), 8) * .5 + np.array(STY["shadow"][:3][::-1], np.float32) * .32
-        bg = paste_rgba(bg, big_text(full[1]["text"]), W // 2, 860)
-        img = zoomblur(bg, 1 + .35 * (1 - ease_out(age / .25)), .05 * (1 - ease_out(age / .25)))
-        if age < .2: img = rgb_split(slices(img, rng, 4, 90), 18 * (1 - age / .2))
-        fl = max(0, .85 * (1 - age / .14))
+        age = full[2]; u = min(1.0, age / .5); bg = cv2.GaussianBlur(img, (0, 0), 8) * .5 + np.array(STY["shadow"][:3][::-1], np.float32) * .32
+        bg = bg * u + cv2.GaussianBlur(img, (0, 0), 8) * (1 - u) * .88; tx = paste_rgba(bg.copy(), big_text(full[1]["text"]), CX, BIGY)
+        img = bg * (1 - u) + tx * u
     elif full and full[0] == "post":
-        age = full[2]; img = zoomblur(img, 1 + .25 * (1 - ease_out(age / .25)), .04 * (1 - ease_out(age / .25)))
-        if age < .1: img = rgb_split(slices(img, rng, 5, 100), 16)
+        u = 1 - ease_out(full[2] / .5); img = cv2.GaussianBlur(img, (0, 0), 1 + 7 * u) * (1 - .12 * u)
     else:
         for c in CUTS:                                                          # micro-glitch à chaque coupe
             a = t - c
-            if 0 <= a < .1: img = rgb_split(slices(img, rng, 3, 70), 10 * (1 - a / .1)); fl = max(fl, .12 * (1 - a / .1))
+            pass
         for e in EV:
             a = t - e["t"]
             if e["kind"] == "zoompunch" and 0 <= a < .3: img = zoomblur(img, 1 + .07 * (1 - ease_out(a / .3)), .03)
     for e in EV:
         a = t - e["t"]
-        if e["kind"] == "check" and 0 <= a < 1.15: img = check_card(img, e["label"], a)
+        if e["kind"] == "check" and 0 <= a < 1.6: img = check_card(img, e["label"], a)
     for e in EV:
-        if e["kind"] == "label" and e["t"] <= t < e["t1"]: img = paste_rgba(img, label_img(e["text"]), W // 2, 330)
+        if e["kind"] == "label" and e["t"] <= t < e["t1"]: img = paste_rgba(img, label_img(e["text"]), CX, LABY)
         if e["kind"] == "tag" and e["t"] <= t < e["t1"]: img = paste_rgba(img, label_img(e["text"]), e["x"], e["y"])
         if e["kind"] == "clock" and e["t"] <= t < e["t1"]:
-            u = (t - e["t"]) / (e["t1"] - e["t"]); m = int((e["h0"] + (e["h1"] - e["h0"]) * u ** 1.4) * 60); img = paste_rgba(img, label_img(f"{m // 60:02d}:{m % 60:02d}"), W // 2, 330)
+            u = (t - e["t"]) / (e["t1"] - e["t"]); m = int((e["h0"] + (e["h1"] - e["h0"]) * u ** 1.4) * 60); img = paste_rgba(img, label_img(f"{m // 60:02d}:{m % 60:02d}"), CX, LABY)
         if e["kind"] == "big" and e["t"] <= t < e["t1"]:
             age = t - e["t"]; arr = big_text(e["text"], e.get("sz", 190)); s = (.8 + .3 * ease_out(age / .12)) if age < .12 else (1.1 - .1 * min(1, (age - .12) / .1))
             img = paste_rgba(img, cv2.resize(arr, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR), W // 2, e.get("y", 700))
     cta = [e for e in EV if e["kind"] == "cta"]
     if cta and t >= cta[0]["t"]:
-        a = t - cta[0]["t"]; arr = cta_img(); s = 1 + .25 * (1 - ease_out(a / .25)) if a < .25 else 1 + .015 * math.sin(a * 7)
-        arr = cv2.resize(arr, None, fx=s * 1.12, fy=s * 1.12, interpolation=cv2.INTER_LINEAR); img = paste_rgba(img, arr, W // 2, CTAY)
-        if a < .12: fl = max(fl, .5 * (1 - a / .12))
+        a = t - cta[0]["t"]; arr = cta_img().copy(); arr[..., 3] = (arr[..., 3] * min(1.0, a / .5)).astype(np.uint8)
+        arr = cv2.resize(arr, None, fx=.76, fy=.76, interpolation=cv2.INTER_AREA); img = paste_rgba(img, arr, CX, CTAY)
     if not (full and full[0] == "card"): img = draw_caption(img, t)
     img = flash(img, fl)
     img = grade(img)
