@@ -57,5 +57,25 @@
    "D": "120251672754370167"
   },
   "non_postee": "B (ASMR) : l'utilisateur n'aime pas la version finale"
+ },
+ "relance_2026-12-08": {
+  "campaign": "120251625121530167",
+  "adset_reels": "120251625121540167",
+  "adset_fil": "120251714885560167",
+  "ads": {
+   "nuage_rose_video": "120251714903440167",
+   "nuage_ciel_video": "120251714920990167",
+   "statique_A": "120251714924950167",
+   "statique_D": "120251714995420167"
+  },
+  "paused_old_ads": [
+   "120251628174650167",
+   "120251628178570167",
+   "120251628192190167",
+   "120251672746900167",
+   "120251672753300167",
+   "120251672754370167"
+  ],
+  "ciblage": "femmes 35-54 FR, placements: IG reels + FB reels (video), IG feed + FB feed (statiques)"
  }
 }
