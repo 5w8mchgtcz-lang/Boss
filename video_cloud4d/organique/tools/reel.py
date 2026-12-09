@@ -49,5 +49,10 @@ clips = os.path.join(ORG, "clips")
 subprocess.run([sys.executable, "-I", os.path.join(ROOT, "render_fem.py"), clips, f"{wd}/timing.json", f"{wd}/video.mp4"], check=True, env=env, cwd=ROOT)
 subprocess.run([sys.executable, "-I", os.path.join(ROOT, "audio_douce.py"), wd, os.path.join(ORG, "sons"), f"{wd}/audio.wav"], check=True, cwd=ROOT)
 final = os.path.join(out, S["name"] + ".mp4")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{wd}/video.mp4", "-i", f"{wd}/audio.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
+sp = float(S.get("speed", 1.0))                                              # ex. 1.08 : un peu plus rapide (voix au même ton)
+if sp == 1.0:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{wd}/video.mp4", "-i", f"{wd}/audio.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
+else:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{wd}/video.mp4", "-i", f"{wd}/audio.wav", "-filter_complex", f"[0:v]setpts=PTS/{sp},fps=30[v];[1:a]atempo={sp}[a]", "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
 print("ok", final)
