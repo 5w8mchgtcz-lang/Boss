@@ -30,7 +30,7 @@ music /= (np.abs(music).max() + 1e-9)
 venv = np.sqrt(np.convolve(voice ** 2, np.ones(int(.06 * SR)) / int(.06 * SR), "same"))
 duck = lp(1 - 0.6 * np.clip(venv / 0.08, 0, 1), 6, 1)
 fade = np.minimum(1, np.arange(NS) / (.15 * SR)) * np.minimum(1, (NS - np.arange(NS)) / (.8 * SR))
-mix = voice + music * duck * fade * 0.42
+mix = voice + music * duck * fade * float(__import__('os').environ.get('MUSIC', '0.42'))   # MUSIC=0 : sans musique
 def put(x, t, g, align="peak"):
     sm = np.convolve(np.abs(x), np.ones(int(.02 * SR)) / int(.02 * SR), "same")
     off = int(np.argmax(sm)) if align == "peak" else 0

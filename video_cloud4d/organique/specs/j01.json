@@ -1,11 +1,9 @@
-{"name":"j01","style":"rose","tail":0.8,"lines":[
- {"text":"toi après dix heures debout","clip":"ugc/U1_hook","cin":0,"dur":2.2,"z":[1.0,1.08],"label":"toi après 10 h debout"},
- {"text":"un bout de carton","clip":"ugc/U2_carton","cin":0.6,"dur":2.0,"z":[1.0,1.06],"full":"UN BOUT|DE CARTON"},
- {"text":"zéro amorti au talon","clip":"mu/G2_talon","cin":0,"dur":2.0,"z":[1.0,1.06]},
- {"text":"les pieds en feu le soir","clip":"ugc/U3_massage","cin":1.0,"dur":2.0,"z":[1.0,1.06]},
- {"text":"essaie un nuage","clip":"fem/nuages","cin":0.5,"dur":2.2,"z":[1.0,1.08],"full":"UN NUAGE"},
- {"text":"mousse à mémoire de forme","clip":"ugc/U4_mousse","cin":0.5,"dur":2.0,"z":[1.0,1.06],"check":"MÉMOIRE DE FORME"},
- {"text":"tu les découpes à ta pointure","clip":"mu/S4_ciseaux","cin":0.5,"dur":2.2,"z":[1.0,1.06],"check":"DU 35 AU 46"},
- {"text":"et tu marches léger","clip":"fem/marche","cin":0.4,"dur":2.2,"z":[1.02,1.08]},
- {"text":"abonne-toi @cocooncie","clip":"fem/terrasse","cin":0.3,"dur":2.2,"z":[1.0,1.05]}
+{"name":"j01","style":"rose","music":0,"lines":[
+ {"voice":[0,6],"shots":[["ugc/U1_hook",0.0,1.0,1.08],["ugc/U5_pied",0.0,1.06,1.0]]},
+ {"voice":[17,20],"shots":[["mu/G2_talon",0.0,1.0,1.06]]},
+ {"voice":[26,34],"shots":[["ugc/U3_massage",1.0,1.0,1.06]]},
+ {"voice":[39,45],"shots":[["fem/nuages",0.5,1.0,1.08],["mu/S3_nuage",0.0,1.0,1.05]]},
+ {"voice":[46,56],"shots":[["ugc/U4_mousse",0.5,1.0,1.06],["mu/G4_maille",0.0,1.0,1.05]],"check":"DESSUS RESPIRANT","check_t":2.3},
+ {"voice":[77,91],"shots":[["ugc/U6_basket",1.0,1.0,1.06],["fem/marche",0.4,1.02,1.08]],"check":"DU 35 AU 46","check_t":2.3},
+ {"text":"abonne-toi @cocooncie","dur":2.0,"shots":[["fem/terrasse",0.3,1.0,1.05]]}
 ]}
