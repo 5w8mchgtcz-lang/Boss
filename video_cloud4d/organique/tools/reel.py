@@ -34,6 +34,7 @@ for ln in S["lines"]:
     for k, (clip, cin, z0, z1) in enumerate(sh):
         shots.append(dict(t0=round(t + k * each, 3), t1=round(t + (k + 1) * each, 3), clip=clip, cin=cin, z0=z0, z1=z1, spd=1.0, fit=0))
     if ln.get("check"): events.append(dict(kind="check", t=round(t + ln.get("check_t", .4), 3), label=ln["check"], n=n_check)); n_check += 1
+    if ln.get("cta"): events.append(dict(kind="cta", t=round(t + .3, 3)))                 # carte « -10 % BIENVENUE10 » (pubs uniquement, jamais en organique)
     t += d
 total = round(t + S.get("tail", .8), 3); shots[-1]["t1"] = total
 T = dict(fps=30, total=total, voice_total=total, chunks=chunks, shots=shots, events=events, cuts=[s["t0"] for s in shots[1:]], words=[])

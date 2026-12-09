@@ -1,0 +1,135 @@
+{
+ "name": "j01_pub",
+ "style": "rose",
+ "music": 0,
+ "lines": [
+  {
+   "voice": [
+    0,
+    6
+   ],
+   "shots": [
+    [
+     "ugc/U1_hook",
+     0.0,
+     1.0,
+     1.08
+    ],
+    [
+     "ugc/U5_pied",
+     0.0,
+     1.06,
+     1.0
+    ]
+   ]
+  },
+  {
+   "voice": [
+    17,
+    20
+   ],
+   "shots": [
+    [
+     "mu/G2_talon",
+     0.0,
+     1.0,
+     1.06
+    ]
+   ]
+  },
+  {
+   "voice": [
+    26,
+    34
+   ],
+   "shots": [
+    [
+     "ugc/U3_massage",
+     1.0,
+     1.0,
+     1.06
+    ]
+   ]
+  },
+  {
+   "voice": [
+    39,
+    45
+   ],
+   "shots": [
+    [
+     "fem/nuages",
+     0.5,
+     1.0,
+     1.08
+    ],
+    [
+     "mu/S3_nuage",
+     0.0,
+     1.0,
+     1.05
+    ]
+   ]
+  },
+  {
+   "voice": [
+    46,
+    56
+   ],
+   "shots": [
+    [
+     "ugc/U4_mousse",
+     0.5,
+     1.0,
+     1.06
+    ],
+    [
+     "mu/G4_maille",
+     0.0,
+     1.0,
+     1.05
+    ]
+   ],
+   "check": "DESSUS RESPIRANT",
+   "check_t": 2.3
+  },
+  {
+   "voice": [
+    77,
+    91
+   ],
+   "shots": [
+    [
+     "ugc/U6_basket",
+     1.0,
+     1.0,
+     1.06
+    ],
+    [
+     "fem/marche",
+     0.4,
+     1.02,
+     1.08
+    ]
+   ],
+   "check": "DU 35 AU 44",
+   "check_t": 2.3
+  },
+  {
+   "voice": [
+    104,
+    109
+   ],
+   "shots": [
+    [
+     "fem/terrasse",
+     0.3,
+     1.0,
+     1.05
+    ]
+   ],
+   "cta": true
+  }
+ ],
+ "speed": 1.08
+}

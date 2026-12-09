@@ -10,7 +10,10 @@ CD, TJ, OUT = sys.argv[1:4]
 T = json.load(open(TJ)); EV = T["events"]; CH = T["chunks"]; SH = T["shots"]; CUTS = T["cuts"]
 NF = int(round(T["total"] * FPS))
 FB = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"; FM = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
-YEL = (255, 222, 0)
+def _col(n, d): return tuple(int(x) for x in os.environ[n].split(",")) if os.environ.get(n) else d
+YEL = _col("KEYC", (255, 222, 0))            # couleur des mots clés (variantes : KEYC="255,92,160")
+SUBC = _col("SUBC", (255, 255, 255))         # couleur des sous-titres normaux
+STRC = _col("STRC", (0, 0, 0))               # contour des sous-titres
 CAPY = int(os.environ.get('CAPY', 1390)); CARDY = int(os.environ.get('CARDY', 300)); CTAY = int(os.environ.get('CTAY', 1020))   # Reels : CAPY=1200 CARDY=420 CTAY=800 (zones sûres)
 KEY = {"CARTON", "ZÉRO", "FEU", "NUAGE", "MOUSSE", "MÉMOIRE", "RESPIRE", "35", "46", "BASKETS", "TROIS", "10", "97",
        "OFFERTE", "LIEN", "DESSOUS", "AMORTI", "SOUTIEN"}
@@ -95,7 +98,7 @@ def big_text(text, sz=190):
     lines = text.split("|"); sz = min(fit(l, 960, sz) for l in lines); f = font(sz); st = max(8, sz // 11)
     lh = int(sz * 1.12); im = Image.new("RGBA", (W, lh * len(lines) + 80), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for i, l in enumerate(lines):
-        d.text((W // 2, 40 + lh * i + lh // 2), l, font=f, fill=YEL + (255,), anchor="mm", stroke_width=st, stroke_fill=(0, 0, 0, 255))
+        d.text((W // 2, 40 + lh * i + lh // 2), l, font=f, fill=YEL + (255,), anchor="mm", stroke_width=st, stroke_fill=STRC + (255,))
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.paste((0, 0, 0, 170), (0, 0), im.split()[3]); sh = sh.filter(ImageFilter.GaussianBlur(10))
     sh.alpha_composite(im); TXT[text] = np.array(sh); return TXT[text]
 CAP = {}
@@ -107,9 +110,9 @@ def cap_img(ci):
     im = Image.new("RGBA", (tw + 2 * pad, int(sz * 1.5)), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = pad
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
     for w, wl, rw in zip(words, ws, raw):
-        col = YEL if (rw.startswith("*") or w.strip(",.?!'") in KEY) else (255, 255, 255)
+        col = YEL if (rw.startswith("*") or w.strip(",.?!'") in KEY) else SUBC
         ds.text((x, sz * .2 + 9), w, font=f, fill=(0, 0, 0, 200), stroke_width=stroke)
-        d.text((x, sz * .2), w, font=f, fill=col + (255,), stroke_width=stroke, stroke_fill=(0, 0, 0, 255)); x += wl + sp
+        d.text((x, sz * .2), w, font=f, fill=col + (255,), stroke_width=stroke, stroke_fill=STRC + (255,)); x += wl + sp
     sh = sh.filter(ImageFilter.GaussianBlur(6)); sh.alpha_composite(im); CAP[ci] = np.array(sh); return CAP[ci]
 def draw_caption(img, t):
     for i, c in enumerate(CH):
