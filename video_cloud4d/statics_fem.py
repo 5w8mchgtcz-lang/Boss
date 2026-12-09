@@ -50,7 +50,7 @@ def pill(im, th, text, cx, cy):
     d.text((cx, cy + 2), text, font=f, fill=th["ink"] + (255,), anchor="mm"); im.alpha_composite(lay)
 def build(key, theme, fmt):
     src, fx, fy, lines, sub, pl = ADS[key]; th = THEMES[theme]; W, H = (1080, 1350) if fmt == "4x5" else (1080, 1920)
-    img = cv2.imread(f"{SRC}/{src}.png"); img = cover(img, W, H, fx, fy); img = grade(img, th)
+    img = cv2.imread(f"{SRC}/{src}.png") if os.path.exists(f"{SRC}/{src}.png") else cv2.imread(f"{SRC}/{src}.jpg"); img = cover(img, W, H, fx, fy); img = grade(img, th)
     story = fmt == "9x16"; top_safe, bot_safe = (270, 340) if story else (70, 70)
     block_bot = H - bot_safe - 20; img = veil(img, th, H * (.38 if story else .40), H * .86)
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)[..., ::-1]).convert("RGBA")
@@ -60,7 +60,11 @@ def build(key, theme, fmt):
     for i, l in enumerate(lines): draw_text(im, th, l, W // 2, y + i * lh, sz, th["txt"] if i == 0 else th["key"])
     draw_text(im, th, "Cocoon & Cie", W // 2, top_safe + 40, 46, th["txt"])                     # signature de marque
     p = f"{OUT}/{theme}_{fmt}"; os.makedirs(p, exist_ok=True); im.convert("RGB").save(f"{p}/{key}.jpg", quality=93)
+if os.environ.get("ADS_JSON"):                                  # nouveaux visuels : {"clé": [source, fx, fy, [titre lignes], sous-titre, pastille]}
+    import json; ADS = json.load(open(os.environ["ADS_JSON"]))
+THEME_ONLY = os.environ.get("THEME", "")                         # ex. THEME=rose
 for k in ADS:
     for t in THEMES:
+        if THEME_ONLY and t != THEME_ONLY: continue
         for f in ("4x5", "9x16"): build(k, t, f)
 print("ok")
