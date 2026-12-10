@@ -1,0 +1,15 @@
+{
+ "name": "j02",
+ "style": "rose",
+ "music": 0,
+ "lines": [
+  {"text": "pov : tu as changé ta semelle", "dur": 2.6, "shots": [["ugc/U5_pied", 0.0, 1.0, 1.08], ["mu/G1_plie", 0.0, 1.0, 1.05]]},
+  {"voice": [7, 16], "shots": [["ugc/U2_carton", 0.0, 1.0, 1.08], ["mu/S1_debout", 0.0, 1.0, 1.05]]},
+  {"voice": [17, 20], "shots": [["mu/G2_talon", 0.0, 1.0, 1.06]]},
+  {"voice": [46, 56], "shots": [["ugc/U4_mousse", 0.5, 1.0, 1.06], ["mu/G3_mousse", 0.0, 1.0, 1.05]], "check": "MÉMOIRE DE FORME", "check_t": 1.2},
+  {"voice": [62, 66], "shots": [["mu/G4_maille", 0.0, 1.0, 1.05]], "check": "DESSUS RESPIRANT", "check_t": 0.6},
+  {"voice": [77, 91], "shots": [["ugc/U6_basket", 1.0, 1.0, 1.06], ["fem/marche", 0.4, 1.02, 1.08]]},
+  {"text": "abonne-toi @cocooncie", "dur": 2.0, "shots": [["fem/terrasse", 0.3, 1.0, 1.05]]}
+ ],
+ "speed": 1.08
+}
