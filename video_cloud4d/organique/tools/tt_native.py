@@ -96,7 +96,7 @@ def main(spec_path, out):
         z = sh.get("zoom", 1.05)
         n = int(dur * 30)
         filt.append(f"[{i}:v]scale={W*1.12:.0f}:-2,crop={W}:{H},fps=30,zoompan=z='1+{z-1}*on/{n}':d=1:s={W}x{H}:fps=30,"
-                    f"trim=duration={dur},setpts=PTS-STARTPTS,format=yuv420p[v{i}]")
+                    f"trim=duration={dur},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{i}]")
         labels.append(f"[v{i}]")
         for ov in sh.get("texts", []):
             overlays.append((t0 + ov.get("at", 0.0), t0 + ov.get("until", dur), ov))
@@ -130,6 +130,12 @@ def main(spec_path, out):
     track = np.zeros(int((total + 0.5) * SR), np.float32)
     t = 0.0; has_voice = False
     for sh in spec["shots"]:
+        if "voicefile" in sh:                                   # voix générée (Céline ElevenLabs), un fichier par phrase
+            vt = float(spec.get("vtempo", 1.0))
+            x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ROOT, sh["voicefile"]), "-af", f"atempo={vt}", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                                             capture_output=True).stdout, np.float32).copy()
+            f = int(.008 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+            i = int((t + 0.05) * SR); track[i:i + len(x)] += x[: len(track) - i]; has_voice = True
         if "voice" in sh:
             a_, b_ = sh["voice"]; s0 = max(0, VOIX[a_][1] - .06); s1 = VOIX[b_][2] + .08
             x = src[int(s0 * SR): int(s1 * SR)].copy(); f = int(.008 * SR)

@@ -1,0 +1,196 @@
+{
+ "name": "tt03",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.2,
+ "shots": [
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 0.5,
+   "dur": 2.5,
+   "voicefile": "voix/celine/p01.wav",
+   "texts": [
+    {
+     "text": "Toi après 10 h debout {1f62e-200d-1f4a8}{1f9b6}",
+     "x": 0.3,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.42
+    },
+    {
+     "text": "Et moi {2601}{1f9b6}",
+     "x": 0.73,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.34,
+     "at": 1.5
+    }
+   ]
+  },
+  {
+   "clip": "mu/G1_plie",
+   "dur": 2.46,
+   "voicefile": "voix/celine/p02.wav",
+   "texts": [
+    {
+     "text": "souple, légère, douce {1f495}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "dur": 1.87,
+   "voicefile": "voix/celine/p03.wav",
+   "texts": [
+    {
+     "text": "comme marcher sur un nuage {2601}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U4_mousse",
+   "ss": 0.5,
+   "dur": 1.88,
+   "voicefile": "voix/celine/p04.wav",
+   "texts": [
+    {
+     "text": "elle garde la forme de ton pied {2601}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "dur": 1.65,
+   "voicefile": "voix/celine/p05.wav",
+   "texts": [
+    {
+     "text": "mousse nuage 4D {2728}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "dur": 2.16,
+   "voicefile": "voix/celine/p06.wav",
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 1.0,
+   "dur": 2.12,
+   "voicefile": "voix/celine/p07.wav",
+   "texts": [
+    {
+     "text": "elle se glisse dans toutes tes baskets {1f45f}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "v3/V3_affale",
+   "dur": 2.7,
+   "voicefile": "voix/celine/p08.wav",
+   "texts": [
+    {
+     "text": "le soir, tes pieds disent merci {1f979}",
+     "x": 0.5,
+     "y": 0.32,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U1_hook",
+   "ss": 1.0,
+   "dur": 4.52,
+   "voicefile": "voix/celine/p09.wav",
+   "texts": [
+    {
+     "text": "2 tailles : 35-39 ou 40-44 {1f380}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "mu/G5_lot3",
+   "dur": 2.2,
+   "voicefile": "voix/celine/p10.wav",
+   "texts": [
+    {
+     "text": "10,97 € la paire en pack de 3 {1f380}",
+     "x": 0.5,
+     "y": 0.58,
+     "size": 36,
+     "mode": "pill",
+     "bold": true,
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_pair",
+   "dur": 2.25,
+   "texts": [
+    {
+     "text": "LIVRAISON OFFERTE DÈS 29 € {1f380}",
+     "x": 0.5,
+     "y": 0.58,
+     "size": 34,
+     "mode": "pill",
+     "bold": true,
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "dur": 1.6,
+   "voicefile": "voix/celine/p11.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil {1f495}",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 56,
+     "maxw": 0.8
+    }
+   ]
+  }
+ ]
+}
