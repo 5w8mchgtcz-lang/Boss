@@ -1,0 +1,149 @@
+{
+ "name": "tt01",
+ "pops": true,
+ "shots": [
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 0.5,
+   "dur": 2.6,
+   "zoom": 1.05,
+   "texts": [
+    {
+     "text": "Moi après 10 h debout {1f62e-200d-1f4a8}{1f9b6}",
+     "x": 0.3,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.42
+    },
+    {
+     "text": "Mes pieds {2601}{1f9b6}",
+     "x": 0.73,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.42,
+     "at": 0.25
+    }
+   ]
+  },
+  {
+   "clip": "mu/G1_plie",
+   "dur": 1.6,
+   "texts": [
+    {
+     "text": "souple, légère, douce {1f495}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "mousse nuage 4D {2728}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U4_mousse",
+   "ss": 0.5,
+   "dur": 1.6,
+   "texts": [
+    {
+     "text": "elle garde la forme de ton pied {2601}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "dur": 1.6,
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 1.0,
+   "dur": 2.0,
+   "texts": [
+    {
+     "text": "elle se glisse dans toutes tes baskets {1f45f}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "2 tailles : 35-39 ou 40-44 {1f380}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 38,
+     "mode": "pill",
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "v3/V3_affale",
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "le soir, tes pieds disent merci {1f979}",
+     "x": 0.5,
+     "y": 0.32,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "mu/G5_lot3",
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "LIVRAISON OFFERTE DÈS 29 € {1f380}",
+     "x": 0.5,
+     "y": 0.52,
+     "size": 34,
+     "mode": "pill",
+     "bold": true,
+     "maxw": 0.86
+    },
+    {
+     "text": "Clique sur mon profil {1f495}",
+     "x": 0.5,
+     "y": 0.34,
+     "size": 52,
+     "maxw": 0.8,
+     "at": 0.8
+    }
+   ]
+  }
+ ]
+}
