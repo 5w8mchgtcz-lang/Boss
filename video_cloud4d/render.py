@@ -14,6 +14,7 @@ def _col(n, d): return tuple(int(x) for x in os.environ[n].split(",")) if os.env
 YEL = _col("KEYC", (255, 222, 0))            # couleur des mots clés (variantes : KEYC="255,92,160")
 SUBC = _col("SUBC", (255, 255, 255))         # couleur des sous-titres normaux
 STRC = _col("STRC", (0, 0, 0))               # contour des sous-titres
+BIGW = int(os.environ.get('BIGW', 960)); CAPW = int(os.environ.get('CAPW', 960)); CAPCX = int(os.environ.get('CAPCX', W // 2))   # TikTok/Reels : CAPW=700 CAPCX=500 (texte hors de la colonne d'icônes à droite)
 CAPY = int(os.environ.get('CAPY', 1390)); CARDY = int(os.environ.get('CARDY', 300)); CTAY = int(os.environ.get('CTAY', 1020))   # Reels : CAPY=1200 CARDY=420 CTAY=800 (zones sûres)
 KEY = {"CARTON", "ZÉRO", "FEU", "NUAGE", "MOUSSE", "MÉMOIRE", "RESPIRE", "35", "46", "BASKETS", "TROIS", "10", "97",
        "OFFERTE", "LIEN", "DESSOUS", "AMORTI", "SOUTIEN"}
@@ -95,7 +96,7 @@ def paste_rgba(img, arr, cx, cy):
 TXT = {}
 def big_text(text, sz=190):
     if text in TXT: return TXT[text]
-    lines = text.split("|"); sz = min(fit(l, 960, sz) for l in lines); f = font(sz); st = max(8, sz // 11)
+    lines = text.split("|"); sz = min(fit(l, BIGW, sz) for l in lines); f = font(sz); st = max(8, sz // 11)
     lh = int(sz * 1.12); im = Image.new("RGBA", (W, lh * len(lines) + 80), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for i, l in enumerate(lines):
         d.text((W // 2, 40 + lh * i + lh // 2), l, font=f, fill=YEL + (255,), anchor="mm", stroke_width=st, stroke_fill=STRC + (255,))
@@ -105,7 +106,7 @@ CAP = {}
 def cap_img(ci):
     if ci in CAP: return CAP[ci]
     raw = CH[ci]["words"]; words = [w.lstrip("*") for w in raw]; txt = " ".join(words)
-    sz = fit(txt, 960, 96, 56); f = font(sz); sp = f.getlength(" "); stroke = max(8, sz // 8)
+    sz = fit(txt, CAPW, 96, 56); f = font(sz); sp = f.getlength(" "); stroke = max(8, sz // 8)
     ws = [f.getlength(w) for w in words]; tw = int(sum(ws) + sp * (len(words) - 1)); pad = stroke * 3
     im = Image.new("RGBA", (tw + 2 * pad, int(sz * 1.5)), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = pad
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
@@ -120,7 +121,7 @@ def draw_caption(img, t):
             a = cap_img(i); age = t - c["t0"]
             s = 1.0 if age > .17 else (.82 + .34 * ease_out(age / .1) if age < .1 else 1.16 - .16 * ((age - .1) / .07))
             if abs(s - 1) > .005: a = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
-            return paste_rgba(img, a, W // 2, CAPY)
+            return paste_rgba(img, a, CAPCX, CAPY)
     return img
 CARD = {}
 def check_img(label):
