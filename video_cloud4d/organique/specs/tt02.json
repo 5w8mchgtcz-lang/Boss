@@ -1,0 +1,20 @@
+{
+ "name": "tt02", "pops": false, "speed": 1.08,
+ "shots": [
+  {"clip": "ugc/U5_pied", "ss": 0.5, "dur": 2.62, "voice": [0, 6], "texts": [
+    {"text": "Toi après 10 h debout {1f62e-200d-1f4a8}{1f9b6}", "x": 0.30, "y": 0.34, "size": 40, "maxw": 0.42},
+    {"text": "Et moi {2601}{1f9b6}", "x": 0.73, "y": 0.34, "size": 40, "maxw": 0.34, "at": 1.5}]},
+  {"clip": "mu/G1_plie", "dur": 1.7, "voice": [39, 45], "texts": [{"text": "souple, légère, douce {1f495}", "x": 0.5, "y": 0.60, "size": 38, "mode": "pill", "maxw": 0.86}]},
+  {"clip": "mu/S3_nuage", "dur": 1.81, "texts": [{"text": "comme marcher sur un nuage {2601}", "x": 0.5, "y": 0.60, "size": 38, "mode": "pill", "maxw": 0.86}]},
+  {"clip": "ugc/U4_mousse", "ss": 0.5, "dur": 2.2, "voice": [46, 56], "texts": [{"text": "elle garde la forme de ton pied {2601}", "x": 0.5, "y": 0.30, "size": 44, "maxw": 0.80}]},
+  {"clip": "mu/G3_mousse", "dur": 2.24, "texts": [{"text": "mousse nuage 4D {2728}", "x": 0.5, "y": 0.60, "size": 38, "mode": "pill", "maxw": 0.86}]},
+  {"clip": "mu/G4_maille", "dur": 3.57, "voice": [57, 66], "texts": [{"text": "dessus respirant {1f338}", "x": 0.5, "y": 0.60, "size": 38, "mode": "pill", "maxw": 0.86}]},
+  {"clip": "ugc/U6_basket", "ss": 1.0, "dur": 2.2, "voice": [77, 91], "texts": [{"text": "elle se glisse dans toutes tes baskets {1f45f}", "x": 0.5, "y": 0.30, "size": 44, "maxw": 0.80}]},
+  {"clip": "v3/V3_affale", "dur": 2.17, "texts": [{"text": "le soir, tes pieds disent merci {1f979}", "x": 0.5, "y": 0.32, "size": 44, "maxw": 0.80}]},
+  {"clip": "hf/g_shoe", "dur": 1.4, "texts": [{"text": "2 tailles : 35-39 ou 40-44 {1f380}", "x": 0.5, "y": 0.60, "size": 38, "mode": "pill", "maxw": 0.86}]},
+  {"clip": "mu/G5_lot3", "dur": 3.53, "voice": [97, 103], "texts": [
+    {"text": "10,97 € la paire en pack de 3 {1f380}", "x": 0.5, "y": 0.58, "size": 36, "mode": "pill", "bold": true, "maxw": 0.86, "until": 1.8},
+    {"text": "LIVRAISON OFFERTE DÈS 29 € {1f380}", "x": 0.5, "y": 0.58, "size": 34, "mode": "pill", "bold": true, "maxw": 0.86, "at": 1.8},
+    {"text": "Clique sur mon profil {1f495}", "x": 0.5, "y": 0.34, "size": 52, "maxw": 0.80, "at": 1.2}]}
+ ]
+}

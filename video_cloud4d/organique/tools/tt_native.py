@@ -99,7 +99,7 @@ def main(spec_path, out):
                     f"trim=duration={dur},setpts=PTS-STARTPTS,format=yuv420p[v{i}]")
         labels.append(f"[v{i}]")
         for ov in sh.get("texts", []):
-            overlays.append((t0 + ov.get("at", 0.0), t0 + dur, ov))
+            overlays.append((t0 + ov.get("at", 0.0), t0 + ov.get("until", dur), ov))
         t0 += dur
     filt.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[base]")
     cur, k = "base", len(spec["shots"])
@@ -116,20 +116,44 @@ def main(spec_path, out):
             filt.append(f"[{cur}][{k}:v]overlay={x}:{y}:enable='{en}':format=auto[b{idx}_{s}]")
             cur = f"b{idx}_{s}"; k += 1
     total = t0
-    cmd = ["ffmpeg", "-v", "error", "-y"] + inputs + ["-filter_complex", ";".join(filt), "-map", f"[{cur}]", "-t", f"{total}"]
+    silent = os.path.join(tmp, "silent.mp4")
+    cmd = ["ffmpeg", "-v", "error", "-y"] + inputs + ["-filter_complex", ";".join(filt), "-map", f"[{cur}]", "-t", f"{total}",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", silent]
+    subprocess.run(cmd, check=True)
+    # --- voix de la pub (extraits) + pops optionnels ---
+    import wave, re
+    import numpy as np
+    VOIX = json.load(open(os.path.join(ROOT, "voix", "ad_nuage_mots.json")))
+    SR = 44100
+    src = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ROOT, "voix", "ad_nuage.wav"), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                                       capture_output=True).stdout, np.float32).copy()
+    track = np.zeros(int((total + 0.5) * SR), np.float32)
+    t = 0.0; has_voice = False
+    for sh in spec["shots"]:
+        if "voice" in sh:
+            a_, b_ = sh["voice"]; s0 = max(0, VOIX[a_][1] - .06); s1 = VOIX[b_][2] + .08
+            x = src[int(s0 * SR): int(s1 * SR)].copy(); f = int(.008 * SR)
+            x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+            i = int(t * SR); track[i:i + len(x)] += x[: len(track) - i]; has_voice = True
+        t += sh["dur"]
+    vw = os.path.join(tmp, "voice.wav")
+    with wave.open(vw, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(track, -1, 1) * 32767).astype("<i2").tobytes())
+    sp = float(spec.get("speed", 1.0))
+    ins = ["-i", silent, "-i", vw]
+    af = "[1:a]anull[va]"
+    mix = ["va"]
     if spec.get("pops"):
         pops = [ta for ta, _, _ in overlays]
-        ai = k
-        cmd2 = []
-        for t in pops: cmd2 += ["-i", os.path.join(ROOT, "sons/pop_64991.aac")]
-        # on ajoute les entrées audio puis le mixage
-        cmd = ["ffmpeg", "-v", "error", "-y"] + inputs + cmd2
-        af = ";".join(f"[{ai+j}:a]adelay={int(t*1000)}|{int(t*1000)},volume=0.35[a{j}]" for j, t in enumerate(pops))
-        af += ";" + "".join(f"[a{j}]" for j in range(len(pops))) + f"amix=inputs={len(pops)}:normalize=0[aout]"
-        cmd += ["-filter_complex", ";".join(filt) + ";" + af, "-map", f"[{cur}]", "-map", "[aout]", "-t", f"{total}", "-c:a", "aac", "-b:a", "128k"]
-    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
-    subprocess.run(cmd, check=True)
-    print(out, round(total, 1), "s")
+        for t_ in pops: ins += ["-i", os.path.join(ROOT, "sons/pop_64991.aac")]
+        af += ";" + ";".join(f"[{2+j}:a]adelay={int(t_*1000)}|{int(t_*1000)},volume=0.22[p{j}]" for j, t_ in enumerate(pops))
+        mix += [f"p{j}" for j in range(len(pops))]
+    af += ";" + "".join(f"[{m}]" for m in mix) + f"amix=inputs={len(mix)}:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,atempo={sp}[aout]"
+    vf = f"[0:v]setpts=PTS/{sp},fps=30[vout]"
+    mux = ["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", vf + ";" + af, "-map", "[vout]", "-map", "[aout]",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out]
+    subprocess.run(mux, check=True)
+    print(out, round(total / sp, 1), "s")
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])
