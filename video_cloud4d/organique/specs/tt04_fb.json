@@ -1,0 +1,177 @@
+{
+ "name": "tt04_fb",
+ "pops": true,
+ "speed": 1.0,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 0.5,
+   "dur": 2.45,
+   "voicefile": "voix/celine/s01.wav",
+   "texts": [
+    {
+     "text": "Toi après 10 h debout {1f62e-200d-1f4a8}{1f9b6}",
+     "x": 0.3,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.42
+    },
+    {
+     "text": "Et moi {2601}{1f9b6}",
+     "x": 0.73,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.34,
+     "at": 1.45
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 1.0,
+   "dur": 2.77,
+   "voicefile": "voix/celine/s02.wav",
+   "texts": [
+    {
+     "text": "J'ai glissé un nuage dans mes baskets. {2601}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "dur": 1.9,
+   "voicefile": "voix/celine/s03.wav",
+   "texts": [
+    {
+     "text": "Une mousse douce et légère, qui garde la forme de mon pied. {1f495}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8,
+     "span": 2
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U4_mousse",
+   "ss": 0.5,
+   "dur": 1.95,
+   "texts": []
+  },
+  {
+   "clip": "mu/G4_maille",
+   "dur": 3.09,
+   "voicefile": "voix/celine/s04.wav",
+   "texts": [
+    {
+     "text": "Le dessus est respirant, et on ne le sent presque pas. {1f338}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_shoe",
+   "dur": 2.48,
+   "voicefile": "voix/celine/s05.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes mes baskets. {1f45f}",
+     "x": 0.5,
+     "y": 0.3,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "v3/V3_affale",
+   "dur": 2.62,
+   "voicefile": "voix/celine/s06.wav",
+   "texts": [
+    {
+     "text": "Et le soir, mes pieds me disent merci! {1f979}",
+     "x": 0.5,
+     "y": 0.32,
+     "size": 44,
+     "maxw": 0.8
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_pair",
+   "dur": 2.4,
+   "voicefile": "voix/celine/s07.wav",
+   "texts": [
+    {
+     "text": "Il y a deux tailles : du 35 au 39, ou du 40 au 44. {1f380}",
+     "x": 0.5,
+     "y": 0.6,
+     "size": 36,
+     "mode": "pill",
+     "bold": true,
+     "maxw": 0.86,
+     "span": 2
+    }
+   ]
+  },
+  {
+   "clip": "hf/s_hook",
+   "dur": 2.48,
+   "texts": []
+  },
+  {
+   "clip": "mu/G5_lot3",
+   "dur": 2.77,
+   "voicefile": "voix/celine/s08.wav",
+   "texts": [
+    {
+     "text": "10,97 € la paire, en pack de 3. {1f380}",
+     "x": 0.5,
+     "y": 0.58,
+     "size": 36,
+     "mode": "pill",
+     "bold": true,
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "fem/terrasse",
+   "dur": 2.11,
+   "voicefile": "voix/celine/s09.wav",
+   "texts": [
+    {
+     "text": "Et la livraison est offerte dès 29 €! {1f380}",
+     "x": 0.5,
+     "y": 0.58,
+     "size": 36,
+     "mode": "pill",
+     "bold": true,
+     "maxw": 0.86
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "dur": 3.1,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "y": 0.45,
+     "size": 52,
+     "maxw": 0.8
+    }
+   ]
+  }
+ ]
+}

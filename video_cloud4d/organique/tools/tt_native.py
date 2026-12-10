@@ -99,7 +99,8 @@ def main(spec_path, out):
                     f"trim=duration={dur},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{i}]")
         labels.append(f"[v{i}]")
         for ov in sh.get("texts", []):
-            overlays.append((t0 + ov.get("at", 0.0), t0 + ov.get("until", dur), ov))
+            end = t0 + sum(x["dur"] for x in spec["shots"][i:i + ov["span"]]) if ov.get("span") else t0 + ov.get("until", dur)
+            overlays.append((t0 + ov.get("at", 0.0), end, ov))
         t0 += dur
     filt.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[base]")
     cur, k = "base", len(spec["shots"])
