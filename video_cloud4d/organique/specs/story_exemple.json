@@ -1,0 +1,8 @@
+{"stories": [
+ {"name": "s1_question", "bg": "nuages.jpg", "veil": 0.34, "title": "Tu restes debout\ncombien d'heures\npar jour ?", "title_y": 260,
+  "pills": [{"text": "à toi de voter", "x": 0.5, "y": 0.78, "size": 46}], "hint": "ajoute le sondage ici ↓", "hint_y": 1620},
+ {"name": "s2_pointure", "bg": "pensive.jpg", "veil": 0.42, "title": "Ta pointure ?", "title_size": 150, "title_y": 250,
+  "pills": [{"text": "35 – 39", "x": 0.269, "y": 0.77, "size": 70}, {"text": "40 – 44", "x": 0.731, "y": 0.77, "size": 70}], "hint": "vote avec le sondage ↓", "hint_y": 1640},
+ {"name": "s3_nuage", "bg": "nuages2.jpg", "veil": 0.30, "title": "Un nuage sous\nchaque pas", "title_size": 140, "title_y": 300, "sub": "pour tes journées debout",
+  "pills": [{"text": "clique sur mon profil", "x": 0.5, "y": 0.81, "size": 56, "cta": true}]}
+]}
