@@ -106,7 +106,7 @@ def tier(c, out):
 
 def google(c, out):
     im, d = base((248, 248, 250)); card(d, (60, 120, W - 60, 260), r=70)
-    d.text((120, 190), c["q"], font=F(POP, 46), fill=(40, 40, 40), anchor="lm"); mag(d, W - 140, 185)
+    d.text((120, 190), c["q"], font=F(POP, 46 if len(c["q"]) < 28 else 38), fill=(40, 40, 40), anchor="lm"); mag(d, W - 140, 185)
     y = 330
     for s in c["sugg"]:
         mag(d, 105, y - 4, 11, GREY); d.text((160, y), s, font=F(POP, 42), fill=(60, 60, 60), anchor="lm"); y += 100
@@ -188,7 +188,7 @@ C = {
   {"titre": "Tier list du confort", "rows": [("S", "Mousse douce + légère (Cloud 4D)"), ("A", "Garder ses baskets préférées"), ("B", "Chaussettes épaisses"), ("C", "Semelle d'origine"), ("D", "Pieds nus sur le carrelage")], "tx": "Ma tier list ☁️ Tu la changerais comment ? 👇"},
  ]),
  "recherche_google": (google, [
-  {"q": "semelles confortables baskets", "sugg": ["semelles confortables baskets femme", "semelles mousse mémoire de forme", "semelles à glisser dans les baskets", "semelles légères respirantes"], "rep": ("Cloud 4D", "Mousse douce, légère, à glisser dans toutes tes baskets. Dès 14,90 €."), "tx": "Tu cherchais ça ? 🔍 Enregistre ce post 💾"},
+  {"q": "semelles confortables baskets", "sugg": ["semelles confortables baskets femme", "semelles mousse mémoire de forme", "semelles à glisser dans les baskets", "semelles légères respirantes"], "rep": ("Cloud 4D", "Mousse douce, légère, à glisser dans toutes tes baskets. Dès 14,90 €."), "tx": "Tu cherchais ça ? 🔍 Enregistre ce post 💾"},
  ]),
  "bundle": (bundle, [{"tx": "1, 2 ou 3 paires ? 🎀 Dis-moi en commentaire laquelle tu choisis 👇"}]),
  "astuce": (hack, [
@@ -207,6 +207,34 @@ C = {
   {"q": "Ta pointure ?", "o": ["35 à 39", "40 à 44"], "tx": "Ta pointure en commentaire 🦶"},
  ]),
 }
+
+# ---------- contenus supplémentaires (même règles : rien de faux, pas de lien, pas de santé) ----------
+EXTRA = {
+ "notes_iphone": [
+  {"titre": "Ma routine du soir", "lignes": ["+ Rentrer", "+ Retirer les baskets", "+ Thé chaud", "+ Pieds au calme sur le canapé"], "tx": "Ma routine du soir 🌸 Et la tienne ? Dis-moi en commentaire 👇"},
+  {"titre": "Idées cadeau", "lignes": ["+ Bougie", "+ Plaid doux", "+ Semelles nuage pour maman", "+ Chocolat chaud"], "tx": "Ma liste cadeaux 🎁 Tag la personne à qui tu les offrirais 🎀"}],
+ "probleme_solution": [
+  {"pb": "Des baskets plates qui ne donnent aucune douceur à chaque pas.", "sol": "Une mousse douce et légère qui garde la forme de ton pied.", "tx": "Problème / solution ☁️ Enregistre ce post 💾"},
+  {"pb": "Tu n'as pas envie de racheter des baskets.", "sol": "Glisse un nuage dans celles que tu as déjà.", "tx": "Problème / solution 👟 Partage à une amie 💕"}],
+ "nous_vs_eux": [
+  {"eux": ["Une seule couche plate", "Aucune mousse douce", "On n'y pense jamais"], "nous": ["Mousse nuage 4D", "Légère et discrète", "Deux tailles : 35-39 ou 40-44"], "tx": "Nous vs eux ☁️ Tu choisis laquelle ? 👇"}],
+ "avant_apres": [
+  {"avant": ["Baskets du quotidien", "Semelle d'origine plate", "Sensation neutre"], "apres": ["Mêmes baskets", "Mousse nuage en plus", "Un confort doux à chaque pas"], "tx": "Avant / après ✨ Enregistre ce post 💾"}],
+ "tier_list": [
+  {"titre": "Tier list des astuces confort", "rows": [("S", "Glisser un nuage dans ses baskets"), ("A", "Alterner deux paires de baskets"), ("B", "Chaussettes douces"), ("C", "Marcher plus vite"), ("D", "Ne rien changer")], "tx": "Ma tier list des astuces ☁️ La tienne ressemble à quoi ? 👇"}],
+ "recherche_google": [
+  {"q": "semelles pour baskets", "sugg": ["semelles pour baskets femme", "semelles confort légères", "semelles nuage", "semelles discrètes"], "rep": ("Cloud 4D", "Mousse douce et légère, à glisser dans tes baskets. Deux tailles : 35-39 ou 40-44."), "tx": "Tu cherchais ça ? 🔍 Like si oui ❤️"}],
+ "astuce": [
+  {"n": 4, "t": "Teste-les dans tes baskets préférées", "s": "Glisse la semelle dans la paire que tu portes le plus souvent.", "tx": "Astuce n°4 👟 Enregistre-la 💾"},
+  {"n": 5, "t": "Offre-en une à une amie", "s": "Un petit cadeau doux, dès 14,90 € la paire.", "tx": "Astuce n°5 🎁 Tag une amie à qui l'offrir 🎀"}],
+ "raisons": [
+  {"titre": "4 raisons de les adorer", "l": ["Elles sont légères", "Elles sont douces", "Elles vont dans toutes tes baskets", "Dès 14,90 € la paire"], "tx": "4 raisons ☁️ Laquelle te parle le plus ? 👇"}],
+ "sms": [
+  {"nom": "Camille", "conv": [("a", "Tu fais quoi ce week-end ?"), ("b", "Je me repose, j'ai les pieds contents"), ("a", "Ah bon ?"), ("b", "J'ai glissé un nuage dans mes baskets"), ("a", "Donne-moi le nom !")], "tx": "Conversation imaginée 😄 Tag une amie à qui tu l'enverrais 🎀"}],
+ "sondage": [
+  {"q": "Tes baskets préférées ?", "o": ["Blanches", "Noires", "Colorées"], "tx": "Dis-moi en commentaire 👇"}],
+}
+for _k, _v in EXTRA.items(): C[_k][1].extend(_v)
 
 def main():
     rows = []
