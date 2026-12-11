@@ -1,0 +1,107 @@
+{
+ "name": "var2_3",
+ "pops": false,
+ "speed": 1.05,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "v3/V1_chaussure",
+   "ss": 0.26,
+   "dur": 1.5,
+   "zoom": 1.088,
+   "texts": [
+    {
+     "text": "Mes baskets ont un nouveau secret {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_shoe",
+   "ss": 0.06,
+   "dur": 2.55,
+   "zoom": 1.047,
+   "voicefile": "voix/celine/s05.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes mes baskets. {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 1.16,
+   "dur": 3.91,
+   "zoom": 1.077,
+   "voicefile": "voix/celine/s03.wav",
+   "texts": [
+    {
+     "text": "Une mousse douce et légère, qui garde la forme de mon pied. {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U2_carton",
+   "ss": 2.01,
+   "dur": 2.84,
+   "zoom": 1.081,
+   "voicefile": "voix/celine/s08.wav",
+   "texts": [
+    {
+     "text": "10,97 € la paire, en pack de 3. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/terrasse",
+   "ss": 1.74,
+   "dur": 2.18,
+   "zoom": 1.036,
+   "voicefile": "voix/celine/s09.wav",
+   "texts": [
+    {
+     "text": "Et la livraison est offerte dès 29 €! {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.29,
+   "dur": 2.9,
+   "zoom": 1.048,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

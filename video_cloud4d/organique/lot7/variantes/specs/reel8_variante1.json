@@ -1,0 +1,139 @@
+{
+ "name": "var8_1",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "ugc/U1_hook",
+   "ss": 0.92,
+   "dur": 1.5,
+   "zoom": 1.081,
+   "texts": [
+    {
+     "text": "Dis-moi que tu connais ça {1f631}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 1.85,
+   "dur": 2.84,
+   "zoom": 1.042,
+   "voicefile": "voix/celine/s02.wav",
+   "texts": [
+    {
+     "text": "J'ai glissé un nuage dans mes baskets. {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 1.0,
+   "dur": 3.91,
+   "zoom": 1.07,
+   "voicefile": "voix/celine/s03.wav",
+   "texts": [
+    {
+     "text": "Une mousse douce et légère, qui garde la forme de mon pied. {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_shoe",
+   "ss": 0.04,
+   "dur": 2.55,
+   "zoom": 1.057,
+   "voicefile": "voix/celine/s05.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes mes baskets. {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S1_debout",
+   "ss": 0.21,
+   "dur": 2.69,
+   "zoom": 1.077,
+   "voicefile": "voix/celine/s06.wav",
+   "texts": [
+    {
+     "text": "Et le soir, mes pieds me disent merci! {1f979}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U2_carton",
+   "ss": 0.73,
+   "dur": 2.84,
+   "zoom": 1.033,
+   "voicefile": "voix/celine/s08.wav",
+   "texts": [
+    {
+     "text": "10,97 € la paire, en pack de 3. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/terrasse",
+   "ss": 1.84,
+   "dur": 2.18,
+   "zoom": 1.033,
+   "voicefile": "voix/celine/s09.wav",
+   "texts": [
+    {
+     "text": "Et la livraison est offerte dès 29 €! {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 1.13,
+   "dur": 2.9,
+   "zoom": 1.056,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

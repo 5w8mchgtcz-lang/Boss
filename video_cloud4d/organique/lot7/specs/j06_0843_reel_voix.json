@@ -5,7 +5,7 @@
  "vtempo": 1.25,
  "shots": [
   {
-   "clip": "fem/dos",
+   "clip": "mu/S2_massage",
    "ss": 0.3,
    "dur": 1.5,
    "texts": [
@@ -49,7 +49,7 @@
    ]
   },
   {
-   "clip": "fem/pensive",
+   "clip": "mu/S1_debout",
    "ss": 0.2,
    "dur": 2.69,
    "voicefile": "voix/celine/s06.wav",
@@ -98,7 +98,7 @@
    ]
   },
   {
-   "clip": "fem/marche",
+   "clip": "mu/S3_nuage",
    "ss": 0.2,
    "dur": 2.9,
    "voicefile": "voix/celine/s10.wav",

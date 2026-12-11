@@ -1,0 +1,123 @@
+{
+ "name": "var6_5",
+ "pops": false,
+ "speed": 1.04,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "mu/S1_debout",
+   "ss": 0.38,
+   "dur": 1.5,
+   "zoom": 1.084,
+   "texts": [
+    {
+     "text": "Mes pieds après 10 h debout {1f62a}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "v3/V1_chaussure",
+   "ss": 1.71,
+   "dur": 2.84,
+   "zoom": 1.059,
+   "voicefile": "voix/celine/s02.wav",
+   "texts": [
+    {
+     "text": "J'ai glissé un nuage dans mes baskets. {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U3_massage",
+   "ss": 0.62,
+   "dur": 3.91,
+   "zoom": 1.077,
+   "voicefile": "voix/celine/s03.wav",
+   "texts": [
+    {
+     "text": "Une mousse douce et légère, qui garde la forme de mon pied. {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "fem/terrasse",
+   "ss": 0.4,
+   "dur": 2.69,
+   "zoom": 1.076,
+   "voicefile": "voix/celine/s06.wav",
+   "texts": [
+    {
+     "text": "Et le soir, mes pieds me disent merci! {1f979}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 2.46,
+   "dur": 4.95,
+   "zoom": 1.053,
+   "voicefile": "voix/celine/s07.wav",
+   "texts": [
+    {
+     "text": "Il y a deux tailles : du 35 au 39, ou du 40 au 44. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/marche",
+   "ss": 1.35,
+   "dur": 2.18,
+   "zoom": 1.054,
+   "voicefile": "voix/celine/s09.wav",
+   "texts": [
+    {
+     "text": "Et la livraison est offerte dès 29 €! {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 1.43,
+   "dur": 2.9,
+   "zoom": 1.074,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

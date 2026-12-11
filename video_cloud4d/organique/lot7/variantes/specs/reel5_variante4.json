@@ -1,0 +1,105 @@
+{
+ "name": "var5_4",
+ "pops": false,
+ "speed": 1.02,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "mu/S6_marche_travail",
+   "ss": 0.56,
+   "dur": 1.5,
+   "zoom": 1.047,
+   "texts": [
+    {
+     "text": "Si tes pieds crient à 17 h… {1f62a}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 1.05,
+   "dur": 3.91,
+   "zoom": 1.038,
+   "voicefile": "voix/celine/s03.wav",
+   "texts": [
+    {
+     "text": "Une mousse douce et légère, qui garde la forme de mon pied. {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "ss": 0.13,
+   "dur": 3.16,
+   "zoom": 1.042,
+   "voicefile": "voix/celine/s04.wav",
+   "texts": [
+    {
+     "text": "Le dessus est respirant, et on ne le sent presque pas. {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_shoe",
+   "ss": 0.01,
+   "dur": 2.55,
+   "zoom": 1.035,
+   "voicefile": "voix/celine/s05.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes mes baskets. {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U2_carton",
+   "ss": 2.36,
+   "dur": 2.84,
+   "zoom": 1.032,
+   "voicefile": "voix/celine/s08.wav",
+   "texts": [
+    {
+     "text": "10,97 € la paire, en pack de 3. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.78,
+   "dur": 2.9,
+   "zoom": 1.041,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

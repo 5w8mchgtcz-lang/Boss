@@ -50,11 +50,11 @@ PH = {
  "s03": ("Une mousse douce et légère, qui garde la forme de mon pied. {1f495}", "classic", ["mu/G3_mousse", "ugc/U4_mousse", "ugc/U3_massage", "mu/G1_plie"]),
  "s04": ("Le dessus est respirant, et on ne le sent presque pas. {1f338}", "classic", ["mu/G4_maille", "mu/S5_marche_ville", "ugc/U7_marche", "fem/marche"]),
  "s05": ("Elle se glisse dans toutes mes baskets. {1f45f}", "classic", ["hf/g_shoe", "ugc/U6_basket", "v3/V2_produit", "v3/V1_chaussure"]),
- "s06": ("Et le soir, mes pieds me disent merci! {1f979}", "classic", ["v3/V3_affale", "fem/pensive", "fem/terrasse", "fem/dos"]),
+ "s06": ("Et le soir, mes pieds me disent merci! {1f979}", "classic", ["v3/V3_affale", "fem/terrasse", "mu/S1_debout"]),
  "s07": ("Il y a deux tailles : du 35 au 39, ou du 40 au 44. {1f380}", "pill", ["ugc/U1_hook", "ugc/U2_carton", "ugc/U5_pied", "fem/terrasse"]),
  "s08": ("10,97 € la paire, en pack de 3. {1f380}", "pill", ["mu/G5_lot3", "hf/g_pair", "ugc/U2_carton", "ugc/U1_hook"]),
  "s09": ("Et la livraison est offerte dès 29 €! {1f380}", "pill", ["fem/terrasse", "hf/s_hook", "fem/marche", "ugc/U2_carton"]),
- "s10": ("Clique sur mon profil, et offre-toi un nuage! {1f495}", "big", ["fem/nuages", "fem/dos", "fem/marche", "fem/pensive"]),
+ "s10": ("Clique sur mon profil, et offre-toi un nuage! {1f495}", "big", ["fem/nuages", "mu/S3_nuage"]),
 }
 VOICE_REELS = [  # (hook, [phrases], cta_caption)
  ("s01", ["s02", "s03", "s04", "s06", "s09", "s10"], "profil"),
@@ -72,7 +72,7 @@ HOOKS = [  # (texte(s), clip)
  (["POV : tu as changé ta semelle {2601}"], "ugc/U6_basket"),
  (["Tu reconnais ? {1f979}"], "fem/pensive"),
  (["Mes pieds après 10 h debout {1f62a}"], "mu/S1_debout"),
- (["Le petit secret des journées debout {1f380}"], "fem/dos"),
+ (["Le petit secret des journées debout {1f380}"], "mu/S2_massage"),
  (["Si tes pieds crient à 17 h… {1f62a}"], "mu/S6_marche_travail"),
  (["Dis-moi que tu connais ça {1f631}"], "ugc/U1_hook"),
  (["Mes baskets ont un nouveau secret {1f45f}"], "hf/g_shoe"),
@@ -136,7 +136,7 @@ def voice_spec(i, rot):
     return {"name": f"voix{i+1}", "pops": False, "speed": 1.0, "vtempo": VT, "shots": shots}, ctak
 
 HOOKS_V = {"POV : tu glisses un nuage dans tes baskets {2601}": "hf/g_shoe", "Tu reconnais ? {1f979}": "fem/pensive",
-           "Le petit secret des journées debout {1f380}": "fem/dos", "Mes pieds après 10 h debout {1f62a}": "mu/S1_debout"}
+           "Le petit secret des journées debout {1f380}": "mu/S2_massage", "Mes pieds après 10 h debout {1f62a}": "mu/S1_debout"}
 
 def text_spec(i, rng):
     htxt, hclip = HOOKS[i]
@@ -154,7 +154,7 @@ def text_spec(i, rng):
     c = fit_clip(popts, 2.3, used); used.add(c)
     shots.append({"clip": c, "ss": 0.2, "dur": 2.3, "texts": [txt(pt, "pill")]})
     cta = CTA_ROT[i]
-    c = fit_clip(["fem/nuages", "fem/dos", "fem/marche", "fem/pensive"], 2.6, used)
+    c = fit_clip(["fem/nuages", "mu/S3_nuage"], 2.6, used)
     shots.append({"clip": c, "ss": 0.2, "dur": 2.6, "texts": [txt(CTA[cta][0], "big")]})
     return {"name": f"texte{i+1}", "pops": False, "speed": 1.0, "vtempo": 1.0, "shots": shots}, cta
 

@@ -49,7 +49,7 @@
    ]
   },
   {
-   "clip": "fem/dos",
+   "clip": "v3/V3_affale",
    "ss": 0.2,
    "dur": 2.69,
    "voicefile": "voix/celine/s06.wav",
@@ -98,7 +98,7 @@
    ]
   },
   {
-   "clip": "fem/nuages",
+   "clip": "mu/S3_nuage",
    "ss": 0.2,
    "dur": 2.9,
    "voicefile": "voix/celine/s10.wav",

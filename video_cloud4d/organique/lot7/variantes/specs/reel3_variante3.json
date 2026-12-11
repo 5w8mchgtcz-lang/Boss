@@ -1,0 +1,114 @@
+{
+ "name": "var3_3",
+ "pops": false,
+ "speed": 1.05,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 1.76,
+   "dur": 2.5,
+   "zoom": 1.074,
+   "voicefile": "voix/celine/s01.wav",
+   "texts": [
+    {
+     "text": "Toi après 10 h debout {1f62e-200d-1f4a8}{1f9b6}",
+     "x": 0.3,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.42
+    },
+    {
+     "text": "Et moi {2601}{1f9b6}",
+     "x": 0.73,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.34,
+     "at": 1.38
+    }
+   ]
+  },
+  {
+   "clip": "v3/V1_chaussure",
+   "ss": 1.29,
+   "dur": 2.84,
+   "zoom": 1.064,
+   "voicefile": "voix/celine/s02.wav",
+   "texts": [
+    {
+     "text": "J'ai glissé un nuage dans mes baskets. {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 2.23,
+   "dur": 2.55,
+   "zoom": 1.084,
+   "voicefile": "voix/celine/s05.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes mes baskets. {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S1_debout",
+   "ss": 0.05,
+   "dur": 2.69,
+   "zoom": 1.086,
+   "voicefile": "voix/celine/s06.wav",
+   "texts": [
+    {
+     "text": "Et le soir, mes pieds me disent merci! {1f979}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U2_carton",
+   "ss": 0.14,
+   "dur": 4.95,
+   "zoom": 1.045,
+   "voicefile": "voix/celine/s07.wav",
+   "texts": [
+    {
+     "text": "Il y a deux tailles : du 35 au 39, ou du 40 au 44. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.39,
+   "dur": 2.9,
+   "zoom": 1.085,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

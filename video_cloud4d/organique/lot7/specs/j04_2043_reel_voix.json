@@ -64,7 +64,7 @@
    ]
   },
   {
-   "clip": "fem/dos",
+   "clip": "fem/terrasse",
    "ss": 0.2,
    "dur": 2.69,
    "voicefile": "voix/celine/s06.wav",
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "clip": "fem/pensive",
+   "clip": "mu/S3_nuage",
    "ss": 0.2,
    "dur": 2.9,
    "voicefile": "voix/celine/s10.wav",

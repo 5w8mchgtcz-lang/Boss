@@ -58,7 +58,7 @@
    ]
   },
   {
-   "clip": "fem/terrasse",
+   "clip": "mu/S1_debout",
    "ss": 0.2,
    "dur": 2.69,
    "voicefile": "voix/celine/s06.wav",
@@ -90,7 +90,7 @@
    ]
   },
   {
-   "clip": "fem/marche",
+   "clip": "fem/nuages",
    "ss": 0.2,
    "dur": 2.9,
    "voicefile": "voix/celine/s10.wav",
