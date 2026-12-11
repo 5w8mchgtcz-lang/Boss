@@ -41,7 +41,7 @@
    "voicefile": "voix/celine_mvf/m04.wav",
    "texts": [
     {
-     "text": "Fait : tu gardes tes baskets préférées, et tu glisses un nuage dedans ! {2705}",
+     "text": "Fait : tu gardes tes baskets préférées, et tu glisses un nuage dedans! {2705}",
      "x": 0.5,
      "size": 44,
      "maxw": 0.82,
@@ -56,7 +56,7 @@
    "voicefile": "voix/celine_mvf/m14.wav",
    "texts": [
     {
-     "text": "Enregistre ce post pour t'en souvenir ! {1f516}",
+     "text": "Enregistre ce post pour t'en souvenir! {1f516}",
      "x": 0.5,
      "size": 52,
      "maxw": 0.8,

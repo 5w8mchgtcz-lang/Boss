@@ -41,7 +41,7 @@
    "voicefile": "voix/celine_mvf/m06.wav",
    "texts": [
     {
-     "text": "Fait : elle est légère et discrète, personne ne la remarque ! {2705}",
+     "text": "Fait : elle est légère et discrète, personne ne la remarque! {2705}",
      "x": 0.5,
      "size": 44,
      "maxw": 0.82,
@@ -56,7 +56,7 @@
    "voicefile": "voix/celine_mvf/m15.wav",
    "texts": [
     {
-     "text": "Partage à une amie qui hésite ! {1f495}",
+     "text": "Partage à une amie qui hésite! {1f495}",
      "x": 0.5,
      "size": 52,
      "maxw": 0.8,

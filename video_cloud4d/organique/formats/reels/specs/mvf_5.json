@@ -41,7 +41,7 @@
    "voicefile": "voix/celine_mvf/m10.wav",
    "texts": [
     {
-     "text": "Fait : deux tailles, du 35 au 39 ou du 40 au 44, pour toutes tes baskets ! {2705}",
+     "text": "Fait : deux tailles, du 35 au 39 ou du 40 au 44, pour toutes tes baskets! {2705}",
      "x": 0.5,
      "size": 44,
      "maxw": 0.82,
@@ -56,7 +56,7 @@
    "voicefile": "voix/celine_mvf/m13.wav",
    "texts": [
     {
-     "text": "Dis-moi en commentaire ce que tu en penses ! {1f447}",
+     "text": "Dis-moi en commentaire ce que tu en penses! {1f447}",
      "x": 0.5,
      "size": 52,
      "maxw": 0.8,

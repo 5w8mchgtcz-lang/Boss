@@ -10,12 +10,12 @@ ORG = L.ORG; VT = 1.4  # voix plus rapide (x1,4)
 OUT = os.path.join(ORG, "formats/reels"); SP = os.path.join(OUT, "specs"); os.makedirs(SP, exist_ok=True)
 HOOK = ("Mythe ou fait ? {1f914}", 0)
 REELS = [  # (mythe txt, idx mythe, fait txt, idx fait, cta idx, cta txt, légendes)
- ("Mythe : une bonne semelle doit être dure. {274c}", 1, "Fait : le confort, c'est une mousse douce qui garde la forme du pied ! {2705}", 2, 13, "Dis-moi en commentaire ce que tu en penses ! {1f447}", "comment"),
- ("Mythe : il faut changer de baskets pour être plus à l'aise. {274c}", 3, "Fait : tu gardes tes baskets préférées, et tu glisses un nuage dedans ! {2705}", 4, 14, "Enregistre ce post pour t'en souvenir ! {1f516}", "save"),
- ("Mythe : une semelle confort, ça se voit dans les baskets. {274c}", 5, "Fait : elle est légère et discrète, personne ne la remarque ! {2705}", 6, 15, "Partage à une amie qui hésite ! {1f495}", "share"),
- ("Mythe : le confort, ça coûte forcément cher. {274c}", 7, "Fait : dès 14,90 € la paire ! {2705}", 8, 16, "Un like si tu le savais ! {2764}", "like"),
- ("Mythe : il faut un modèle différent pour chaque paire de chaussures. {274c}", 9, "Fait : deux tailles, du 35 au 39 ou du 40 au 44, pour toutes tes baskets ! {2705}", 10, 13, "Dis-moi en commentaire ce que tu en penses ! {1f447}", "comment"),
- ("Mythe : les semelles d'origine suffisent. {274c}", 11, "Fait : elles sont souvent plates, et une mousse douce change la sensation à chaque pas ! {2705}", 12, 14, "Enregistre ce post pour t'en souvenir ! {1f516}", "save"),
+ ("Mythe : une bonne semelle doit être dure. {274c}", 1, "Fait : le confort, c'est une mousse douce qui garde la forme du pied! {2705}", 2, 13, "Dis-moi en commentaire ce que tu en penses! {1f447}", "comment"),
+ ("Mythe : il faut changer de baskets pour être plus à l'aise. {274c}", 3, "Fait : tu gardes tes baskets préférées, et tu glisses un nuage dedans! {2705}", 4, 14, "Enregistre ce post pour t'en souvenir! {1f516}", "save"),
+ ("Mythe : une semelle confort, ça se voit dans les baskets. {274c}", 5, "Fait : elle est légère et discrète, personne ne la remarque! {2705}", 6, 15, "Partage à une amie qui hésite! {1f495}", "share"),
+ ("Mythe : le confort, ça coûte forcément cher. {274c}", 7, "Fait : dès 14,90 € la paire! {2705}", 8, 16, "Un like si tu le savais! {2764}", "like"),
+ ("Mythe : il faut un modèle différent pour chaque paire de chaussures. {274c}", 9, "Fait : deux tailles, du 35 au 39 ou du 40 au 44, pour toutes tes baskets! {2705}", 10, 13, "Dis-moi en commentaire ce que tu en penses! {1f447}", "comment"),
+ ("Mythe : les semelles d'origine suffisent. {274c}", 11, "Fait : elles sont souvent plates, et une mousse douce change la sensation à chaque pas! {2705}", 12, 14, "Enregistre ce post pour t'en souvenir! {1f516}", "save"),
 ]
 HOOKC = ["ugc/U1_hook", "ugc/U5_pied", "hf/g_pair", "ugc/U1_hook", "ugc/U5_pied", "hf/g_pair"]
 MYTHC = [["mu/S1_debout", "ugc/U7_marche"], ["mu/S6_marche_travail", "ugc/U2_carton"], ["fem/marche", "mu/S5_marche_ville"], ["ugc/U7_marche", "mu/S1_debout"], ["ugc/U2_carton", "fem/terrasse"], ["mu/S1_debout", "mu/S6_marche_travail"]]
