@@ -1,0 +1,68 @@
+{
+ "name": "mvf5",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 0.3,
+   "dur": 1.47,
+   "voicefile": "voix/celine_mvf/m00.wav",
+   "texts": [
+    {
+     "text": "Mythe ou fait ? {1f914}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U2_carton",
+   "ss": 0.2,
+   "dur": 3.58,
+   "voicefile": "voix/celine_mvf/m09.wav",
+   "texts": [
+    {
+     "text": "Mythe : il faut un modèle différent pour chaque paire de chaussures. {274c}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.82,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U1_hook",
+   "ss": 0.2,
+   "dur": 5.75,
+   "voicefile": "voix/celine_mvf/m10.wav",
+   "texts": [
+    {
+     "text": "Fait : deux tailles, du 35 au 39 ou du 40 au 44, pour toutes tes baskets ! {2705}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.82,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 1.72,
+   "voicefile": "voix/celine_mvf/m13.wav",
+   "texts": [
+    {
+     "text": "Dis-moi en commentaire ce que tu en penses ! {1f447}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

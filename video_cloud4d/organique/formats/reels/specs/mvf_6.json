@@ -1,0 +1,68 @@
+{
+ "name": "mvf6",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "hf/g_pair",
+   "ss": 0.3,
+   "dur": 1.47,
+   "voicefile": "voix/celine_mvf/m00.wav",
+   "texts": [
+    {
+     "text": "Mythe ou fait ? {1f914}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S1_debout",
+   "ss": 0.2,
+   "dur": 3.32,
+   "voicefile": "voix/celine_mvf/m11.wav",
+   "texts": [
+    {
+     "text": "Mythe : les semelles d'origine suffisent. {274c}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.82,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U4_mousse",
+   "ss": 0.2,
+   "dur": 5.5,
+   "voicefile": "voix/celine_mvf/m12.wav",
+   "texts": [
+    {
+     "text": "Fait : elles sont souvent plates, et une mousse douce change la sensation à chaque pas ! {2705}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.82,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.2,
+   "dur": 2.28,
+   "voicefile": "voix/celine_mvf/m14.wav",
+   "texts": [
+    {
+     "text": "Enregistre ce post pour t'en souvenir ! {1f516}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "name": "mvf3",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "hf/g_pair",
+   "ss": 0.3,
+   "dur": 1.47,
+   "voicefile": "voix/celine_mvf/m00.wav",
+   "texts": [
+    {
+     "text": "Mythe ou fait ? {1f914}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "fem/marche",
+   "ss": 0.2,
+   "dur": 3.9,
+   "voicefile": "voix/celine_mvf/m05.wav",
+   "texts": [
+    {
+     "text": "Mythe : une semelle confort, ça se voit dans les baskets. {274c}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.82,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "v3/V1_chaussure",
+   "ss": 0.2,
+   "dur": 3.64,
+   "voicefile": "voix/celine_mvf/m06.wav",
+   "texts": [
+    {
+     "text": "Fait : elle est légère et discrète, personne ne la remarque ! {2705}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.82,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 1.56,
+   "voicefile": "voix/celine_mvf/m15.wav",
+   "texts": [
+    {
+     "text": "Partage à une amie qui hésite ! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}
