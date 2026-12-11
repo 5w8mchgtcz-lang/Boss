@@ -1,0 +1,59 @@
+# Style verrouillé Cocoon & Cie : à appliquer à CHAQUE vidéo
+
+Version 1, 11/12/2026. Source : le rendu validé par Lucas (Reel « script Céline », format TikTok natif).
+Les réglages ci-dessous sont ceux de `tools/tt_native.py`. Ne rien changer sans l'accord de Lucas.
+Les références du dossier Drive de Lucas (sous-titres, effets sonores, créatives à refaire) sont à intégrer
+dès qu'elles ont été analysées : voir « À compléter » en bas.
+
+## 1. Format
+- Vertical 9:16, 720 × 1280 px, 30 images par seconde, H.264, audio AAC.
+- Durée d'un Reel : 15 à 30 s. Un plan dure 1,5 à 3 s (jamais plus de 5 s). Zoom lent de 5 % sur chaque plan.
+- Zone de sécurité : texte dans les 80 % de la largeur centrale, jamais sur le bord droit (icônes TikTok) ni dans les 20 % du bas.
+
+## 2. Voix (obligatoire : aucun Reel sans voix off)
+- Voix : Céline, Higgsfield, moteur ElevenLabs (voix « Céline », identifiant dans `tools/lot7.py`).
+- Une phrase = un fichier audio. Chaque phrase démarre avec son plan et son sous-titre.
+- Accélération de la voix : x1,25. Réglage final : -16 LUFS.
+- Le texte affiché est exactement la phrase dite, mot pour mot.
+- Pas de musique. Pas de « pops » sur les versions TikTok. Les effets sonores seront ceux de la référence Drive (à compléter).
+
+## 3. Sous-titres (style TikTok « Classic »)
+- Police : Poppins SemiBold, blanc.
+- Contour sombre (20, 12, 18), épaisseur taille/11 (minimum 3 px), ombre douce (flou 6, opacité 70 %, décalage 3 px).
+- Taille 44 px, largeur maximale 80 %, centré, position verticale 30 % de la hauteur.
+- Au maximum 3 lignes. Un emoji Twemoji à la fin de la phrase, collé au dernier mot.
+- Apparition « pop » en 0,14 s : taille 86 % puis 107 % puis 100 %.
+- Le même mot n'apparaît jamais deux fois à l'écran.
+
+## 4. Étiquettes (pastilles)
+- Pastille blanche arrondie (opacité 96 %, rayon 55 % de la taille), texte prune (62, 24, 56) en Poppins Bold.
+- Taille 36 px (31 px pour une phrase longue), position verticale 58 %, largeur maximale 86 %.
+- Usage : tailles, prix, livraison.
+- Accroche : deux étiquettes côte à côte (x 30 % et 73 %, y 34 %, taille 40) : « Toi après 10 h debout » et « Et moi ».
+
+## 5. Appel à l'action de fin
+- Gros texte blanc au style « Classic », taille 52, position 45 %, sur un plan de ciel ou de nuages.
+- Un seul appel à l'action par publication : clique sur mon profil, ta pointure en commentaire, enregistre, envoie à une amie, abonne-toi, like.
+
+## 6. Couleurs et images
+- Rose `#C24D7F`, prune `#3B2035`, rose pâle `#FFF1F5`, blanc.
+- Plans : uniquement nos plans (dossier `clips/`). Pas de plan qui suggère une douleur (par exemple une femme qui se tient le dos).
+- Visuels 4:5 : serif italique Instrument Serif prune, pastille rose, fond du site avec voile rose.
+
+## 7. Interdits
+- Aucun lien, adresse de site ni code promo dans l'organique.
+- Aucune promesse de santé, aucun faux avis, aucune fausse rareté.
+- Aucune mention de découpe ni de « du 35 au 46 ». Tailles : 35-39 ou 40-44.
+- Aucune génération payante sans l'accord explicite de Lucas.
+
+## 8. Comment refaire une vidéo à l'identique
+1. Écrire le script phrase par phrase (une phrase = un plan).
+2. Générer la voix de chaque phrase avec Céline, puis `tools/tt_native.py` avec la spec JSON (modèle : `specs/tt04.json`).
+3. Vérifier à l'image : texte complet, pas de ligne orpheline, aucun mot affiché deux fois.
+4. Recompresser (`crf 24`) et livrer.
+
+## À compléter après analyse des vidéos du Drive
+- Sous-titres : police, couleur, contour, taille, rythme exacts de la vidéo « Style de sous-titres à recréer à l'identique ».
+- Effets sonores : un son par moment (accroche, texte qui apparaît, transition, fin) d'après la vidéo « Effets sonores à rajouter à l'identique ».
+- Créatives à refaire : structure de la vidéo « Créatives à refaire ».
+- Dossiers encore vides lors de la lecture : « Montage dynamique », « Hooks », « Instruction ».
