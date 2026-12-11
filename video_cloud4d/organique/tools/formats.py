@@ -236,6 +236,71 @@ EXTRA = {
 }
 for _k, _v in EXTRA.items(): C[_k][1].extend(_v)
 
+# ---------- lot 2 : contenus supplémentaires pour 30 publications par jour ----------
+def _m(m, f, tx): return {"mythe": m, "fait": f, "tx": tx}
+EXTRA2 = {
+ "mythe_vs_fait": [
+  _m("Les semelles, c'est seulement pour les sportifs.", "Elle se glisse dans toutes tes baskets, pour tous les jours.", "Mythe ou fait ? 👟 Dis-moi en commentaire 👇"),
+  _m("Poser une semelle, c'est compliqué.", "Tu la glisses dans ta basket, et c'est tout.", "Mythe ou fait ? ☁️ Enregistre ce post 💾"),
+  _m("Il faut des outils pour changer de semelle.", "Aucun outil : tu glisses la semelle dedans.", "Mythe ou fait ? 🎀 Partage à une amie 💕"),
+  _m("Le confort se joue seulement dans la chaussure.", "La semelle compte aussi : une mousse douce change la sensation.", "Mythe ou fait ? 🌸 Like si tu le savais ❤️"),
+  _m("Une seule paire suffit pour toutes mes baskets.", "Avec le pack de 3, tu as une paire par basket : 10,97 € la paire.", "Mythe ou fait ? 👟 Tag une amie qui a plusieurs baskets 🎀"),
+  _m("La livraison coûte toujours cher.", "Elle est offerte dès 29 € d'achat.", "Mythe ou fait ? 📦 Enregistre ce post 💾"),
+  _m("On ne peut pas changer d'avis après l'achat.", "Tu as 14 jours pour retourner ta commande.", "Mythe ou fait ? ✨ Dis-moi en commentaire 👇"),
+  _m("Il n'existe qu'une taille pour tout le monde.", "Il y a deux tailles : 35-39 ou 40-44.", "Mythe ou fait ? 🦶 Ta pointure en commentaire 👇"),
+ ],
+ "notes_iphone": [
+  {"titre": "Mon week-end", "lignes": ["+ Grasse matinée", "+ Marché", "+ Balade en baskets", "+ Semelles nuage dedans"], "tx": "Mon week-end ☁️ Et toi ? Dis-moi en commentaire 👇"},
+  {"titre": "Check-list rentrée", "lignes": ["+ Agenda", "+ Sac", "+ Baskets préférées", "+ Un nuage dans chaque basket"], "tx": "Ma check-list 🎀 Enregistre-la 💾"},
+  {"titre": "Petits plaisirs", "lignes": ["+ Café chaud", "+ Plaid doux", "+ Playlist douce", "+ Chaussons nuage"], "tx": "Mes petits plaisirs 🌸 Et les tiens ? 👇"},
+  {"titre": "À offrir à Noël", "lignes": ["+ Pour maman : semelles nuage", "+ Pour ma soeur : bougie", "+ Pour mon amie : plaid", "+ Livraison offerte dès 29 €"], "tx": "Ma liste de Noël 🎁 Tag la personne à qui tu l'offrirais 🎀"},
+  {"titre": "Jours de marche", "lignes": ["+ Baskets propres", "+ Semelles nuage", "+ Eau", "+ Bonne humeur"], "tx": "Prête pour la marche 👟 Like si tu marches beaucoup ❤️"},
+ ],
+ "probleme_solution": [
+  {"pb": "Tu changes toujours de baskets sans trouver la douceur que tu veux.", "sol": "Garde les tiennes et ajoute une mousse nuage.", "tx": "Problème / solution 👟 Dis-moi en commentaire 👇"},
+  {"pb": "Une semelle d'origine plate, qu'on oublie jusqu'au soir.", "sol": "Une mousse douce et légère, dès 14,90 €.", "tx": "Problème / solution ☁️ Like si tu te reconnais ❤️"},
+  {"pb": "Tu ne sais pas quoi offrir à une amie.", "sol": "Offre-lui un nuage, dès 14,90 € la paire.", "tx": "Problème / solution 🎁 Tag une amie 🎀"},
+  {"pb": "Tu hésites sur ta pointure.", "sol": "Deux tailles seulement : 35-39 ou 40-44.", "tx": "Problème / solution 🦶 Ta pointure en commentaire 👇"},
+ ],
+ "nous_vs_eux": [
+  {"eux": ["Une seule paire", "Livraison payante", "Pas le temps de choisir"], "nous": ["Pack de 1, 2 ou 3 paires", "Livraison offerte dès 29 €", "Retours sous 14 jours"], "tx": "Nous vs eux 🎀 Tu choisis laquelle ? 👇"},
+  {"eux": ["Dure à glisser", "Une seule taille", "Rien de doux"], "nous": ["Se glisse en un geste", "2 tailles : 35-39 / 40-44", "Mousse douce et légère"], "tx": "Nous vs eux ☁️ Enregistre ce post 💾"},
+ ],
+ "avant_apres": [
+  {"avant": ["Baskets neutres", "Journée debout", "Sensation plate"], "apres": ["Baskets + nuage", "Même journée", "Une douceur en plus"], "tx": "Avant / après 🌸 Partage à une amie 💕"},
+  {"avant": ["Semelle d'origine", "Aucune douceur", "On n'y pense pas"], "apres": ["Mousse nuage 4D", "Garde la forme du pied", "On la sent douce"], "tx": "Avant / après ☁️ Like si tu veux essayer ❤️"},
+ ],
+ "tier_list": [
+  {"titre": "Tier list des cadeaux doux", "rows": [("S", "Semelles nuage (dès 14,90 €)"), ("A", "Plaid doux"), ("B", "Bougie parfumée"), ("C", "Chaussettes"), ("D", "Rien du tout")], "tx": "Ma tier list de Noël 🎁 La tienne ? 👇"},
+  {"titre": "Tier list de mes baskets", "rows": [("S", "Celles avec un nuage dedans"), ("A", "Les blanches"), ("B", "Les noires"), ("C", "Les neuves"), ("D", "Celles qui restent au placard")], "tx": "Ma tier list 👟 Dis-moi la tienne en commentaire 👇"},
+ ],
+ "recherche_google": [
+  {"q": "cadeau doux pour elle", "sugg": ["cadeau doux pour elle Noël", "cadeau femme confort", "semelles confort cadeau", "cadeau utile pas cher"], "rep": ("Cloud 4D", "Un cadeau doux et léger, dès 14,90 €. Livraison offerte dès 29 €."), "tx": "Tu cherchais un cadeau ? 🎁 Enregistre ce post 💾"},
+  {"q": "taille semelles 35 40", "sugg": ["taille semelles 35 à 39", "taille semelles 40 à 44", "semelles deux tailles", "semelles pour toutes baskets"], "rep": ("Cloud 4D", "Deux tailles : 35-39 ou 40-44. Elle se glisse dans toutes tes baskets."), "tx": "Ta taille ? 🦶 Dis-moi en commentaire 👇"},
+ ],
+ "astuce": [
+  {"n": 6, "t": "Choisis le pack de 3", "s": "10,97 € la paire, une paire par basket.", "tx": "Astuce n°6 🎀 Enregistre-la 💾"},
+  {"n": 7, "t": "Offre-toi un moment doux", "s": "Une mousse douce, légère, dans tes baskets préférées.", "tx": "Astuce n°7 ☁️ Like si tu en as besoin ❤️"},
+  {"n": 8, "t": "Profite de la livraison offerte", "s": "Dès 29 € d'achat, la livraison ne coûte rien.", "tx": "Astuce n°8 📦 Partage à une amie 💕"},
+  {"n": 9, "t": "Retourne-les si tu changes d'avis", "s": "Tu as 14 jours pour retourner ta commande.", "tx": "Astuce n°9 ✨ Enregistre-la 💾"},
+ ],
+ "raisons": [
+  {"titre": "3 raisons de les adorer", "l": ["Mousse douce et légère", "Deux tailles : 35-39 ou 40-44", "Livraison offerte dès 29 €"], "tx": "3 raisons ☁️ Laquelle te parle ? 👇"},
+  {"titre": "5 idées pour t'offrir du confort", "l": ["Un plaid doux", "Un thé chaud", "Des baskets préférées", "Des semelles nuage", "Un moment pour toi"], "tx": "5 idées 🌸 Laquelle choisis-tu ? 👇"},
+ ],
+ "sms": [
+  {"nom": "Inès", "conv": [("a", "On marche ce week-end ?"), ("b", "Oui, j'ai mes baskets avec un nuage dedans"), ("a", "Un nuage ?"), ("b", "Des semelles toutes douces"), ("a", "Montre-moi !")], "tx": "Conversation imaginée 😄 Tag une amie 🎀"},
+  {"nom": "Maman", "conv": [("a", "Je cherche une idée cadeau"), ("b", "Des semelles nuage ?"), ("a", "C'est quoi ?"), ("b", "Une mousse douce à glisser dans les baskets"), ("a", "Bonne idée !")], "tx": "Conversation imaginée 🎁 Enregistre ce post 💾"},
+ ],
+ "sondage": [
+  {"q": "Tu préfères quel moment ?", "o": ["Le matin", "L'après-midi", "Le soir"], "tx": "Dis-moi en commentaire 👇"},
+  {"q": "Un nuage dans tes baskets ?", "o": ["Oui !", "Peut-être", "Pas encore"], "tx": "Vote en commentaire 👇"},
+  {"q": "Plutôt thé ou café ?", "o": ["Thé", "Café", "Chocolat chaud"], "tx": "Dis-moi en commentaire 👇"},
+  {"q": "Tu marches combien par jour ?", "o": ["Moins de 5 000 pas", "5 000 à 10 000", "Plus de 10 000"], "tx": "Dis-moi en commentaire 👇"},
+ ],
+}
+for _k, _v in EXTRA2.items(): C[_k][1].extend(_v)
+
 def main():
     rows = []
     for fmt, (fn, items) in C.items():
