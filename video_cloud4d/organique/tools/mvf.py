@@ -6,7 +6,7 @@ import csv, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lot7 as L
-ORG = L.ORG; VT = L.VT
+ORG = L.ORG; VT = 1.4  # voix plus rapide (x1,4)
 OUT = os.path.join(ORG, "formats/reels"); SP = os.path.join(OUT, "specs"); os.makedirs(SP, exist_ok=True)
 HOOK = ("Mythe ou fait ? {1f914}", 0)
 REELS = [  # (mythe txt, idx mythe, fait txt, idx fait, cta idx, cta txt, légendes)
@@ -27,12 +27,12 @@ CAP = {"comment": ("Dis-moi en commentaire ce que tu en penses 👇", "dis-moi e
 def wl(i): return L.wlen(f"voix/celine_mvf/m{i:02d}.wav")
 def spec(k):
     m, im, f, i_f, ic, ct, cta = REELS[k]; used = set(); shots = []
-    d = round(wl(0) / VT + 0.25, 2)
+    d = round(wl(0) / VT + 0.1, 2)
     shots.append({"clip": HOOKC[k], "ss": 0.3, "dur": d, "voicefile": "voix/celine_mvf/m00.wav", "texts": [L.txt(HOOK[0], "classic", size=52)]}); used.add(HOOKC[k])
     for txt, idx, opts, kw in [(m, im, MYTHC[k], {}), (f, i_f, FACTC[k], {})]:
-        d = round(wl(idx) / VT + 0.25, 2); c = L.fit_clip(opts, d, used); used.add(c)
+        d = round(wl(idx) / VT + 0.1, 2); c = L.fit_clip(opts, d, used); used.add(c)
         shots.append({"clip": c, "ss": 0.2, "dur": d, "voicefile": f"voix/celine_mvf/m{idx:02d}.wav", "texts": [L.txt(txt, "classic", size=44, maxw=0.82, y=0.3)]})
-    d = round(wl(ic) / VT + 0.25, 2); c = L.fit_clip(CTAC[k % 2], d, used)
+    d = round(wl(ic) / VT + 0.1, 2); c = L.fit_clip(CTAC[k % 2], d, used)
     shots.append({"clip": c, "ss": 0.2, "dur": d, "voicefile": f"voix/celine_mvf/m{ic:02d}.wav", "texts": [L.txt(ct, "big")]})
     return {"name": f"mvf{k+1}", "pops": False, "speed": 1.0, "vtempo": VT, "shots": shots}
 

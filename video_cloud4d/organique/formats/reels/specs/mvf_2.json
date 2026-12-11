@@ -2,12 +2,12 @@
  "name": "mvf2",
  "pops": false,
  "speed": 1.0,
- "vtempo": 1.25,
+ "vtempo": 1.4,
  "shots": [
   {
    "clip": "ugc/U5_pied",
    "ss": 0.3,
-   "dur": 1.47,
+   "dur": 1.19,
    "voicefile": "voix/celine_mvf/m00.wav",
    "texts": [
     {
@@ -20,9 +20,9 @@
    ]
   },
   {
-   "clip": "ugc/U2_carton",
+   "clip": "mu/S6_marche_travail",
    "ss": 0.2,
-   "dur": 3.71,
+   "dur": 3.19,
    "voicefile": "voix/celine_mvf/m03.wav",
    "texts": [
     {
@@ -37,7 +37,7 @@
   {
    "clip": "ugc/U6_basket",
    "ss": 0.2,
-   "dur": 4.2,
+   "dur": 3.63,
    "voicefile": "voix/celine_mvf/m04.wav",
    "texts": [
     {
@@ -52,7 +52,7 @@
   {
    "clip": "mu/S3_nuage",
    "ss": 0.2,
-   "dur": 2.28,
+   "dur": 1.91,
    "voicefile": "voix/celine_mvf/m14.wav",
    "texts": [
     {
