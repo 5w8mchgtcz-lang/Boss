@@ -1,0 +1,108 @@
+{
+ "name": "texte4",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "mu/S1_debout",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Mes pieds après 10 h debout {1f62a}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "ss": 0.431687429065341,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G1_plie",
+   "ss": 0.31540406668595006,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "souple, légère, douce {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 0.2942337904626947,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "elle se glisse dans toutes tes baskets {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 0.4467854592815475,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "mousse nuage 4D {2728}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_pair",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "2 tailles : 35-39 ou 40-44 {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Abonne-toi pour plus de confort {2601}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

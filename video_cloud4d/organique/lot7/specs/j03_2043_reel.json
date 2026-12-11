@@ -1,0 +1,108 @@
+{
+ "name": "texte6",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "mu/S6_marche_travail",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Si tes pieds crient à 17 h… {1f62a}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G1_plie",
+   "ss": 0.6253761972641485,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "souple, légère, douce {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "ss": 0.8217830199846456,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S1_debout",
+   "ss": 0.5724814926717392,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "parfaite pour les journées debout {1f4a4}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.9387531069110893,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "comme marcher sur un nuage {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/s_hook",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "LIVRAISON OFFERTE DÈS 29 € {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Tag ta collègue debout toute la journée {1f380}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

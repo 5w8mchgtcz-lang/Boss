@@ -1,0 +1,108 @@
+{
+ "name": "texte7",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "ugc/U1_hook",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Dis-moi que tu connais ça {1f631}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.7591955469836571,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "comme marcher sur un nuage {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 0.3952772085777223,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "elle se glisse dans toutes tes baskets {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 0.6595389682069368,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "mousse nuage 4D {2728}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S5_marche_ville",
+   "ss": 0.6201572030491611,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "on ne la sent presque pas {1f90d}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/g_pair",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "2 tailles : 35-39 ou 40-44 {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Clique sur mon profil {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

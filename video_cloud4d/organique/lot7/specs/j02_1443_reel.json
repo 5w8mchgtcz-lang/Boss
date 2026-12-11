@@ -1,0 +1,108 @@
+{
+ "name": "texte3",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "fem/pensive",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Tu reconnais ? {1f979}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 0.6663975235683259,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "mousse nuage 4D {2728}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "ss": 0.24948963866891233,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.6684331381123094,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "comme marcher sur un nuage {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S5_marche_ville",
+   "ss": 0.23967145071181717,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "on ne la sent presque pas {1f90d}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/s_hook",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "LIVRAISON OFFERTE DÈS 29 € {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Envoie à une amie qui est debout toute la journée {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

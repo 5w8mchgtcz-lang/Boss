@@ -1,0 +1,108 @@
+{
+ "name": "texte11",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "v3/V1_chaussure",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Un nuage dans mes baskets {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 0.25199998057287587,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "elle se glisse dans toutes tes baskets {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S6_marche_travail",
+   "ss": 0.7849274677127125,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "parfaite pour les journées debout {1f4a4}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.44768590120749985,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "comme marcher sur un nuage {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S5_marche_ville",
+   "ss": 0.6623569845741746,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "on ne la sent presque pas {1f90d}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G5_lot3",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "10,97 € la paire en pack de 3 {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Abonne-toi pour plus de confort {2601}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

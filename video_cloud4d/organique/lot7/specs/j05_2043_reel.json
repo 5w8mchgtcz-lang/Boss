@@ -1,0 +1,108 @@
+{
+ "name": "texte9",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "fem/marche",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Journée debout, version nuage {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U4_mousse",
+   "ss": 0.9696152667296878,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "elle garde la forme de ton pied {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S6_marche_travail",
+   "ss": 0.26209638574463645,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "parfaite pour les journées debout {1f4a4}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "ss": 0.6464606021226997,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G1_plie",
+   "ss": 0.8312753371922839,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "souple, légère, douce {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "hf/s_hook",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "LIVRAISON OFFERTE DÈS 29 € {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Enregistre pour plus tard {2728}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

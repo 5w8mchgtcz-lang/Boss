@@ -1,0 +1,108 @@
+{
+ "name": "texte8",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "hf/g_shoe",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "Mes baskets ont un nouveau secret {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S3_nuage",
+   "ss": 0.9841398779940658,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "comme marcher sur un nuage {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S6_marche_travail",
+   "ss": 0.2944526226039697,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "parfaite pour les journées debout {1f4a4}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U4_mousse",
+   "ss": 0.5344982574281818,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "elle garde la forme de ton pied {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 0.8057127436521996,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "elle se glisse dans toutes tes baskets {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G5_lot3",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "10,97 € la paire en pack de 3 {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Dis-moi ta pointure en commentaire {1f9b6}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

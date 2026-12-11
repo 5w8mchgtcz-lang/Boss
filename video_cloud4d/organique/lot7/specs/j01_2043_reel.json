@@ -1,0 +1,108 @@
+{
+ "name": "texte2",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.0,
+ "shots": [
+  {
+   "clip": "ugc/U6_basket",
+   "ss": 0.3,
+   "dur": 2.2,
+   "texts": [
+    {
+     "text": "POV : tu as changé ta semelle {2601}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "v3/V3_affale",
+   "ss": 0.5469165469299087,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "le soir, tes pieds disent merci {1f979}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G4_maille",
+   "ss": 0.2558843388596952,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "dessus respirant {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G1_plie",
+   "ss": 0.2725704106750921,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "souple, légère, douce {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/S5_marche_ville",
+   "ss": 0.5396153513140112,
+   "dur": 1.8,
+   "texts": [
+    {
+     "text": "on ne la sent presque pas {1f90d}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "mu/G5_lot3",
+   "ss": 0.2,
+   "dur": 2.3,
+   "texts": [
+    {
+     "text": "10,97 € la paire en pack de 3 {1f380}",
+     "x": 0.5,
+     "size": 36,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "fem/nuages",
+   "ss": 0.2,
+   "dur": 2.6,
+   "texts": [
+    {
+     "text": "Enregistre pour plus tard {2728}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}
