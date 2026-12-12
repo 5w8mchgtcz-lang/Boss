@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+/* ─── Thème « néon de nuit » : nuit violette, cyan électrique, coucher de soleil rose-orangé ─── */
+@theme {
+  --color-night: #07050d;     /* fond */
+  --color-night-2: #0b0814;
+  --color-ink: #120d1e;       /* cartes */
+  --color-ink-2: #181127;
+  --color-line: #2b2142;      /* bordures */
+  --color-muted: #9b90b8;
+  --color-soft: #d3cbe9;
+  --color-text: #f4f0ff;
+  /* Accent principal (nom historique « lime ») : cyan néon */
+  --color-lime: #33f0ff;
+  --color-lime-2: #8af7ff;
+  --color-lime-deep: #0b2630;
+  --color-lime-line: #1f6f7d;
+  --color-on-lime: #05030c;
+  --color-pink: #ff3fb4;
+  --color-sun: #ff9e3d;
+  --color-violet: #8a5cff;
+  --color-danger: #ff6b8a;
+  --color-danger-bg: #200a14;
+  --color-danger-line: #7d1f3d;
+  --font-display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
+  --font-grotesk: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-on-lime);
+}
+
+/* Titres : Unbounded, large et serré ; les mots en <em> passent en dégradé coucher de soleil */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  color: #ffffff;
+}
+.font-display em,
+.font-display i,
+.neon-text {
+  font-style: normal;
+  background: linear-gradient(95deg, var(--color-pink) 0%, var(--color-sun) 55%, #ffd36b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gros titre bloc */
+.font-block {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+
+.font-grotesk {
+  font-family: var(--font-grotesk);
+}
+
+/* Étiquette « [ ÉTAPE 1 ] » */
+.eyebrow {
+  font-family: var(--font-grotesk);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-lime);
+}
+
+/* Fond avec lueurs rose, violette et cyan */
+.halo {
+  background:
+    radial-gradient(55% 40% at 88% 0%, rgba(255, 63, 180, 0.28) 0%, rgba(255, 63, 180, 0) 70%),
+    radial-gradient(45% 35% at 5% 10%, rgba(138, 92, 255, 0.22) 0%, rgba(138, 92, 255, 0) 70%),
+    radial-gradient(60% 30% at 50% 100%, rgba(51, 240, 255, 0.1) 0%, rgba(51, 240, 255, 0) 70%),
+    var(--color-night);
+}
+
+/* Visuel plein cadre : image + voile sombre, avec un coucher de soleil si l'image manque */
+.visual {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Sol quadrillé façon horizon néon */
+.grid-floor {
+  background-image:
+    linear-gradient(rgba(51, 240, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(51, 240, 255, 0.16) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to top, black 0%, transparent 90%);
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: bottom;
+}
+
+/* Défilé des jeux */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
+
+.glow {
+  box-shadow: 0 0 0 1px rgba(51, 240, 255, 0.35), 0 0 32px rgba(51, 240, 255, 0.18);
+}
+
+/* Sous-titre vert (« La méthode en 7 étapes », « En 5 gestes ») */
+.subhead {
+  font-family: var(--font-grotesk);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-lime);
+}
+
+/* Case à cocher dessinée (« En 5 gestes ») */
+.check::before {
+  content: "";
+  display: inline-block;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1.5px solid var(--color-lime);
+  border-radius: 4px;
+  margin-right: 0.8rem;
+  flex-shrink: 0;
+  transform: translateY(0.2rem);
+}
+
+/* Petit texte de pied de section */
+.doc-foot {
+  font-family: var(--font-grotesk);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Coins de cadrage verts */
+.frame {
+  position: relative;
+}
+.frame::before,
+.frame::after,
+.frame > .frame-b::before,
+.frame > .frame-b::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: var(--color-lime);
+  border-style: solid;
+  pointer-events: none;
+}
+.frame::before { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+.frame::after { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+.frame > .frame-b::before { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+.frame > .frame-b::after { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+/* Cartes (« Ce que tu vas apprendre ») */
+.card {
+  background: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+
+/* Bloc vert « ACTION » */
+.action-box {
+  background: var(--color-lime);
+  color: var(--color-on-lime);
+}
+
+/* Bloc rouge « À SAVOIR, HONNÊTEMENT » */
+.warn-box {
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-line);
+}
+
+/* Pastilles (« Repérer · Valider · … ») */
+.pill {
+  border: 1px solid var(--color-lime-line);
+  background: rgba(11, 38, 48, 0.55);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  font-family: var(--font-grotesk);
+  color: #ffffff;
+}
+
+/* Puce ronde verte */
+.dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--color-lime);
+  margin-right: 0.85rem;
+  flex-shrink: 0;
+  transform: translateY(0.05rem);
+}
+
+/* Numéro d'étape cerclé */
+.step-num {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--color-lime);
+  border-radius: 999px;
+  color: var(--color-lime);
+  font-family: var(--font-grotesk);
+  font-weight: 700;
+}
+
+/* Tableaux à en-tête vert */
+.table-lime {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.table-lime thead th {
+  background: var(--color-lime);
+  color: var(--color-on-lime);
+  font-family: var(--font-grotesk);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+}
+.table-lime td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+}
+.table-lime td:first-child {
+  color: white;
+  font-weight: 600;
+}
+
+.btn-lime {
+  background: var(--color-lime);
+  color: var(--color-on-lime);
+  font-weight: 700;
+  box-shadow: 0 0 28px rgba(51, 240, 255, 0.35);
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-lime:hover {
+  background: var(--color-lime-2);
+}
+.btn-lime:disabled {
+  background: #2a2540;
+  color: #7d7599;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Champs de formulaire */
+.field {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--color-night-2);
+  border: 1px solid var(--color-line);
+  padding: 0.8rem 1rem;
+  color: white;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.field:focus {
+  border-color: var(--color-lime);
+}
+.field::placeholder {
+  color: rgba(211, 203, 233, 0.35);
+}
+select.field option {
+  background: var(--color-ink);
+}
+.label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-soft);
+  margin-bottom: 0.4rem;
+}
+
+/* Pages légales */
+.prose-legal h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: 1.45rem;
+  margin: 2.2rem 0 0.6rem;
+  color: white;
+}
+.prose-legal h3 {
+  font-weight: 700;
+  margin: 1.2rem 0 0.4rem;
+  color: white;
+}
+.prose-legal p,
+.prose-legal li {
+  color: var(--color-soft);
+  line-height: 1.7;
+  margin: 0.5rem 0;
+}
+.prose-legal ul {
+  list-style: disc;
+  padding-left: 1.3rem;
+}
+.prose-legal li::marker {
+  color: var(--color-lime);
+}
+.prose-legal .todo {
+  background: rgba(51, 240, 255, 0.12);
+  color: var(--color-lime-2);
+  padding: 0 0.35rem;
+  border-radius: 6px;
+}
