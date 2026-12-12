@@ -22,9 +22,9 @@
   --color-danger: #ff6b8a;
   --color-danger-bg: #200a14;
   --color-danger-line: #7d1f3d;
-  --font-display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
-  --font-grotesk: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
-  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter Variable", system-ui, sans-serif;
+  --font-grotesk: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter Variable", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter Variable", system-ui, sans-serif;
 }
 
 html {
@@ -35,6 +35,8 @@ html {
 
 body {
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  line-height: 1.47;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
@@ -44,12 +46,13 @@ body {
   color: var(--color-on-lime);
 }
 
-/* Titres : Unbounded, large et serré ; les mots en <em> passent en dégradé coucher de soleil */
+/* Titres façon Apple : police système (SF Pro sur Apple), gras, approche resserrée ; les mots en <em> passent en dégradé */
 .font-display {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.07;
+  font-optical-sizing: auto;
   color: #ffffff;
 }
 .font-display em,
@@ -65,10 +68,9 @@ body {
 /* Gros titre bloc */
 .font-block {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
-  text-transform: uppercase;
-  line-height: 0.9;
+  line-height: 1.02;
 }
 
 .font-grotesk {
@@ -80,8 +82,7 @@ body {
   font-family: var(--font-grotesk);
   font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--color-lime);
 }
 
