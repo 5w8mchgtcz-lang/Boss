@@ -17,6 +17,7 @@ export default async function Confidentialite() {
         <li><b>Pièce d'identité</b> : copie fournie lors de la réservation.</li>
         <li><b>Réservations et factures</b> : dates, montants, statut de la caution.</li>
         <li><b>Paiement</b> : traité directement par Stripe. Nous ne voyons ni ne stockons jamais le numéro de carte.</li>
+        <li><b>Newsletter</b> : ton email, si tu le laisses dans le pop-up du site.</li>
       </ul>
 
       <h2>Pourquoi ?</h2>
@@ -24,6 +25,7 @@ export default async function Confidentialite() {
         <li>Exécuter la location (réservation, retrait, caution, facturation) : exécution du contrat.</li>
         <li>Prévenir la fraude et le vol du matériel (vérification d'identité) : intérêt légitime.</li>
         <li>Conserver les factures : obligation légale.</li>
+        <li>T'envoyer la newsletter (conseils, nouveautés du club, dispos de la PS5) : ton consentement, que tu peux retirer à tout moment via le lien de désinscription présent dans chaque email.</li>
       </ul>
 
       <h2>Combien de temps ?</h2>
@@ -31,6 +33,7 @@ export default async function Confidentialite() {
         <li><b>Pièce d'identité : supprimée automatiquement {s.idRetentionDays} jours après la fin de la location</b> (sauf litige en cours).</li>
         <li>Données de réservation et compte client : 3 ans après la dernière location.</li>
         <li>Factures : 10 ans (obligation comptable).</li>
+        <li>Email de la newsletter : jusqu'à ta désinscription, ou 3 ans sans aucune interaction.</li>
       </ul>
 
       <h2>Qui y a accès ?</h2>

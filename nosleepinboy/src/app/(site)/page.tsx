@@ -14,6 +14,9 @@ export default async function Home() {
         <header className="mb-8 flex flex-col items-center gap-3 text-center">
           <Avatar className="h-24 w-24" />
           <h1 className="font-display text-[1.9rem] sm:text-[2.4rem]">nosleepinboy</h1>
+          <p className="font-display max-w-[30ch] text-[1.35rem] leading-[1.15] sm:text-[1.6rem]">
+            Pendant qu'ils dorment, <em>toi tu construis.</em>
+          </p>
           {s.instagram && (
             <a href={s.instagram} target="_blank" rel="noreferrer" className="font-grotesk text-[1rem] text-soft hover:text-lime">
               @nosleepinboy sur Instagram

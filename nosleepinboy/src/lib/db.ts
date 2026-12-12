@@ -160,6 +160,13 @@ const SCHEMA = [
     created_at TEXT NOT NULL,
     handled_at TEXT
   )`,
+  `CREATE TABLE IF NOT EXISTS subscribers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    source TEXT NOT NULL DEFAULT 'popup',
+    token TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+  )`,
 ];
 
 const DEFAULT_PICKUP_POINTS = [

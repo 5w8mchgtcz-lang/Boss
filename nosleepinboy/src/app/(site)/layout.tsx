@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { getSettings } from "@/lib/settings";
 import { isDemo } from "@/lib/stripe";
+import { EmailPopup } from "@/components/EmailPopup";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
@@ -31,6 +32,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </header>
 
       <main className="flex-1">{children}</main>
+      <EmailPopup />
 
       <footer className="border-t border-white/5 bg-night-2">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-3">

@@ -12,9 +12,31 @@ export default async function Emails({ searchParams }: { searchParams: Promise<{
     "SELECT * FROM email_log ORDER BY id DESC LIMIT 100",
   );
   const selected = rows.find((r) => String(r.id) === id) ?? null;
+  const subs = await all<{ email: string; source: string; created_at: string }>(
+    "SELECT email, source, created_at FROM subscribers ORDER BY id DESC LIMIT 200",
+  );
+  const subCount = (await all<{ n: number }>("SELECT COUNT(*) AS n FROM subscribers"))[0]?.n ?? 0;
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-5xl">Emails envoyés</h1>
+      <h1 className="font-display text-5xl">Emails</h1>
+      <Card title={`Inscrits via le pop-up (${subCount})`}>
+        {subs.length === 0 ? (
+          <p className="text-sm text-muted">Personne pour l'instant. Le pop-up s'affiche après quelques secondes sur le site.</p>
+        ) : (
+          <>
+            <a href="/admin/emails/inscrits" className="mb-3 inline-block rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">Télécharger la liste (CSV)</a>
+            <ul className="max-h-72 divide-y divide-white/5 overflow-y-auto text-sm">
+              {subs.map((r) => (
+                <li key={r.email} className="flex justify-between gap-3 py-2">
+                  <span className="truncate">{r.email}</span>
+                  <span className="shrink-0 text-xs text-muted">{r.source} · {paris(r.created_at).toFormat("dd/MM HH:mm")}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+      <h2 className="font-display text-3xl">Emails envoyés</h2>
       {!process.env.RESEND_API_KEY && (
         <p className="rounded-2xl border border-danger/30 bg-danger/10 px-5 py-3 text-sm text-danger">
           Resend n'est pas configuré : les emails ne partent pas encore, mais tu peux les lire ici (liens de connexion compris).

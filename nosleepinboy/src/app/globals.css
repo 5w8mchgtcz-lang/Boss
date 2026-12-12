@@ -336,3 +336,12 @@ select.field option {
   padding: 0 0.35rem;
   border-radius: 6px;
 }
+
+/* Pop-up email : la carte monte depuis le bas, le voile apparaît en fondu */
+.popup-scrim { animation: popup-fade 300ms cubic-bezier(.2,.8,.2,1); }
+.popup-card { animation: popup-rise 420ms cubic-bezier(.2,.9,.25,1); }
+@keyframes popup-fade { from { opacity: 0; } }
+@keyframes popup-rise { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .popup-card { animation: popup-fade 200ms ease-out; }
+}

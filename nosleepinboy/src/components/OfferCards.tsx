@@ -11,7 +11,7 @@ const Arrow = () => (
 
 /**
  * Les 2 cases : en haut le business en 24 h (abonnement mensuel),
- * juste en dessous la location de la PS5.
+ * un « ou » au milieu, puis la location de la PS5.
  */
 export function OfferCards({ s }: { s: Settings }) {
   return (
@@ -34,11 +34,18 @@ export function OfferCards({ s }: { s: Settings }) {
         </Visual>
         <div className="flex items-center justify-between gap-3 px-5 py-4">
           <p className="text-[0.98rem] leading-snug text-soft">
-            Le club : formations, entraide, résultats et récompenses. <b className="text-white">{euros(s.clubPriceCents)} / mois</b>, sans engagement.
+            <b className="text-white">Arrête de regarder les autres réussir.</b> Rejoins ceux qui passent à l'action : formations, entraide, résultats, récompenses. {euros(s.clubPriceCents)} / mois, sans engagement.
           </p>
           <Arrow />
         </div>
       </Link>
+
+      {/* Séparateur entre les deux offres */}
+      <div className="flex items-center gap-4" aria-hidden>
+        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/25" />
+        <span className="font-display text-[1.5rem] text-white">ou</span>
+        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/25" />
+      </div>
 
       {/* Case 2 : la location */}
       <Link href="/reserver" className="group block overflow-hidden rounded-[26px] border border-line bg-ink transition hover:border-lime-line">
@@ -63,7 +70,7 @@ export function OfferCards({ s }: { s: Settings }) {
           </div>
         </Visual>
         <p className="border-t border-line px-5 pt-4 text-[0.98rem] leading-snug text-soft">
-          {s.packItems.join(", ")} et {s.games.length} jeux installés.
+          <b className="text-white">Ce soir, c'est toi qui fais la loi.</b> {s.packItems.join(", ")} et {s.games.length} jeux prêts à lancer.
         </p>
         <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-3">
           <div className="flex gap-6 font-grotesk">
