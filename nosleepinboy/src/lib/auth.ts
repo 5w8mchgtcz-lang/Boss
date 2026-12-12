@@ -10,7 +10,10 @@ const CUSTOMER_COOKIE = "nsb_session";
 const ADMIN_COOKIE = "nsb_admin";
 
 function secret() {
-  const s = process.env.SESSION_SECRET;
+  // Sans SESSION_SECRET, on dérive une clé du jeton de la base (secret lui aussi) : une variable de moins à régler.
+  const s =
+    process.env.SESSION_SECRET ||
+    (process.env.DATABASE_AUTH_TOKEN ? createHash("sha256").update("nsb-session:" + process.env.DATABASE_AUTH_TOKEN).digest("hex") : "");
   if (!s && process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET manquant.");
   return new TextEncoder().encode(s || "dev-only-secret-change-me-dev-only-secret");
 }

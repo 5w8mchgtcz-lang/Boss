@@ -67,7 +67,7 @@ Variables d'environnement (voir `.env.example`) :
 | Variable | Valeur |
 |---|---|
 | `SITE_URL` | `https://nosleepinboy.com` |
-| `SESSION_SECRET` | longue chaîne aléatoire (`openssl rand -hex 32`) |
+| `SESSION_SECRET` (facultatif) | longue chaîne aléatoire ; sinon dérivée du jeton de la base |
 | `ADMIN_PASSWORD` | ton mot de passe admin (solide !) |
 | `CRON_SECRET` | chaîne aléatoire (Vercel l'utilise pour le cron quotidien) |
 | `DATABASE_URL` / `DATABASE_AUTH_TOKEN` | Turso |
