@@ -1,28 +1,6 @@
 {
- "budget": 0.3,
- "lignes": [
-  {
-   "date": "2026-12-02T11:05:35",
-   "id": "L1_nuage",
-   "ep": "nano-banana-2-1",
-   "cout": 0.04,
-   "req": "83294ba7-0c08-4671-a1db-1bb89f0c4e0a"
-  },
-  {
-   "date": "2026-12-02T11:05:35",
-   "id": "L2_monogramme",
-   "ep": "nano-banana-2-1",
-   "cout": 0.04,
-   "req": "d31f4b2d-5d90-43a8-995f-4d52ad379fc3"
-  },
-  {
-   "date": "2026-12-02T11:05:35",
-   "id": "L3_typo",
-   "ep": "nano-banana-2-1",
-   "cout": 0.04,
-   "req": "5c17f4cd-8125-4211-af8a-1905fcdf0bdb"
-  }
- ],
+ "budget": 1.0,
+ "lignes": [],
  "archives": [
   {
    "nom": "?",
@@ -274,7 +252,35 @@
      "req": "2869f0c7-ac33-4fe6-b08e-807cb51df8b3"
     }
    ]
+  },
+  {
+   "nom": "logo-page",
+   "budget": 0.3,
+   "depense": 0.12,
+   "lignes": [
+    {
+     "date": "2026-12-02T11:05:35",
+     "id": "L1_nuage",
+     "ep": "nano-banana-2-1",
+     "cout": 0.04,
+     "req": "83294ba7-0c08-4671-a1db-1bb89f0c4e0a"
+    },
+    {
+     "date": "2026-12-02T11:05:35",
+     "id": "L2_monogramme",
+     "ep": "nano-banana-2-1",
+     "cout": 0.04,
+     "req": "d31f4b2d-5d90-43a8-995f-4d52ad379fc3"
+    },
+    {
+     "date": "2026-12-02T11:05:35",
+     "id": "L3_typo",
+     "ep": "nano-banana-2-1",
+     "cout": 0.04,
+     "req": "5c17f4cd-8125-4211-af8a-1905fcdf0bdb"
+    }
+   ]
   }
  ],
- "nom": "logo-page"
+ "nom": "remontages_b-roll"
 }

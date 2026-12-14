@@ -1,0 +1,35 @@
+[
+ {
+  "id": "R1_mousse_pouce",
+  "ep": "veo3.1-lite-image-to-video",
+  "body": {
+   "prompt": "9:16 vertical, natural soft daylight, realistic handheld smartphone footage, no text, no logo. Macro close-up of the white cloud-like foam bubbles. A fingertip slowly presses into the foam, the soft bubbles gently compress, then the finger lifts and the foam springs back to its exact original shape. Camera static. The foam keeps the same pattern and holes throughout.",
+   "image_url": "https://cdn.muapi.ai/outputs/generated/99e40e3b70e14a78b226f313132bfc05.png",
+   "aspect_ratio": "9:16",
+   "duration": 8,
+   "resolution": "720p"
+  }
+ },
+ {
+  "id": "R2_semelle_basket",
+  "ep": "veo3.1-lite-image-to-video",
+  "body": {
+   "prompt": "9:16 vertical, natural soft daylight, realistic handheld smartphone footage, no text, no logo. A hand slowly lowers the insole straight down into the white sneaker and lets go. The insole is rigid and keeps exactly the same shape and size, no bending, no folding, no morphing. The sneaker stays still. Camera static.",
+   "image_url": "https://cdn.muapi.ai/outputs/generated/747e7b0c503b4c19b5d95a446f70ebc9.png",
+   "aspect_ratio": "9:16",
+   "duration": 8,
+   "resolution": "720p"
+  }
+ },
+ {
+  "id": "R3_paire_rotation",
+  "ep": "veo3.1-lite-image-to-video",
+  "body": {
+   "prompt": "9:16 vertical, natural soft daylight, realistic handheld smartphone footage, no text, no logo. Slow smooth camera move around the pair of blue and grey insoles lying on a light surface. The insoles stay perfectly still and keep exactly the same shape, nothing moves or bends. Soft light.",
+   "image_url": "https://cdn.muapi.ai/outputs/generated/0366efd74f8940b6a3687d041b5bcf5e.png",
+   "aspect_ratio": "9:16",
+   "duration": 8,
+   "resolution": "720p"
+  }
+ }
+]
