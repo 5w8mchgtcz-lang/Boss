@@ -29,3 +29,12 @@ formats/avant_apres_3.jpg ig fb
 lot7/variantes/reel7/reel7_variante3.mp4 ig
 lot7/j04_mardi_15-12/j04_1143_visuel.jpg ig
 formats/tier_list_3.jpg ig
+lot7/variantes/reel6/reel6_variante4.mp4 ig fb
+formats/mythe_vs_fait_3.jpg ig fb
+lot7/j05_mercredi_16-12/j05_1743_visuel.jpg ig fb
+lot7/variantes/reel7/reel7_variante4.mp4 ig fb
+formats/recherche_google_4.jpg ig fb
+formats/astuce_4.jpg ig fb
+lot7/variantes/reel8/reel8_variante4.mp4 ig fb
+formats/raisons_4.jpg ig fb
+formats/sms_4.jpg ig fb
