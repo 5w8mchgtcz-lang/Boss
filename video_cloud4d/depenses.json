@@ -1,6 +1,28 @@
 {
  "budget": 1.0,
- "lignes": [],
+ "lignes": [
+  {
+   "date": "2026-12-14T12:45:33",
+   "id": "R1_mousse_pouce",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.3,
+   "req": "c5639301-fd43-42a6-801f-a700589caf14"
+  },
+  {
+   "date": "2026-12-14T12:45:33",
+   "id": "R2_semelle_basket",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.3,
+   "req": "5355dcfc-eace-4e4b-aab5-b5081644432e"
+  },
+  {
+   "date": "2026-12-14T12:45:33",
+   "id": "R3_paire_rotation",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.3,
+   "req": "791588cc-93a6-4e8e-9433-11031aa825c3"
+  }
+ ],
  "archives": [
   {
    "nom": "?",
