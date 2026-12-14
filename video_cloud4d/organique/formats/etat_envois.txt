@@ -38,3 +38,6 @@ formats/astuce_4.jpg ig fb
 lot7/variantes/reel8/reel8_variante4.mp4 ig fb
 formats/raisons_4.jpg ig fb
 formats/sms_4.jpg ig fb
+lot7/variantes/reel1/reel1_variante5.mp4 ig fb
+lot7/j06_jeudi_17-12/j06_1143_visuel.jpg ig fb
+formats/sondage_4.jpg ig fb
