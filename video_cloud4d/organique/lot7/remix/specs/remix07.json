@@ -1,0 +1,114 @@
+{
+ "name": "remix07",
+ "pops": false,
+ "speed": 1.03,
+ "vtempo": 1.25,
+ "shots": [
+  {
+   "clip": "real/heels_sneakers",
+   "ss": 2.93,
+   "dur": 2.5,
+   "zoom": 1.0,
+   "voicefile": "voix/celine/s01.wav",
+   "texts": [
+    {
+     "text": "Toi après 10 h debout {1f62e-200d-1f4a8}{1f9b6}",
+     "x": 0.3,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.42
+    },
+    {
+     "text": "Et moi {2601}{1f9b6}",
+     "x": 0.73,
+     "y": 0.34,
+     "size": 40,
+     "maxw": 0.34,
+     "at": 1.38
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 2.65,
+   "dur": 2.55,
+   "zoom": 1.052,
+   "voicefile": "voix/celine/s05.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes mes baskets. {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "real/forest",
+   "ss": 1.7,
+   "dur": 3.16,
+   "zoom": 1.0,
+   "voicefile": "voix/celine/s04.wav",
+   "texts": [
+    {
+     "text": "Le dessus est respirant, et on ne le sent presque pas. {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "ugc/U5_pied",
+   "ss": 0.0,
+   "dur": 4.95,
+   "zoom": 1.059,
+   "voicefile": "voix/celine/s07.wav",
+   "texts": [
+    {
+     "text": "Il y a deux tailles : du 35 au 39, ou du 40 au 44. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "mu/G3_mousse",
+   "ss": 1.08,
+   "dur": 3.91,
+   "zoom": 1.034,
+   "voicefile": "voix/celine/s03.wav",
+   "texts": [
+    {
+     "text": "Une mousse douce et légère, qui garde la forme de mon pied. {1f495}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "real/clouds_hill",
+   "ss": 5.98,
+   "dur": 2.9,
+   "zoom": 1.0,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}
