@@ -1,0 +1,12 @@
+{
+ "K3_clip_glisse": {
+  "request_id": "e7cb0119-5fa3-4923-b790-07cd189ae6e0",
+  "status": "processing",
+  "cost": {
+   "amount_usd": 0.3,
+   "amount_credits": 24,
+   "bonus_credits_used": 0,
+   "refunded": false
+  }
+ }
+}

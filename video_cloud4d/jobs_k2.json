@@ -1,0 +1,14 @@
+[
+ {
+  "id": "K2_arrivee",
+  "ep": "nano-banana-2-1-edit",
+  "body": {
+   "prompt": "Same exact photo, same shoe, same floor, same framing and light. The hand has gone. The insole is no longer in the air: it now lies flat inside the white canvas sneaker, fully slid in lengthwise, with only its grey mesh edge visible at the shoe opening. Nothing else changes.",
+   "images_list": [
+    "https://cdn.muapi.ai/outputs/generated/191ba5e3-3c4c-420c-bfcb-3d00c4d98ca3_664d7755.jpg"
+   ],
+   "aspect_ratio": "9:16",
+   "resolution": "1k"
+  }
+ }
+]

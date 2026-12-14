@@ -1,0 +1,14 @@
+[
+ {
+  "id": "K1_depart",
+  "ep": "nano-banana-2-1-edit",
+  "body": {
+   "prompt": "Photorealistic smartphone photo, vertical 9:16. Side view of a white canvas sneaker on a light wooden parquet floor. A hand holds the exact insole from the reference image (grey mesh top, white and blue bubble foam underside), held perfectly flat and horizontal, parallel to the sole of the shoe, hovering just above the shoe opening, aligned lengthwise with the shoe so it can slide straight in. Same insole shape, same colors and bubble pattern as the reference. Natural daylight, no text.",
+   "images_list": [
+    "https://cdn.muapi.ai/outputs/generated/0366efd74f8940b6a3687d041b5bcf5e.png"
+   ],
+   "aspect_ratio": "9:16",
+   "resolution": "1k"
+  }
+ }
+]

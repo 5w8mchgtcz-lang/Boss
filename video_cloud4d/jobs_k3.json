@@ -1,0 +1,14 @@
+[
+ {
+  "id": "K3_clip_glisse",
+  "ep": "veo3.1-lite-image-to-video",
+  "body": {
+   "prompt": "Realistic handheld smartphone footage, static camera, natural daylight. The hand slowly lowers the insole while keeping it perfectly flat and parallel to the shoe, slides it lengthwise straight into the white sneaker through the opening, then lets go and the hand moves out of frame. The insole is rigid and keeps exactly the same shape, colors and bubble pattern, no bending, no folding, no morphing. The sneaker does not move.",
+   "image_url": "https://cdn.muapi.ai/outputs/generated/191ba5e3-3c4c-420c-bfcb-3d00c4d98ca3_664d7755.jpg",
+   "last_image": "https://cdn.muapi.ai/outputs/generated/d597db83-615d-44b8-8729-6e25109090c2_2f3dc17e.jpg",
+   "aspect_ratio": "9:16",
+   "duration": 8,
+   "resolution": "720p"
+  }
+ }
+]

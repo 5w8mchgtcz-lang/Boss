@@ -1,0 +1,12 @@
+{
+ "K1_depart": {
+  "request_id": "191ba5e3-3c4c-420c-bfcb-3d00c4d98ca3",
+  "status": "processing",
+  "cost": {
+   "amount_usd": 0.04,
+   "amount_credits": 3,
+   "bonus_credits_used": 0,
+   "refunded": false
+  }
+ }
+}

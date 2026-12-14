@@ -1,5 +1,5 @@
 {
- "budget": 1.0,
+ "budget": 1.5,
  "lignes": [
   {
    "date": "2026-12-14T12:45:33",
@@ -21,6 +21,27 @@
    "ep": "veo3.1-lite-image-to-video",
    "cout": 0.3,
    "req": "791588cc-93a6-4e8e-9433-11031aa825c3"
+  },
+  {
+   "date": "2026-12-14T12:54:26",
+   "id": "K1_depart",
+   "ep": "nano-banana-2-1-edit",
+   "cout": 0.04,
+   "req": "191ba5e3-3c4c-420c-bfcb-3d00c4d98ca3"
+  },
+  {
+   "date": "2026-12-14T12:55:13",
+   "id": "K2_arrivee",
+   "ep": "nano-banana-2-1-edit",
+   "cout": 0.04,
+   "req": "d597db83-615d-44b8-8729-6e25109090c2"
+  },
+  {
+   "date": "2026-12-14T12:55:53",
+   "id": "K3_clip_glisse",
+   "ep": "veo3.1-lite-image-to-video",
+   "cout": 0.3,
+   "req": "e7cb0119-5fa3-4923-b790-07cd189ae6e0"
   }
  ],
  "archives": [
