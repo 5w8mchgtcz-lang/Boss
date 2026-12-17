@@ -69,3 +69,4 @@ dès qu'elles ont été analysées : voir « À compléter » en bas.
 - Aucune image PNG/JPG à fond blanc ou gris (packshots détourés, mockups SMS / recherche Google, fonds unis clairs) : jugé moche.
 - Fonds autorisés : scènes 3D rose/crème/bleu pastel, vraies photos produit en situation (baskets, mains), plans vidéo.
 - Les packshots à fond blanc ne servent que de référence pour la génération, jamais affichés tels quels.
+- Images : GPT Image 2.6 (MuAPI gpt-image-2.6-flare-image-to-image, 9:16, quality high, ~0,075 $/image) avec les photos produit en référence. Jamais de plan « semelle seule » : toujours la semelle dans une scène (mannequin, basket, cadeau, salon de Noël coloré).
