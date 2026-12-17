@@ -70,3 +70,8 @@ dès qu'elles ont été analysées : voir « À compléter » en bas.
 - Fonds autorisés : scènes 3D rose/crème/bleu pastel, vraies photos produit en situation (baskets, mains), plans vidéo.
 - Les packshots à fond blanc ne servent que de référence pour la génération, jamais affichés tels quels.
 - Images : GPT Image 2.6 (MuAPI gpt-image-2.6-flare-image-to-image, 9:16, quality high, ~0,075 $/image) avec les photos produit en référence. Jamais de plan « semelle seule » : toujours la semelle dans une scène (mannequin, basket, cadeau, salon de Noël coloré).
+
+## Sous-titres et montage « dynamique » (retours de Lucas, 17 déc.)
+- Aucun blanc : pas de texte blanc, pas d'éclair blanc entre les plans, pas de plans à fond blanc/gris. Texte bordeaux foncé (105,0,58), contour rose clair, éclairs de transition roses.
+- Sous-titres légèrement transparents, surtout dans le bas des lettres (opacité 100 % en haut → environ 50 % en bas).
+- Voix de Céline continue (x1,4, 0,02 s entre les phrases), coupe toutes les 0,7–0,9 s, zoom d'impact à chaque coupe, transitions flash rose / zoom / whip / glitch.
