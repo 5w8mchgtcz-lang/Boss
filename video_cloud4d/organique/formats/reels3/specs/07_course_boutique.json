@@ -1,0 +1,85 @@
+{
+ "name": "07_course_boutique",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.3,
+ "shots": [
+  {
+   "clip": "hooks/h07",
+   "ss": 0.0,
+   "dur": 2.41,
+   "voicefile": "voix/celine/p01.wav",
+   "texts": [
+    {
+     "text": "Toi, après 10 h debout… et moi. {1f62e-200d-1f4a8}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  },
+  {
+   "clip": "hooks/h07",
+   "ss": 2.41,
+   "dur": 1.63,
+   "voicefile": "voix/celine/p05.wav",
+   "texts": [
+    {
+     "text": "Mousse nuage 4D. {2728}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "noel2/g9",
+   "ss": 0.0,
+   "dur": 2.07,
+   "voicefile": "voix/celine/p07.wav",
+   "texts": [
+    {
+     "text": "Elle se glisse dans toutes tes baskets. {1f45f}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "noel2/g4",
+   "ss": 0.0,
+   "dur": 2.74,
+   "voicefile": "voix/celine/s08.wav",
+   "texts": [
+    {
+     "text": "10,97 € la paire, en pack de 3. {1f380}",
+     "x": 0.5,
+     "size": 31,
+     "maxw": 0.86,
+     "y": 0.58,
+     "mode": "pill",
+     "bold": true
+    }
+   ]
+  },
+  {
+   "clip": "noel2/g5",
+   "ss": 0.0,
+   "dur": 2.79,
+   "voicefile": "voix/celine/s10.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil, et offre-toi un nuage! {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}

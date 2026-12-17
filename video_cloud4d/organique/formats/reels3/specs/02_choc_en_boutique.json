@@ -1,0 +1,83 @@
+{
+ "name": "02_choc_en_boutique",
+ "pops": false,
+ "speed": 1.0,
+ "vtempo": 1.3,
+ "shots": [
+  {
+   "clip": "hooks/h02",
+   "ss": 0.0,
+   "dur": 1.93,
+   "voicefile": "voix/celine_new/n2.wav",
+   "texts": [
+    {
+     "text": "Tu veux connaître le secret de mes baskets ? {1f45f}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  },
+  {
+   "clip": "hooks/h02",
+   "ss": 1.93,
+   "dur": 1.63,
+   "voicefile": "voix/celine/p05.wav",
+   "texts": [
+    {
+     "text": "Mousse nuage 4D. {2728}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "noel/03",
+   "ss": 0.0,
+   "dur": 1.84,
+   "voicefile": "voix/celine/p04.wav",
+   "texts": [
+    {
+     "text": "Elle garde la forme de ton pied. {1f90d}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "noel2/g7",
+   "ss": 0.0,
+   "dur": 2.1,
+   "voicefile": "voix/celine/p06.wav",
+   "texts": [
+    {
+     "text": "Un dessus qui respire. {1f338}",
+     "x": 0.5,
+     "size": 44,
+     "maxw": 0.8,
+     "y": 0.3
+    }
+   ]
+  },
+  {
+   "clip": "noel2/g5",
+   "ss": 0.0,
+   "dur": 1.22,
+   "voicefile": "voix/celine/p11.wav",
+   "texts": [
+    {
+     "text": "Clique sur mon profil. {1f495}",
+     "x": 0.5,
+     "size": 52,
+     "maxw": 0.8,
+     "y": 0.45
+    }
+   ]
+  }
+ ]
+}
