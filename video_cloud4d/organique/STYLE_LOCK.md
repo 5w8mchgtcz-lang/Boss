@@ -57,3 +57,10 @@ dès qu'elles ont été analysées : voir « À compléter » en bas.
 - Effets sonores : un son par moment (accroche, texte qui apparaît, transition, fin) d'après la vidéo « Effets sonores à rajouter à l'identique ».
 - Créatives à refaire : structure de la vidéo « Créatives à refaire ».
 - Dossiers encore vides lors de la lecture : « Montage dynamique », « Hooks », « Instruction ».
+
+## Voix verrouillée (décision de Lucas, 17 décembre 2026)
+- **Toutes les vidéos avec voix off utilisent la voix de Céline** (Higgsfield, ElevenLabs, voice_id 57ccb351-84d7-54ba-afd4-26b566ca6023). Aucune autre voix sans l'accord de Lucas.
+- Voix **rapide** : tempo x1,3 (jamais en dessous de x1,25).
+- Une phrase = un fichier audio (0,3 crédit Higgsfield chacune), pour pouvoir remplacer la voix sans refaire le montage (tools/noel_v2/compose.py, VOICE=celine, fichiers `<id>_celine.wav`).
+- Accroche choc dans les 2 premières secondes : montage de coupes très courtes, mouvements rapides et incohérents du personnage, flash blanc à chaque coupe.
+- Plans de b-roll toutes les 1 à 2 secondes pour illustrer le script, transitions variées (flash, zoom, glissement, whip, glitch).
