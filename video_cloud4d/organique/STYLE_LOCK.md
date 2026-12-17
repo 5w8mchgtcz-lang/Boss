@@ -64,3 +64,8 @@ dès qu'elles ont été analysées : voir « À compléter » en bas.
 - Une phrase = un fichier audio (0,3 crédit Higgsfield chacune), pour pouvoir remplacer la voix sans refaire le montage (tools/noel_v2/compose.py, VOICE=celine, fichiers `<id>_celine.wav`).
 - Accroche choc dans les 2 premières secondes : montage de coupes très courtes, mouvements rapides et incohérents du personnage, flash blanc à chaque coupe.
 - Plans de b-roll toutes les 1 à 2 secondes pour illustrer le script, transitions variées (flash, zoom, glissement, whip, glitch).
+
+## Fonds interdits (règle de Lucas, 17 déc.)
+- Aucune image PNG/JPG à fond blanc ou gris (packshots détourés, mockups SMS / recherche Google, fonds unis clairs) : jugé moche.
+- Fonds autorisés : scènes 3D rose/crème/bleu pastel, vraies photos produit en situation (baskets, mains), plans vidéo.
+- Les packshots à fond blanc ne servent que de référence pour la génération, jamais affichés tels quels.

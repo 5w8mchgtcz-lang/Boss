@@ -20,7 +20,9 @@ l7v = [("visuel_lot7", "lot7/" + r["fichier"], r[K_IG], r[K_IG][:150]) for r in 
 var = read("lot7/variantes/calendrier_variantes.csv")
 var.sort(key=lambda r: ((int(r["variante"]) - 3) % 5, r["reel d'origine"]))
 vr = [("reel_variante", "lot7/variantes/" + r["fichier"], r[K_IG], r[K_TT]) for r in var]
-fv = [r for r in read("formats/calendrier_formats.csv") if r["fichier"] not in dv]
+# Règle de Lucas : jamais de visuel à fond blanc ou gris (jugé moche) -> formats mockup SMS / recherche Google exclus
+FOND_CLAIR = ("sms_", "recherche_google_")
+fv = [r for r in read("formats/calendrier_formats.csv") if r["fichier"] not in dv and not r["fichier"].startswith(FOND_CLAIR)]
 groups = {}
 for r in fv: groups.setdefault(r["format"], []).append(r)
 fvis = [(r["format"], "formats/" + r["fichier"], r["legende"], r["legende"][:150]) for tup in itertools.zip_longest(*groups.values()) for r in tup if r]
