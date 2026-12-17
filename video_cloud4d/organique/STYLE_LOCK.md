@@ -79,3 +79,9 @@ dès qu'elles ont été analysées : voir « À compléter » en bas.
 ## Rectificatif sous-titres (17 déc., soir)
 - Retour aux premiers sous-titres : BLANCS (Poppins Bold, contour sombre, @cocooncie), transparents uniquement dans la partie basse des lettres (100 % jusqu'à 45 % de la hauteur, puis environ 30 % en bas). Le reste de la règle « pas de blanc » ne vaut que pour les décors, éclairs de transition et cartes de fin.
 - Structure de la pub rose (modèle : pub produit beauté virale) : semelles qui tombent dans une boîte, puis chaque semelle arrive en plan héros avec un argument, appel à l'action final.
+
+## Pub rose : règles v6 (validées par Lucas)
+- Aucun appel à l'action commercial dans cette pub : ni prix, ni livraison offerte, ni « commander ». Contenu = caractéristiques, bienfaits, problème sans la semelle (confort, jamais de promesse de santé), bienfait avec.
+- Sous-titres : blanc, contour noir très fin, effet 3D (extrusion + ombre), plaque de fond semi-transparente.
+- Dynamisme et début de la v5 inchangés (semelles dans la boîte, coupes de 1 à 1,5 s, zoom d'impact).
+- Clips IA : toujours vérifier qu'aucun texte parasite n'apparaît (ex. e5 coupé à 1,1 s en aller-retour).
