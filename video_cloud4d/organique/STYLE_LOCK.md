@@ -75,3 +75,7 @@ dès qu'elles ont été analysées : voir « À compléter » en bas.
 - Aucun blanc : pas de texte blanc, pas d'éclair blanc entre les plans, pas de plans à fond blanc/gris. Texte bordeaux foncé (105,0,58), contour rose clair, éclairs de transition roses.
 - Sous-titres légèrement transparents, surtout dans le bas des lettres (opacité 100 % en haut → environ 50 % en bas).
 - Voix de Céline continue (x1,4, 0,02 s entre les phrases), coupe toutes les 0,7–0,9 s, zoom d'impact à chaque coupe, transitions flash rose / zoom / whip / glitch.
+
+## Rectificatif sous-titres (17 déc., soir)
+- Retour aux premiers sous-titres : BLANCS (Poppins Bold, contour sombre, @cocooncie), transparents uniquement dans la partie basse des lettres (100 % jusqu'à 45 % de la hauteur, puis environ 30 % en bas). Le reste de la règle « pas de blanc » ne vaut que pour les décors, éclairs de transition et cartes de fin.
+- Structure de la pub rose (modèle : pub produit beauté virale) : semelles qui tombent dans une boîte, puis chaque semelle arrive en plan héros avec un argument, appel à l'action final.
